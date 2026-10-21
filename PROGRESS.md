@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-30 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-31 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -36,7 +36,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-30 · Letzter Haltepunkt: –
 | S-27    | done   | 2026-10-21 17:05 | 17:35 | 28f9997         | AB-11                                                                                        |
 | S-28    | done   | 2026-10-21 17:35 | 18:00 | 6871341         |                                                                                              |
 | S-29    | done   | 2026-10-21 18:00 | 18:30 | b2f69b9         |                                                                                              |
-| S-30    | done   | 2026-10-21 18:30 | 19:20 | (dieser Commit) | OP-5 Performance                                                                             |
+| S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
+| S-31    | done   | 2026-10-21 19:20 | 19:45 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -434,6 +435,13 @@ Prüfergebnisse:
 - Performance-Probe U-06: synthetische Spec mit 2 000 Operationen (`tests/Fixtures/generated/large-2000.yaml`, 663 KB, gitignored, `.gitignore` ergänzt); Analyse 1,9 s; `GET apis.tree` (erste Ebene, 2 000 Knoten) 596 ms; komplette Seite `consumers/edit` über `php artisan serve`: Antwort nach 1,8 s, DOM fertig nach 2,8 s → **Zielwert < 1 s für die Seite nicht erreicht** (OP-5, Optimierung nur nach Freigabe laut S-20/R-7)
 - Danach `php artisan db:seed` (setzt die Demo zurück und entfernt die Probe-API samt Datei)
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, Gate grün (ConsumerTest)
+
+### S-31 – 2026-10-21 19:45
+
+- `components/contractlens/impact-table.tsx`: `<table>` mit `<caption>` „Betroffene Consumer je Änderung (v1 → v2)“, `<th scope="col">` je Consumer, Zeilenkopf `<th scope="row">` mit `SeverityBadge` und `display_location`; betroffene Zelle mit Schweregrad-Token, Icon, Text „betroffen“ und Link `…/comparisons/{id}?consumer=<id>#change-<id>` (Query vor Hash), Tooltip mit Regeltitel; leere Zelle mit `sr-only` „nicht betroffen“; Legende; Tabelle in fokussierbarem `role="region"` (horizontal scrollbar); Liste je Consumer unter 768 px (`md:hidden` bzw. `hidden md:block`)
+- `pages/comparisons/impact.tsx`: Umschalter „Nur betroffene Änderungen“ (Standard) / „Alle Änderungen“, Banner, Skeleton + Polling, Empty States (keine Consumer → Link „Consumer anlegen“, keine betroffene Änderung → `pages.impact.empty`), Breadcrumb „Order Service › v2 › Impact“
+- Manuelle Probe mit Demo: Mobile-App „betroffen“ bei `…param.header.x-tenant` und `…items[].price`; Web-Shop bei `…response.200[].status` und `…param.query.limit` (entspricht 12.5); bei 375 × 812: Liste „Mobile-App“, „Web-Shop“ sichtbar, Tabelle verborgen, kein horizontales Scrollen
+- Prüfungen: build 0, types 0, `npm run check` pass, Gate grün (`ComparisonPageTest::test_impact_props_matrix`)
 
 ## Offene Punkte
 
