@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-05 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-06 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -43,7 +43,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-05 · Letzter Haltepunkt: –
 | O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4         |                                                                                              |
 | O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643         |                                                                                              |
 | O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453 |                                                                                              |
-| O-05 | done | 2026-10-21 22:15 | 23:00 | (dieser Commit) |  |
+| O-05 | done | 2026-10-21 22:15 | 23:00 | 1802118 |  |
+| O-06 | done | 2026-10-21 23:05 | 23:20 | (dieser Commit) | HP-6-Bericht; manueller Lauf offen (OP-7) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -536,8 +537,25 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Browser-Probe (Demo): Opt-in an → Toast „Einstellung gespeichert.“; Impact: „Migrationshinweis“ für Mobile-App → Panel „Wird erzeugt …“; `queue:work --stop-when-empty` → Job DONE in 47 ms, Log `ai.note {"comparison_id":4,"consumer_id":7,"outcome":"generated"}`; Polling zeigt 2 Schritte und „Herkunft: fake“. Opt-in wieder aus → kein Button, kein Panel
 - ComparisonPageTest an `aiNotes: true` angepasst; build 0, `types:check` 0, `vp check` grün, Gate grün (366 Tests, 357 passed, 9 skipped)
 
+## Haltepunkt HP-6 – 2026-10-21 23:05
+
+Anlass: vor O-06 (Ollama). Freigabe für O-06 liegt vor (F-08: alle O-01 … O-07).
+Befund: Auf diesem Rechner ist kein Ollama installiert (`which ollama` ohne Treffer, `http://localhost:11434/api/tags` nicht erreichbar). F-09 (Modellname) und U-07 (welches Modell die Hardware schafft) sind offen.
+Vorgehen: Den Adapter baue ich nach Playbook und teste ihn nur mit `Http::fake`. Ein echter Aufruf findet nicht statt. Der Standard bleibt `CONTRACTLENS_AI_DRIVER=fake`, `OLLAMA_MODEL` ist leer.
+Datenschutzcheck (Agent): Die Eingabe enthält je Änderung nur `change_id, code, rule, location, before, after` (Test `test_request_body_contains_schema_and_no_extra_data`). Es gehen keine Consumer-Namen, keine Beschreibungen und keine Spezifikation hinaus. Ziel ist nur die lokale `OLLAMA_BASE_URL`. Prompt und Antwort werden nicht geloggt.
+Was du jetzt tun sollst: OP-7.
+
+### O-06 – 2026-10-21 23:20
+- `App\Domain\Ai\OllamaMigrationNoteGenerator` (Laravel-HTTP-Client): `POST {OLLAMA_BASE_URL}/api/chat` mit `model`, `stream: false`, `format` = Schema 9.5 (aus `docs/schemas/migration-note.schema.json`), System-Prompt als Konstante `SYSTEM_PROMPT` (Wortlaut aus O-06), User-Nachricht = kanonisches JSON der Eingabe; Timeout aus der Konfiguration (60 s); Antwort `json_decode(message.content, true)`; HTTP-Fehler, Verbindungsfehler oder kein JSON-Objekt → `RuntimeException` (der Job wiederholt einmal und fällt dann auf die Standardtexte zurück); `model()` = `contractlens.ai.ollama.model`
+- Bindung bei `CONTRACTLENS_AI_DRIVER=ollama`; fehlt `OLLAMA_MODEL`, bricht der Boot ab mit „CONTRACTLENS_AI_DRIVER=ollama, aber OLLAMA_MODEL ist leer …“ (`AppServiceProvider::ollamaModel()`); unbekannte Treiber → `InvalidArgumentException`
+- `.env.example`: `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=` (leer)
+- `php artisan test --filter="OllamaMigrationNoteGeneratorTest|MigrationNoteTest"` → 22 passed (`Http::preventStrayRequests` + `Http::fake`: gültige Antwort → `model = llama3.2:3b`; kein JSON → 2 Anfragen + Fallback; unbekannte change_id → Fallback; HTTP 500 → 2 Anfragen + Fallback; Request-Body mit `format`, `stream=false`, System-Prompt, nur die Eingabe; leerer Modellname → klare Meldung)
+- Manueller Lauf mit lokalem Modell: **offen** (OP-7, kein Ollama installiert). Standard bleibt `fake` (lokale `.env`: `CONTRACTLENS_AI_DRIVER=fake`)
+- Gate grün (373 Tests, 364 passed, 9 skipped)
+
 ## Offene Punkte
 
+- [ ] OP-7 (HP-6/O-06): Ollama installieren, ein lokales Modell wählen und laden (F-09, U-07), Datenschutzcheck; dann `OLLAMA_MODEL` in `.env` setzen, `CONTRACTLENS_AI_DRIVER=ollama`, `php artisan config:clear`, einen Migrationshinweis anfordern und Ergebnis (gültig oder Fallback) und Laufzeit protokollieren (Mensch)
 - [ ] OP-6 (O-03): Snapshot `tests/Fixtures/changelog/demo.md` von Hand prüfen und das heruntergeladene Demo-Changelog in einem Markdown-Viewer ansehen (Mensch, Sichtprüfung)
 - [ ] OP-5 (S-30, U-06): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
 

@@ -261,9 +261,9 @@ class MigrationNoteTest extends TestCase
         $this->assertFalse($this->api->refresh()->ai_opt_in);
     }
 
-    public function test_ollama_driver_is_not_available_before_o06(): void
+    public function test_unknown_driver_is_rejected(): void
     {
-        config(['contractlens.ai.driver' => 'ollama']);
+        config(['contractlens.ai.driver' => 'cloud']);
 
         $this->expectException(\InvalidArgumentException::class);
         app(MigrationNoteGenerator::class);
