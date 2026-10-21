@@ -67,6 +67,8 @@ export default defineConfig({
             'tests/Fixtures/**',
             'database/seeders/demo/**',
             'docs/BUILD_PLAYBOOK.md',
+            // ADR nach Vorlage 15.6: „+“/„−“-Zeilen sind Inhalt, keine Listenzeichen
+            'docs/adr/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

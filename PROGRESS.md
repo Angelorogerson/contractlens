@@ -1,56 +1,59 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-35 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-36 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
-| Schritt | Status | Beginn           | Ende  | Commit          | Bemerkung                                                                                    |
-| ------- | ------ | ---------------- | ----- | --------------- | -------------------------------------------------------------------------------------------- |
-| S-00    | done   | 2026-10-21 06:20 | 06:25 | –               | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
-| S-01    | done   | 2026-10-21 06:28 | 06:45 | 530e525         |                                                                                              |
-| S-02    | done   | 2026-10-21 06:50 | 07:05 | b6f83ba         | Port 3307 (AB-2)                                                                             |
-| S-03    | done   | 2026-10-21 07:05 | 07:20 | 93972c9         |                                                                                              |
-| S-04    | done   | 2026-10-21 07:20 | 07:25 | ff06602         | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
-| S-05    | done   | 2026-10-21 07:25 | 07:45 | 8922cce         |                                                                                              |
-| S-06    | done   | 2026-10-21 07:45 | 08:10 | 570799b         | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
-| S-07    | done   | 2026-10-21 08:10 | 08:35 | fe8765e         |                                                                                              |
-| S-08    | done   | 2026-10-21 08:35 | 08:50 | 6c80469         |                                                                                              |
-| S-09    | done   | 2026-10-21 08:50 | 09:05 | 7f1cef0         |                                                                                              |
-| S-10    | done   | 2026-10-21 09:05 | 09:40 | 0fa7738         | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
-| S-11    | done   | 2026-10-21 09:40 | 09:55 | 08b2139         | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
-| S-12    | done   | 2026-10-21 09:55 | 10:10 | 1082244         |                                                                                              |
-| S-13    | done   | 2026-10-21 10:10 | 10:25 | 933dbed         | 39/39 strikt grün                                                                            |
-| S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675         | HP-3-Bericht                                                                                 |
-| S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8         | AB-5, AB-6                                                                                   |
-| S-16    | done   | 2026-10-21 11:05 | 11:35 | 7bc744a         | Limiter uploads vorgezogen; AB-7                                                             |
-| S-17    | done   | 2026-10-21 11:35 | 11:55 | a0525d4         |                                                                                              |
-| S-18    | done   | 2026-10-21 11:55 | 12:40 | 40531fe         |                                                                                              |
-| S-19    | done   | 2026-10-21 12:40 | 13:15 | c9d2b1a         |                                                                                              |
-| S-20    | done   | 2026-10-21 13:15 | 13:50 | 7f132a8         |                                                                                              |
-| S-21    | done   | 2026-10-21 13:50 | 14:10 | 335c452         |                                                                                              |
-| S-22    | done   | 2026-10-21 14:10 | 14:40 | 89b36e6         | AB-8                                                                                         |
-| S-23    | done   | 2026-10-21 14:40 | 15:05 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
-| S-24    | done   | 2026-10-21 15:05 | 15:55 | 0f7d6c8         | AB-10                                                                                        |
-| S-25    | done   | 2026-10-21 15:55 | 16:45 | cae9dd1         |                                                                                              |
-| S-26    | done   | 2026-10-21 16:45 | 17:05 | 567a51d         |                                                                                              |
-| S-27    | done   | 2026-10-21 17:05 | 17:35 | 28f9997         | AB-11                                                                                        |
-| S-28    | done   | 2026-10-21 17:35 | 18:00 | 6871341         |                                                                                              |
-| S-29    | done   | 2026-10-21 18:00 | 18:30 | b2f69b9         |                                                                                              |
-| S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
-| S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
-| S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
-| O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81         |                                                                                              |
-| O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4         |                                                                                              |
-| O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643         |                                                                                              |
-| O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453         |                                                                                              |
-| O-05    | done   | 2026-10-21 22:15 | 23:00 | 1802118         |                                                                                              |
-| O-06    | done   | 2026-10-21 23:05 | 23:20 | 428e956         | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
-| O-07    | done   | 2026-10-21 23:25 | 23:45 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
-| S-33 | done | 2026-10-21 23:50 | 00:40 | 317b869 | lokal 3 passed (AB-13) |
-| S-34 | done | 2026-10-21 00:45 | 00:55 | a65277a | CI-Lauf offen (OP-3) |
-| S-35 | done | 2026-10-21 00:55 | 01:05 | (dieser Commit) | Checkliste vorbereitet; Abhaken durch dich (HP-7) |
+| Schritt | Status | Beginn           | Ende  | Commit  | Bemerkung                                                                                    |
+| ------- | ------ | ---------------- | ----- | ------- | -------------------------------------------------------------------------------------------- |
+| S-00    | done   | 2026-10-21 06:20 | 06:25 | –       | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
+| S-01    | done   | 2026-10-21 06:28 | 06:40 | 530e525 |                                                                                              |
+| S-02    | done   | 2026-10-21 06:40 | 06:45 | b6f83ba | Port 3307 (AB-2)                                                                             |
+| S-03    | done   | 2026-10-21 06:45 | 06:49 | 93972c9 |                                                                                              |
+| S-04    | done   | 2026-10-21 06:49 | 06:50 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
+| S-05    | done   | 2026-10-21 06:50 | 06:52 | 8922cce |                                                                                              |
+| S-06    | done   | 2026-10-21 06:52 | 06:57 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07    | done   | 2026-10-21 06:57 | 07:01 | fe8765e |                                                                                              |
+| S-08    | done   | 2026-10-21 07:01 | 07:03 | 6c80469 |                                                                                              |
+| S-09    | done   | 2026-10-21 07:03 | 07:05 | 7f1cef0 |                                                                                              |
+| S-10    | done   | 2026-10-21 07:05 | 10:12 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
+| S-11    | done   | 2026-10-21 10:12 | 10:14 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
+| S-12    | done   | 2026-10-21 10:14 | 10:16 | 1082244 |                                                                                              |
+| S-13    | done   | 2026-10-21 10:16 | 10:18 | 933dbed | 39/39 strikt grün                                                                            |
+| S-14    | done   | 2026-10-21 10:18 | 10:20 | c571675 | HP-3-Bericht                                                                                 |
+| S-15    | done   | 2026-10-21 10:20 | 10:25 | 9c466d8 | AB-5, AB-6                                                                                   |
+| S-16    | done   | 2026-10-21 10:25 | 10:30 | 7bc744a | Limiter uploads vorgezogen; AB-7                                                             |
+| S-17    | done   | 2026-10-21 10:30 | 10:33 | a0525d4 |                                                                                              |
+| S-18    | done   | 2026-10-21 10:33 | 10:39 | 40531fe |                                                                                              |
+| S-19    | done   | 2026-10-21 10:39 | 10:43 | c9d2b1a |                                                                                              |
+| S-20    | done   | 2026-10-21 10:43 | 10:46 | 7f132a8 |                                                                                              |
+| S-21    | done   | 2026-10-21 10:46 | 10:49 | 335c452 |                                                                                              |
+| S-22    | done   | 2026-10-21 10:49 | 10:52 | 89b36e6 | AB-8                                                                                         |
+| S-23    | done   | 2026-10-21 10:52 | 10:56 | e143ca5 | HP-4-Bericht; AB-9                                                                           |
+| S-24    | done   | 2026-10-21 10:56 | 11:07 | 0f7d6c8 | AB-10                                                                                        |
+| S-25    | done   | 2026-10-21 11:07 | 11:17 | cae9dd1 |                                                                                              |
+| S-26    | done   | 2026-10-21 11:17 | 11:22 | 567a51d |                                                                                              |
+| S-27    | done   | 2026-10-21 11:22 | 11:27 | 28f9997 | AB-11                                                                                        |
+| S-28    | done   | 2026-10-21 11:27 | 11:35 | 6871341 |                                                                                              |
+| S-29    | done   | 2026-10-21 11:35 | 11:39 | b2f69b9 |                                                                                              |
+| S-30    | done   | 2026-10-21 11:39 | 11:48 | 9b4ce99 | OP-5 Performance                                                                             |
+| S-31    | done   | 2026-10-21 11:48 | 11:52 | 317009a |                                                                                              |
+| S-32    | done   | 2026-10-21 11:52 | 11:55 | 0bba2b3 | HP-5-Bericht                                                                                 |
+| O-01    | done   | 2026-10-21 11:55 | 12:03 | 7f2be81 |                                                                                              |
+| O-02    | done   | 2026-10-21 12:03 | 12:16 | a940db4 |                                                                                              |
+| O-03    | done   | 2026-10-21 12:16 | 12:23 | 5206643 |                                                                                              |
+| O-04    | done   | 2026-10-21 12:23 | 12:29 | b096453 |                                                                                              |
+| O-05    | done   | 2026-10-21 12:29 | 12:42 | 1802118 |                                                                                              |
+| O-06    | done   | 2026-10-21 12:42 | 12:46 | 428e956 | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
+| O-07    | done   | 2026-10-21 12:46 | 12:49 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
+| S-33    | done   | 2026-10-21 12:49 | 13:04 | 317b869 | lokal 3 passed (AB-13)                                                                       |
+| S-34    | done   | 2026-10-21 13:04 | 13:04 | a65277a | CI-Lauf offen (OP-3)                                                                         |
+| S-35    | done   | 2026-10-21 13:04 | 13:05 | d4de354 | Checkliste vorbereitet; Abhaken durch dich (HP-7)                                            |
+| S-36 | done | 2026-10-21 13:05 | 13:23 | (dieser Commit) | Video offen (OP-10) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
+
+Hinweis (Korrektur in S-36): Beginn und Ende sowie die Zeiten in den Log- und Haltepunkt-Überschriften stammen aus den Commit-Zeiten (`git log`). Vorher standen dort ab etwa S-25 geschätzte Uhrzeiten des Agenten, die nicht zur Systemzeit passten. Ende = Commit-Zeit des Schritts, Beginn = Commit-Zeit des vorherigen Schritts.
 
 ## Entscheidungen des Menschen (Chat, 2026-10-21)
 
@@ -101,7 +104,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Kit liefert `.github/workflows/tests.yml` und `.github/dependabot.yml`
 - Wayfinder-Ausgaben (`resources/js/actions`, `routes`, `wayfinder`) sind im Kit gitignored und werden beim Build erzeugt
 
-### S-02 – 2026-10-21 07:05
+### S-02 – 2026-10-21 06:45
 
 - `docker compose up -d --wait` → Container `contractlens-mariadb` Healthy (Compose liest `${DB_PASSWORD}` aus `.env`, kein `docker/.env.compose` nötig)
 - `docker compose ps` → `Up (healthy)`, `127.0.0.1:3307->3306/tcp`
@@ -112,7 +115,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `.env.example` enthält keine Passwörter (DB_PASSWORD= / DB_ROOT_PASSWORD= leer)
 - `php artisan test` → 40 passed (noch SQLite)
 
-### S-03 – 2026-10-21 07:20
+### S-03 – 2026-10-21 06:49
 
 - `composer require symfony/yaml:^8.1` → `composer show symfony/yaml`: versions * v8.1.9
 - `php artisan lang:publish` → [NV]-Befehl vorhanden, `lang/en/*` veröffentlicht; `lang/de/{validation,auth,passwords,pagination,spec}.php` angelegt
@@ -124,7 +127,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer run dev` (U-09) → Ausgabe zeigt `[server] php artisan serve`, `[queue] php artisan queue:listen --tries=1 --timeout=0`, `[vite] npm run dev`; Server „running on http://127.0.0.1:8000“, Vite+ v0.3.0. Nach 25 s beendet.
     - Vorfall: Beim Aufräumen hat der Agent versehentlich den Prozessbaum eines anderen Projekts (`Desktop\claude\Workcheck`, `composer run dev` seit 16.10.) beendet. Dem Menschen gemeldet.
 
-### S-04 – 2026-10-21 07:25
+### S-04 – 2026-10-21 06:50
 
 - `.gitignore` ergänzt: `.env.*` mit Ausnahmen `!.env.example`, `!.env.e2e.example`; `docker/.env.compose`, `/playwright-report`, `/test-results`, `/blob-report`
 - `storage/app/private/.gitignore` → `*` und `!.gitignore` (Kit, passt)
@@ -133,7 +136,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `git status --short` → keine `.env`-Datei
 - `.github/workflows/ci.yml` nach 12.7 angelegt; Kit-Workflow `tests.yml` entfernt (AB-4)
 
-### S-05 – 2026-10-21 07:45
+### S-05 – 2026-10-21 06:52
 
 - Rot-Lauf vor der Implementierung: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 Tests, 25 errors + 1 failure, Meldung „Class "App\Domain\Spec\Model\Location" not found“ u. ä.
 - Grün: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 passed (51 assertions); `LocationTest` 20 Fälle, `FingerprintsTest` 6 Fälle
@@ -142,7 +145,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung des Agenten (zur Prüfung an HP-2/HP-3): `Fingerprint::toLine` schreibt bei `type = null` die Art (`operation` bzw. `response` bei Responses ohne Inhalt), passend zum Beispiel `GET /orders/{}: operation` aus 8.4.2; `, required` entfällt nur bei `operation`.
 - Festlegung: `Location::normalizeInput` akzeptiert als Abschnitt `param`, `param.<in>`, `param.<in>.<name>`, `request…`, `response`, `response.<status>…` (virtuelle Gruppen aus 10.4.7 eingeschlossen).
 
-### S-06 – 2026-10-21 08:10
+### S-06 – 2026-10-21 06:57
 
 - 36 Regel-Fixtures + 3 Engine-Fixtures: `find tests/Fixtures/specs -mindepth 2 -maxdepth 2 -type d | wc -l` → 39
 - Alle 117 Fixture-Dateien parsen ohne Exception (`Yaml::parseFile` bzw. `json_decode` mit `JSON_THROW_ON_ERROR`)
@@ -153,7 +156,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Hinweis Stubs: PHPStan (Level 7) meldet ungenutzte Konstruktorparameter bzw. Properties. Die Stubs halten die Werte deshalb vorübergehend als `public readonly`; die Implementierungsschritte stellen auf `private readonly` um.
 - Die Fixtures wurden mit einem einmaligen Generator-Skript (außerhalb des Repos) aus den Tabellen in 8.6 erzeugt. Gemeinsame Zusätze: Operationen unter `/orders/{id}` erhalten in R02/b und R07–R12 einen Pfadparameter `id` auf Pfadebene (alt und neu gleich, erzeugt keine Änderung); R06-Fixtures haben `requestBody.required: true` (alt und neu gleich).
 
-### S-07 – 2026-10-21 08:35
+### S-07 – 2026-10-21 07:01
 
 - Symfony-Meldungstexte geprüft (`vendor/symfony/yaml/ParserState.php`): „Maximum nesting depth of %d exceeded.“, „Maximum number of collection aliases (%d) exceeded. …“ → Regex aus 12.3.3 passt
 - Probe: `broken.yaml` → `ParseException`, `getParsedLine()` = 4 ✓; `billion_laughs.yaml` parst ohne Symfony-Fehler (80 Aliase < 128) → greift `SpecLimits` (Schlüssel `spec.limit.nodes`)
@@ -165,7 +168,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `ValidationIssue` und `SpecValidationException` sind schon hier vollständig angelegt (S-07 braucht das Issue `root_not_object`); S-08 nutzt sie unverändert.
 - Zusätzliche Tests über das Minimum hinaus: YAML-Tiefe > 64, JSON-Syntaxfehler ohne Zeile (E-13)
 
-### S-08 – 2026-10-21 08:50
+### S-08 – 2026-10-21 07:03
 
 - Ungültige Fixtures angelegt: `swagger2.yaml`, `openapi32.yaml`, `external_ref.yaml`, `empty_paths.yaml`, `missing_ref.yaml`
 - Rot: `php artisan test --filter=SpecValidatorTest` → 15 Tests, 14 errors („not implemented“), 1 failure (Übersetzung fehlt)
@@ -173,7 +176,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer test` → Pint OK, PHPStan 0 Fehler, 141 passed (39 incomplete)
 - Festlegungen: Der V08/V09-Pfad ist der Pfad des Objekts, das `$ref` enthält (wie im Beispiel 12.3.3); `#` allein gilt als V09. V11 nutzt bis S-09 eine private Kopie der Pfadregel im Validator (die Kopie in `Location` ist privat).
 
-### S-09 – 2026-10-21 09:05
+### S-09 – 2026-10-21 07:05
 
 - Rot: `php artisan test --filter="PathNormalizerTest|RefResolverTest"` → 13 errors („Class … not found“)
 - Grün: `php artisan test --filter="PathNormalizerTest|RefResolverTest|LocationTest|SpecValidatorTest"` → 48 passed
@@ -182,7 +185,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer test` → Pint OK, PHPStan 0 Fehler, 154 passed (39 incomplete)
 - Festlegung: Gliederzählung = Anzahl aufgelöster `$ref`-Werte inklusive Startreferenz; `resolve()` wirft, wenn `depth + 1 > 50`. Der Cache greift erst nach Zyklus- und Tiefenprüfung.
 
-### S-10 – 2026-10-21 09:40
+### S-10 – 2026-10-21 10:12
 
 - 12 Normalizer-Fixtures (24 Dateien) unter `tests/Fixtures/normalizer/`
 - Rot: `NormalizerTest` → errors „not implemented“; Grün: `php artisan test tests/Unit/Domain/Spec/Normalization/NormalizerTest.php` → 17 passed (12 Fixtures + allOf, oneOf, Rundreise, Fingerprint-Limit, Laufzeit)
@@ -198,7 +201,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
     - n11: `…response.200[].id: string`
 - Festlegungen: Bei JSON-Medientyp ohne `schema` erhält Body bzw. Response den Typ `any`; vorhandener Inhalt ohne JSON-Medientyp → `unknown` + `non_json` auch bei Responses („Medienwahl wie in 3.“). Schema-Tiefenlimit greift, wenn die Location mehr als 32 Segmente hat. Typkonflikt im allOf-Merge → `unknown (composite)` ohne Kinder. Doppelte Statusschlüssel nach Großschreibung (`2xx`/`2XX`): der erste gilt.
 
-### S-11 – 2026-10-21 09:55
+### S-11 – 2026-10-21 10:14
 
 - `RuleHelpers` (`displayLocation`, `opKeysOfPath` u. a.), R01–R04, `DefaultRules`, `DiffEngine::compare` (Sortierung Schweregrad → Location byteweise per `strcmp` → Code); Kaskadenfilter noch Durchreicher
 - `AppServiceProvider`: `Limits` und `DiffEngine` als Singleton
@@ -206,7 +209,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer test` → grün (171 passed, 25 incomplete)
 - Festlegung `displayLocation`: Anzeige der Operation und der Pfadparameter aus der neuen Version, solange die Operation dort existiert, sonst aus der alten (8.5 „Originalpfad der neuen Version, bei entfernten Elementen den der alten“; passt zu 12.5, z. B. `GET /orders/{id} › response.200.note`)
 
-## Haltepunkt HP-2 – 2026-10-21 08:10
+## Haltepunkt HP-2 – 2026-10-21 06:57
 
 Erledigte Schritte: S-05, S-06
 Prüfergebnisse:
@@ -231,7 +234,7 @@ Prüfergebnisse:
 - _engine: identical `[]` · json_vs_yaml `[]` · demo_order_service (6 Einträge wie 12.5: R03, R08, R07, R11, R12, R05)
   Was du jetzt prüfen sollst: alle `expected.json`; Korrekturen übernimmt der Agent als `S-06: test(red): Fixture-Korrekturen nach HP-2`.
 
-## Haltepunkt HP-1 – 2026-10-21 07:25
+## Haltepunkt HP-1 – 2026-10-21 06:50
 
 Erledigte Schritte: S-00 … S-04
 Prüfergebnisse:
@@ -245,14 +248,14 @@ Prüfergebnisse:
   Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remote add origin <URL>` und `git push -u origin main` (dein Login). Der CI-Lauf (8.4 + 8.5, MariaDB-Health-Check [NV]) ist erst danach prüfbar. Hinweis: Der Schritt `npx vitest run` im CI wird erst ab S-24 (Vitest-Installation) grün.
   Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
 
-### S-12 – 2026-10-21 10:10
+### S-12 – 2026-10-21 10:16
 
 - Rot: `php artisan test --filter=TypeCoverageTest` → 5 errors („Class … not found“)
 - `TypeCoverage::covers/comparable`, R05–R08 implementiert und in `DefaultRules` eingetragen
 - `php artisan test --filter="TypeCoverageTest|DiffEngineFixtureTest"` → 44 Tests: TypeCoverage 5 grün; Fixtures r01–r08 (24) + 2 Engine-Fälle grün, 13 incomplete, 0 failed
 - `composer test` → grün (176 passed, 13 incomplete)
 
-### S-13 – 2026-10-21 10:25
+### S-13 – 2026-10-21 10:18
 
 - Rot: `php artisan test --filter=CascadeFilterTest` → 5 errors („Class … not found“)
 - `CascadeFilter` (Ursachen R01, R02, R05, R06, R07, R08, R12; echter Segment-Präfix) in `DiffEngine` eingesetzt; R09–R12 implementiert und registriert
@@ -263,7 +266,7 @@ Prüfergebnisse:
 - `composer test` → Pint OK, PHPStan 0 Fehler, 181 passed
 - Zeit seit S-11 (Beginn 09:40): ca. 45 min für alle 12 Regeln (Kürzungsregel 8/12 nicht nötig)
 
-### S-14 – 2026-10-21 10:40
+### S-14 – 2026-10-21 10:20
 
 - Rot: `php artisan test --filter="ImpactCalculatorTest|VerdictCalculatorTest"` → 19 errors („Class … not found“)
 - Grün: 19 passed (I-1 … I-8, Sortierung/Serialisierung; V-1, V-1b … V-8, zusätzlich „potenziell ohne Consumer → review“)
@@ -271,7 +274,7 @@ Prüfergebnisse:
 - `composer test` → Pint OK, PHPStan 0 Fehler, 200 passed
 - Ergänzung: `VerdictResult` trägt zusätzlich `consumerCount` und liefert `bannerParams()` (`breaking`, `consumers`, `potential` nach 8.7), damit Seiten, Changelog und CI denselben Bannertext erzeugen
 
-## Haltepunkt HP-3 – 2026-10-21 10:40
+## Haltepunkt HP-3 – 2026-10-21 10:20
 
 Erledigte Schritte: S-07 … S-14
 Prüfergebnisse:
@@ -284,7 +287,7 @@ Prüfergebnisse:
   Offene Punkte / Fragen an dich: Kürzung nicht nötig (12/12 grün). Bitte prüfe die vom Agenten ergänzten Normalizer-Erwartungen (Liste unter S-10) und die Festlegung „Typ null → Art in `toLine`“ (S-05).
   Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu weiterhin HP-2 (`expected.json`).
 
-### S-15 – 2026-10-21 11:05
+### S-15 – 2026-10-21 10:25
 
 - `php artisan make:migration` in der Reihenfolge apis, api_versions, comparisons, changes, consumers, consumer_usages
 - `php artisan migrate` → 6× DONE; `migrate:rollback --step=6` → 6× DONE; erneut `migrate` → DONE
@@ -293,7 +296,7 @@ Prüfergebnisse:
 - `SHOW CREATE TABLE changes`: `before`/`after` als `longtext … COLLATE utf8mb4_bin … CHECK (json_valid(…))` (INFERENCE aus 7.1 bestätigt), `KEY changes_comparison_id_severity_index (comparison_id, severity)`, FK `ON DELETE CASCADE`, Tabelle `utf8mb4_unicode_ci`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 205 Tests (196 passed, 9 skipped wegen AB-5)
 
-### S-16 – 2026-10-21 11:35
+### S-16 – 2026-10-21 10:30
 
 - `ApiPolicy` (`view`, `update` → `Response::denyAsNotFound()`), automatisch per Namenskonvention gefunden ([NV] geprüft: Isolationstests liefern 404, kein `Gate::policy` nötig)
 - Routen aus 9.1 (ohne optionale) in `Route::middleware('auth')->scopeBindings()->group(…)`; `php artisan route:list --path=apis` → 12 Routen mit den Namen aus 9.1
@@ -305,13 +308,13 @@ Prüfergebnisse:
 - `npm run build` → Exit 0; `npm run types:check` → Exit 0; `npm run check` → pass
 - `composer test` → Pint OK, PHPStan 0 Fehler, 231 Tests (222 passed, 9 skipped)
 
-### S-17 – 2026-10-21 11:55
+### S-17 – 2026-10-21 10:33
 
 - `StoreApiRequest`, `ApiController@create/@store` (Flash `toast` per `Inertia::flash`, 303 → `apis.show`), `DashboardController@index` (eager `latestVersion`/`latestComparison` mit `latestOfMany('id')`), Route `dashboard` auf den Controller umgestellt, `lang/de/contractlens.php`
 - `php artisan test --filter="CreateApiTest|DashboardTest"` → 8 passed (CreateApiTest 4, Apis\DashboardTest 2, Kit-DashboardTest 2 – Kit-Test bleibt unverändert grün)
 - `composer test` → 237 Tests (228 passed, 9 skipped)
 
-### S-18 – 2026-10-21 12:40
+### S-18 – 2026-10-21 10:39
 
 - `SpecLog` (Positivliste 6.4.4), `SpecAnalysisService` (`validateOnly`, `analyze`, `messages()` für „Zeile N: …“/„<pfad>: …“), `AnalysisResult`, `UploadedSpec`, `SpecUploadService`, `StoreVersionRequest` (Regeln 9.2 + `after()`), `VersionController@store`, `AnalyzeVersionJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `fail()` bei `SpecException`, `failed()`-Hook überschreibt eine fachliche Meldung nicht), leerer `CompareVersionsJob`
 - [V] `Illuminate\Queue\Attributes\Tries`/`Timeout` existieren in Laravel 13.38 (`vendor/…/Queue/Attributes`)
@@ -323,7 +326,7 @@ Prüfergebnisse:
 - `composer test` → Pint OK, PHPStan 0 Fehler, 255 Tests (246 passed, 9 skipped)
 - Festlegungen: JSON-Syntaxfehler zeigen „Zeile unbekannt: JSON-Syntaxfehler (…)“ (E-13). Kollidiert der Unique-Index trotz Vorprüfung, wird die Datei gelöscht und je nach Ursache `spec.upload.duplicate` bzw. der Label-Fehler gemeldet.
 
-### S-19 – 2026-10-21 13:15
+### S-19 – 2026-10-21 10:43
 
 - `ComparisonService::run` (Domain-Change → Model-Change in einer Transaktion), `ComparisonVerdictService` (`refresh`, `refreshApi` für E-34, `evaluate` ohne Speichern, `impactFor`), `CompareVersionsJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `failed()`), Props für `apis/show`, `comparisons/show`, `comparisons/impact`; `config('contractlens.features.*')` (alle false); Text `contractlens.comparison.unexpected`
 - Test-Helfer `tests/Feature/Concerns/CreatesDemoData.php` (Demo-API, Upload über `SpecUploadService`, Demo-Consumer)
@@ -332,21 +335,21 @@ Prüfergebnisse:
 - `composer test` → Pint OK, PHPStan 0 Fehler, 265 Tests (256 passed, 9 skipped)
 - Festlegungen: `banner` ist `null`, solange der Vergleich nicht `done` ist; `matrix` wird als JSON-Objekt Consumer-ID → Change-IDs geliefert (auch Consumer ohne Treffer mit `[]`); die Konfigurationsschlüssel heißen `features.accept|changelog|ai_notes|ci`, die Prop `features.aiNotes`.
 
-### S-20 – 2026-10-21 13:50
+### S-20 – 2026-10-21 10:46
 
 - `StoreConsumerRequest`/`UpdateConsumerRequest` (Präfixe über `Location::normalizeInput`, Fehler am Feld `prefixes.<i>`, max. 500), `ConsumerUsageService::sync/minimize`, `ConsumerController` (store/edit/update/destroy, jeweils `refreshApi` nach E-34), `ApiTreeService` (`roots`, `children`, `search`, `parentOf` mit virtuellen Gruppen), `ApiTreeController`
 - `php artisan test --filter="ConsumerTest|ApiTreeTest"` → 10 passed: CRUD, Minimierung, Demo-Urteil `review` → `block` nach Speichern des Mobile-Präfixes, ungültiger Präfix → Fehler `prefixes.1`, 501 Präfixe → Fehler, Namen eindeutig je API; Baum: Wurzeln = Operationen, virtuelle Gruppen, Suche max. 50 + `truncated`, keine geparste Version → `{"version": null, "nodes": []}`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 275 Tests (266 passed, 9 skipped)
 - Festlegungen: Auch das Anlegen eines Consumers löst die Neuberechnung aus (die Consumer-Anzahl fließt nach E-30 ins Urteil ein). Parameter-Knoten tragen den Originalnamen als Label. Suchtreffer enthalten keine virtuellen Gruppen. `q` mit weniger als 2 Zeichen → 422.
 
-### S-21 – 2026-10-21 14:10
+### S-21 – 2026-10-21 10:49
 
 - `AccountExportService` (Struktur aus S-21, `spec_raw` = Dateiinhalt bzw. `null`), `AccountExportController` (`streamDownload`, `contractlens-export-<YYYY-MM-DD>.json`), Route `settings.export` (`auth`, `throttle:5,1`) in `routes/settings.php`, `AccountDeletionService` (Pfade sammeln → Transaktion → Dateien löschen), Kit-`ProfileController@destroy` ruft den Service auf (Logout/Session wie im Kit)
 - `php artisan test --filter="AccountExportTest|AccountDeletionTest|ProfileUpdateTest"` → 10 passed (Export nur eigene Daten, ohne `password`/`token_hash`/2FA/Passkeys/Fingerprints; `spec_raw` vorhanden, fehlende Datei → `null`; Löschen entfernt alle Zeilen der Nutzerin und ihre Dateien, fremde bleiben; scheitert die Transaktion, bleiben Daten und Dateien erhalten; Kit-Tests zum Profil-Löschen grün)
 - `composer test` → 280 Tests (271 passed, 9 skipped)
 - Festlegung: Der Fehlschlag der Transaktion wird im Test über ein `User::deleting`-Ereignis ausgelöst, das eine Ausnahme wirft (statt eines DB-Mocks, der `RefreshDatabase` stören würde).
 
-### S-22 – 2026-10-21 14:40
+### S-22 – 2026-10-21 10:52
 
 - Fixtures `tests/Fixtures/invalid/marker.yaml` (Marker in `info.description`, Pfad, Response-Beschreibung, Feldname) und `marker_broken.yaml` (Syntaxfehler in der Zeile mit Marker)
 - `php artisan test --filter="SpecLoggingTest|RateLimitTest|PrivateStorageTest|LoginThrottleTest|CsrfTest"` → 6 passed
@@ -358,7 +361,7 @@ Prüfergebnisse:
 - Befund (Lücke im Scope von 11.10): Das Kit setzt für die Disk `local` `'serve' => true`, wodurch Laravel `GET/PUT /storage/{path}` für private Dateien registriert. In `config/filesystems.php` auf `false` gesetzt (AB-8); `route:list --path=storage` → keine Routen
 - `composer test` → 286 Tests (277 passed, 9 skipped); `npm run build` → Exit 0
 
-### S-23 – 2026-10-21 15:05
+### S-23 – 2026-10-21 10:56
 
 - `DemoSeeder` (Queue lokal auf `sync`, idempotent über `AccountDeletionService`, Upload über `SpecUploadService`, Consumer über `ConsumerUsageService`), `DatabaseSeeder` ruft nur noch `DemoSeeder` auf, `DemoLoginController` (E-39) und Route `POST /demo-login` (`guest`, `throttle:10,1`)
 - Befund: Der Kit-`DatabaseSeeder` nutzte `WithoutModelEvents` (unterdrückt das `creating`-Ereignis für den Slug) und legte `test@example.com` mit dem Passwort `password` an (widerspricht E-39). Ersetzt (AB-9).
@@ -367,7 +370,7 @@ Prüfergebnisse:
 - Queue-Probe (DoD-4): kaputte Datei über Factory + `AnalyzeVersionJob::dispatch` → `queue:work --stop-when-empty` → `AnalyzeVersionJob … FAIL`; `php artisan queue:failed` listet `ec9c0748-… database@default App\Jobs\AnalyzeVersionJob`; Version `failed | Zeile 4: YAML-Syntaxfehler.`
 - `composer test` → 292 Tests (283 passed, 9 skipped)
 
-## Haltepunkt HP-4 – 2026-10-21 15:05
+## Haltepunkt HP-4 – 2026-10-21 10:56
 
 Erledigte Schritte: S-15 … S-23
 Prüfergebnisse:
@@ -380,7 +383,7 @@ Prüfergebnisse:
   Offene Punkte / Fragen an dich: keine Entscheidung nötig. Hinweis: In der Entwicklungs-DB steht nach der Probe eine Version „kaputt“ an der Demo-API; `php artisan migrate:fresh --seed` stellt die saubere Demo wieder her.
   Was du jetzt prüfen sollst: 1. `composer test` im eigenen Terminal. 2. `php artisan migrate:fresh --seed`. 3. Optional die Queue-Probe mit laufendem `php artisan queue:work`. 4. Bericht und Testliste lesen.
 
-### S-24 – 2026-10-21 15:55
+### S-24 – 2026-10-21 11:07
 
 - `npm install -D vitest` scheiterte (ERESOLVE): `vite-plus@0.3.0` (Kit) bringt `@vitest/browser-preview@4.1.11` mit Peer `vitest@4.1.11`; Vitest 5 lässt sich daneben nicht auflösen → `vitest@4.1.11` installiert (AB-10); `vitest.config.ts` mit Alias `@` und `environment: 'node'`; Skript `test:js`
 - Rot `location.test.ts` (Implementierung kurz ausgeblendet) → „Cannot find module './location'“; danach grün
@@ -393,7 +396,7 @@ Prüfergebnisse:
 - Prüfungen: `npm run build` → 0; `npm run types:check` → 0; `npm run check` → pass (Format + Lint); `npx vitest run` → 4 Dateien, 29 Tests; Font-Prüfung im Build-CSS → keine Treffer für `fonts.`/`bunny`; `composer test` → 293 Tests (284 passed, 9 skipped) inkl. `DashboardTest::test_sidebar_apis_are_shared`
 - Festlegung: `breadcrumbsCl()` ist eine Funktion, die die Breadcrumb-Liste für die Kit-Komponente baut (Inertia 3 erlaubt `Page.layout = (props) => ({ breadcrumbs })`).
 
-### S-25 – 2026-10-21 16:45
+### S-25 – 2026-10-21 11:17
 
 - `pages/welcome.tsx` ersetzt (h1, Unterzeile, 3 Feature-Cards, „Release-Gate für CI“ mit Zusatz „optional“ solange `features.ci = false`, Bild mit `alt`, Buttons „Registrieren“ und „Demo ansehen“ – letzterer nur mit `demoLoginEnabled`); Route `/` als Closure mit `demoLoginEnabled`, `canRegister`, `features.ci`
 - Alle sichtbaren Texte in `pages/auth/*`, `pages/settings/*` sowie den dort gerenderten Kit-Komponenten (Konto löschen, 2FA, Passkeys, Wiederherstellungscodes, Darstellung, Benutzermenü, Settings-Navigation, Passwortfeld) über `t('auth.…')`/`t('settings.…')`; Logik und Feldnamen unverändert. Der Löschdialog enthält bereits den ContractLens-Zusatz (`settings.delete.warning_contractlens`).
@@ -404,14 +407,14 @@ Prüfergebnisse:
 - Lokale Einstellung: In der (nicht eingecheckten) `.env` steht jetzt `CONTRACTLENS_DEMO_LOGIN=true` für die Sichtprüfungen; `.env.example` bleibt `false`.
 - Hinweis: Englische Kit-Texte bleiben nur in shadcn-Bausteinen unter `components/ui/*` (z. B. Screenreader-Text „Toggle sidebar“), die laut Kit-Konvention nicht angepasst werden.
 
-### S-26 – 2026-10-21 17:05
+### S-26 – 2026-10-21 11:22
 
 - `pages/dashboard.tsx`: Kopf mit Summe „Offene Breaking Changes gesamt“, Button „API anlegen“, Empty State, Kartenraster 1/2/3 Spalten; Karte = Link mit API-Name, `VerdictBadge`, Label der letzten Version, Status „wartet/läuft“, „:count offene Breaking Changes“
 - `pages/apis/create.tsx` mit `useForm` und `post(store.url())` (Wayfinder), Feldfehler über `InputError`
 - Sichtprüfung: Demo-Karte „Order Service“ mit „Blockieren“ (Icon + Text) und „3 offene Breaking Changes“; Name „x“ → „Name muss mindestens 2 Zeichen lang sein.“ am Feld
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün. **Befund:** Der Commit 5cf7f5e wurde versehentlich mit einem roten Test erstellt (`DemoLoginTest::test_disabled_by_default_returns_404` las `CONTRACTLENS_DEMO_LOGIN=true` aus der lokalen `.env`). Korrektur im Folge-Commit: `phpunit.xml` setzt `CONTRACTLENS_DEMO_LOGIN=false`; danach `composer test` → 294 Tests (285 passed, 9 skipped).
 
-### S-27 – 2026-10-21 17:35
+### S-27 – 2026-10-21 11:27
 
 - `pages/apis/show.tsx`: Kopf mit „Version hochladen“ und „Consumer anlegen“ (Inline-Formular → `apis.consumers.store` → Weiterleitung auf Bearbeiten), Tabs „Versionen | Consumer | Letzter Vergleich“, Zeitleiste als `<ol>` mit Datum (`Intl.DateTimeFormat('de-DE')`), `StatusStepper` (`aria-current="step"`), `VerdictBadge` (verlinkt zum Vergleich), Fehlerbanner mit `error_message`, Consumer-Tabelle in `role="region"`, Karte zum letzten Vergleich, `WorkerHint`; Breadcrumb „API-Name“ über `Page.layout = (props) => …`
 - Polling: `usePoll(2000, { only: ['versions', 'latestComparison', 'pendingSince'] }, { autoStart: false })`, Start/Stopp je nach Status ([V] Signatur und `autoStart` in `@inertiajs/core` PollOptions)
@@ -419,7 +422,7 @@ Prüfergebnisse:
 - Manuelle Probe 17:25: Worker gestoppt, v3 per `SpecUploadService` hochgeladen → Seite zeigt „geparst (in Arbeit)“, nach 35 s erscheint der Worker-Hinweis; `php artisan queue:work --stop-when-empty` → Analyse und Vergleich DONE → Seite springt ohne Reload auf „geparst/verglichen“ mit „Freigeben“; danach keine weiteren Poll-Anfragen (Messung über 7 s: 22 → 22)
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, `composer test` grün (ApiShowTest unverändert grün)
 
-### S-28 – 2026-10-21 18:00
+### S-28 – 2026-10-21 11:35
 
 - `VersionController@create` liefert `api`, `limits.maxKb = 2048`, `suggestedLabel = v<Anzahl+1>`; `pages/versions/create.tsx` mit Radiogruppe „Datei | Text einfügen“, `Dropzone` (Drag & Drop + sichtbares Dateifeld), Textarea (Monospace, `spellCheck=false`, 20 Zeilen), Label, Button „Hochladen“/„Wird geprüft …“, Fehlerliste in `aria-live="polite"` und per `aria-describedby` verknüpft; der Modus wird nicht gesendet, das andere Feld wird geleert (`transform`); Clientprüfung > 2 MB
 - [NV] `forceFormData`: Option existiert in Inertia 3 (`form.post(url, { forceFormData: true })`); Datei-Upload kommt an (Probe unten)
@@ -428,7 +431,7 @@ Prüfergebnisse:
 - **Befund:** Commit 54398cc enthielt einen PHPStan-Befund (`is_object()` immer wahr); `composer test` meldet in dieser Agent-Umgebung Exit-Code 0 trotz Fehler. Korrektur im Folge-Commit; das Commit-Gate wertet jetzt die Ausgabe aus.
 - `composer test` → grün (inkl. `UploadVersionTest::test_create_page_props`), `npm run check` pass
 
-### S-29 – 2026-10-21 18:30
+### S-29 – 2026-10-21 11:39
 
 - `pages/comparisons/show.tsx` (volle Breite): `VerdictBanner` (`role="status"`), `FilterChips` je Schweregrad mit Anzahl (`aria-pressed`), Consumer-Auswahl (natives `<select>` mit Label), Akkordeon je Schweregrad (`aria-expanded`), Einträge mit `SeverityBadge`, Regeltitel, `display_location` (Monospace); aufgeklappt Regelsatz, Vorher/Nachher als zwei `CodeBlock`-Spalten (unter 768 px untereinander), betroffene Consumer; Anker `id="change-<id>"` (klappt beim Aufruf mit `#change-<id>` auf); Polling bei `pending`/`running`; Zustände failed/leer/gefiltert leer; Breadcrumb „Order Service › v2 › Vergleich“
 - URL-Zustand: [NV] Der Rückfall aus S-29 wird genutzt – `history.replaceState` (kein Server-Request beim Filtern)
@@ -436,7 +439,7 @@ Prüfergebnisse:
 - Manuelle Proben mit Demo-Daten: Banner genau „Blockieren – 2 Breaking Changes betreffen 1 Consumer“; Filter „Mobile-App“ → 2 Einträge (R03, R08); nur „Kompatibel“ → 1 Eintrag (R05); URL `?severity=breaking&consumer=2#change-2` stellt Filter nach Reload wieder her und klappt den Eintrag auf
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün (`change-filter.test.ts`), Gate grün (ComparisonPageTest)
 
-### S-30 – 2026-10-21 19:20
+### S-30 – 2026-10-21 11:48
 
 - `resources/js/lib/tree-selection.ts` (`toggle`, `stateOf`, `isLockedByAncestor`) + Test (8 Fälle grün)
 - `components/contractlens/usage-tree.tsx`: `UsageTree` nach APG (role `tree` mit `aria-multiselectable` und `aria-label`, `group`, `treeitem` mit `aria-expanded`/`aria-checked` (true/false/mixed)/`aria-level`/`aria-setsize`/`aria-posinset`, `aria-disabled` bei gesperrten Kindern; roving `tabindex`; ↑/↓, →/←, Pos1/Ende, Leertaste, Enter); Kinder per `fetch` auf die Wayfinder-URL von `apis.tree` mit `Accept: application/json`, Cache je Elternknoten, Skeleton beim Laden, Fehler mit „Erneut versuchen“; `UsageSearch` (ab 2 Zeichen, 250 ms, Taste `/` außer in Eingabefeldern, Treffer mit Pfad und Checkbox nach derselben Logik)
@@ -447,20 +450,20 @@ Prüfergebnisse:
 - Danach `php artisan db:seed` (setzt die Demo zurück und entfernt die Probe-API samt Datei)
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, Gate grün (ConsumerTest)
 
-### S-31 – 2026-10-21 19:45
+### S-31 – 2026-10-21 11:52
 
 - `components/contractlens/impact-table.tsx`: `<table>` mit `<caption>` „Betroffene Consumer je Änderung (v1 → v2)“, `<th scope="col">` je Consumer, Zeilenkopf `<th scope="row">` mit `SeverityBadge` und `display_location`; betroffene Zelle mit Schweregrad-Token, Icon, Text „betroffen“ und Link `…/comparisons/{id}?consumer=<id>#change-<id>` (Query vor Hash), Tooltip mit Regeltitel; leere Zelle mit `sr-only` „nicht betroffen“; Legende; Tabelle in fokussierbarem `role="region"` (horizontal scrollbar); Liste je Consumer unter 768 px (`md:hidden` bzw. `hidden md:block`)
 - `pages/comparisons/impact.tsx`: Umschalter „Nur betroffene Änderungen“ (Standard) / „Alle Änderungen“, Banner, Skeleton + Polling, Empty States (keine Consumer → Link „Consumer anlegen“, keine betroffene Änderung → `pages.impact.empty`), Breadcrumb „Order Service › v2 › Impact“
 - Manuelle Probe mit Demo: Mobile-App „betroffen“ bei `…param.header.x-tenant` und `…items[].price`; Web-Shop bei `…response.200[].status` und `…param.query.limit` (entspricht 12.5); bei 375 × 812: Liste „Mobile-App“, „Web-Shop“ sichtbar, Tabelle verborgen, kein horizontales Scrollen
 - Prüfungen: build 0, types 0, `npm run check` pass, Gate grün (`ComparisonPageTest::test_impact_props_matrix`)
 
-### S-32 – 2026-10-21 20:00
+### S-32 – 2026-10-21 11:55
 
 - `pages/settings/profile.tsx`: Abschnitt „Daten exportieren“ mit normalem Link `<a href={exportMethod.url()} download>` (kein Inertia-Visit; Wayfinder nennt die Route `exportMethod`, weil `export` reserviert ist); Löschdialog mit `settings.delete.warning_contractlens` (seit S-25)
 - Probe: Link → 200, `application/json`, `attachment; filename=contractlens-export-2026-10-21.json`, 1 API mit `spec_raw`; Löschdialog zeigt „Alle APIs, Versionen, hochgeladenen Dateien und Consumer werden endgültig gelöscht.“, Escape schließt ihn, Fokus zurück auf dem Auslöser
 - Prüfungen: build 0, types 0, `npm run check` pass, Gate grün (AccountExportTest, AccountDeletionTest)
 
-## Haltepunkt HP-5 – 2026-10-21 20:00
+## Haltepunkt HP-5 – 2026-10-21 11:55
 
 Erledigte Schritte: S-24 … S-32
 Prüfergebnisse: `npm run build` 0 · `npm run types:check` 0 · `npm run check` pass · `npx vitest run` 5 Dateien/37 Tests · `composer test` 296 Tests (287 passed, 9 skipped)
@@ -484,7 +487,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
   Offene Punkte / Fragen an dich: F-08 ist bereits beantwortet (alle O-01 … O-07). OP-5 (Baum-Performance bei 2 000 Operationen) wartet auf deine Entscheidung.
   Was du jetzt prüfen sollst: alle Seiten im Browser (`php artisan serve` + `php artisan queue:work`, Demo-Login ist in deiner lokalen `.env` aktiv)
 
-### O-01 – 2026-10-21 20:20
+### O-01 – 2026-10-21 12:03
 
 - Migration `create_ci_tokens_table`, Model `CiToken` (`$hidden = ['token_hash']`), `Api::ciTokens()`, `CiTokenPolicy::delete` (Besitz über `api.user_id`, sonst 404), `StoreCiTokenRequest` (`api_id` muss eine eigene API sein), `Settings\CiTokenController` (index/store/destroy; Klartext `clt_` + 40 Zeichen, gespeichert als `sha256`, nur im Flash `newToken`; Widerruf setzt `revoked_at`, Datensatz bleibt), Routen in `routes/settings.php` (`throttle:10,1` beim Erzeugen, `can:delete,ciToken`), Seite `settings/tokens.tsx` (Formular, Tabelle, einmaliges Banner mit `CopyButton` und „Wird nur jetzt angezeigt.“, Widerrufen über Dialog), Eintrag „CI-Tokens“ in der Settings-Navigation
 - `php artisan test --filter="CiTokenTest|ApiIsolationTest"` → 32 passed (CiTokenTest 5: Klartext einmal + Hash, fremde `api_id` abgelehnt, Widerruf, fremder Token 404, Liste nur eigene; ApiIsolationTest um die Token-Routen erweitert)
@@ -492,7 +495,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Browser-Probe: Token „Probe-Pipeline“ erzeugt → Banner mit Klartext und Kopieren; nach Reload kein Banner, kein `clt_` mehr auf der Seite
 - Gate grün; build/types/`npm run check` grün
 
-### O-02 – 2026-10-21 21:00
+### O-02 – 2026-10-21 12:16
 
 - `routes/api.php` über `withRouting(api: …)` registriert (kein `install:api`, kein Sanctum). Route `POST /api/ci/{api:slug}/check` (`ci.check`) mit `['throttle:ci', AuthenticateCiToken::class]`
 - `AuthenticateCiToken`: Bearer → sha256 → `ciTokens()` der API ohne `revoked_at`; sonst 401 `invalid_token`. `last_used_at` per `saveQuietly` mit `timestamps = false` (updated_at unverändert)
@@ -507,7 +510,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - curl-Demo (Git-Bash gegen `artisan serve` :8010, Hilfs-API „CI Demo“ nur mit v1 und den Demo-Consumern aus 12.5): `HTTP 200`, `verdict=block`, `counts={"breaking":3,"potential":2,"compatible":1,"breaking_affecting":2}`, betroffen Mobile-App (2 breaking), Web-Shop (1 potential). Falscher Token → `HTTP 401 {"error":{"code":"invalid_token",…}}`. Unbekannter Slug → 404 `not_found`. Antwort ohne `Set-Cookie`, Header `X-RateLimit-Limit: 30`. Log-Zeile nur mit api_id/duration_ms/change_count/verdict. Hilfs-API danach gelöscht
 - Gate grün (315 Tests, 306 passed, 9 skipped)
 
-### O-03 – 2026-10-21 21:30
+### O-03 – 2026-10-21 12:23
 
 - `ChangelogRenderer::render(Comparison, VerdictResult)`: Format aus O-03 (Titel, Urteil mit Bannertext und UTC-Zeit, Abschnitte Breaking/Potenziell breaking/Kompatibel mit offenen Änderungen, „Keine.“ bei leeren Abschnitten, „Akzeptiert“ nur bei > 0). Backticks in `display_location` → `'`; Consumer-Namen und Begründungen mit `\` vor ``\ ` * _ [ ] # < >`` maskiert. Texte serverseitig in `lang/de/changelog.php` (gleiche Regeltitel/-sätze und Bannertexte wie `de.ts`)
 - `ChangelogController` (invokable), Route `apis.comparisons.changelog` (`can:view,api`, scoped), `Content-Type: text/markdown; charset=UTF-8`, `Content-Disposition: attachment; filename="changelog-<base>-<target>.md"`
@@ -517,7 +520,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Browser-Probe auf dem Demo-Vergleich: Button vorhanden, `fetch` liefert `text/markdown; charset=UTF-8`, `attachment; filename="changelog-v1-v2.md"`, Umlaute korrekt, kein BOM
 - `npm run build` 0, `types:check` 0, `vp check` grün, Gate grün (324 Tests, 315 passed, 9 skipped)
 
-### O-04 – 2026-10-21 22:10
+### O-04 – 2026-10-21 12:29
 
 - `AcceptChangeRequest` (`reason` required|string|min:3|max:500, getrimmt durch TrimStrings; bereits akzeptiert → Fehler `reason` „Diese Änderung ist bereits akzeptiert.“)
 - `ChangeAcceptanceController@store/destroy`: 409, wenn der Vergleich nicht `done` ist; `store` setzt `accepted_at`/`accepted_reason`, `destroy` setzt beide auf null (auf offene Änderung: nichts, 303); danach `ComparisonVerdictService::refresh`
@@ -527,7 +530,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Browser-Probe (Demo v1 → v2): R03 akzeptiert → Banner „Blockieren – 1 Breaking …“; R08 akzeptiert → „Prüfen – 1 Breaking Changes ohne registrierten Betroffenen, 2 potenzielle Änderungen“; Marker `window.__noReload` blieb erhalten (kein vollständiger Reload). Beide zurückgenommen → wieder „Blockieren – 2 Breaking Changes betreffen 1 Consumer“, Demo-Zustand wiederhergestellt
 - build 0, `types:check` 0, `vp check` grün, Gate grün
 
-### O-05 – 2026-10-21 23:00
+### O-05 – 2026-10-21 12:42
 
 - Migrationen `create_ai_notes_table` (7.2.9, Unique `(comparison_id, consumer_id, input_hash)`) und `add_ai_opt_in_to_apis_table` (boolean, Standard false); Model `AiNote`, `Api::ai_opt_in` (Cast boolean), `Comparison::consumers()` (gleiche `api_id`, für das gescopte Binding `{consumer}` unter `{comparison}`) und `Comparison::aiNotes()`
 - Domain `app/Domain/Ai/`: `MigrationNoteGenerator` (Interface), `MigrationNoteInput` (nur `change_id, code, rule, location, before, after`; kanonisches JSON, `hash()`), `MigrationNoteValidator` (Schema 9.5 + IDs aus der Eingabe), `FallbackTemplates` (ein deutscher Satz je R01–R12 mit `:location/:before/:after`, Zusammenfassung „:n Änderungen betreffen diesen Consumer.“), `FakeMigrationNoteGenerator` (`model() = fake`)
@@ -542,7 +545,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Browser-Probe (Demo): Opt-in an → Toast „Einstellung gespeichert.“; Impact: „Migrationshinweis“ für Mobile-App → Panel „Wird erzeugt …“; `queue:work --stop-when-empty` → Job DONE in 47 ms, Log `ai.note {"comparison_id":4,"consumer_id":7,"outcome":"generated"}`; Polling zeigt 2 Schritte und „Herkunft: fake“. Opt-in wieder aus → kein Button, kein Panel
 - ComparisonPageTest an `aiNotes: true` angepasst; build 0, `types:check` 0, `vp check` grün, Gate grün (366 Tests, 357 passed, 9 skipped)
 
-## Haltepunkt HP-6 – 2026-10-21 23:05
+## Haltepunkt HP-6 – 2026-10-21 12:46
 
 Anlass: vor O-06 (Ollama). Freigabe für O-06 liegt vor (F-08: alle O-01 … O-07).
 Befund: Auf diesem Rechner ist kein Ollama installiert (`which ollama` ohne Treffer, `http://localhost:11434/api/tags` nicht erreichbar). F-09 (Modellname) und U-07 (welches Modell die Hardware schafft) sind offen.
@@ -550,7 +553,7 @@ Vorgehen: Den Adapter baue ich nach Playbook und teste ihn nur mit `Http::fake`.
 Datenschutzcheck (Agent): Die Eingabe enthält je Änderung nur `change_id, code, rule, location, before, after` (Test `test_request_body_contains_schema_and_no_extra_data`). Es gehen keine Consumer-Namen, keine Beschreibungen und keine Spezifikation hinaus. Ziel ist nur die lokale `OLLAMA_BASE_URL`. Prompt und Antwort werden nicht geloggt.
 Was du jetzt tun sollst: OP-7.
 
-### O-06 – 2026-10-21 23:20
+### O-06 – 2026-10-21 12:46
 
 - `App\Domain\Ai\OllamaMigrationNoteGenerator` (Laravel-HTTP-Client): `POST {OLLAMA_BASE_URL}/api/chat` mit `model`, `stream: false`, `format` = Schema 9.5 (aus `docs/schemas/migration-note.schema.json`), System-Prompt als Konstante `SYSTEM_PROMPT` (Wortlaut aus O-06), User-Nachricht = kanonisches JSON der Eingabe; Timeout aus der Konfiguration (60 s); Antwort `json_decode(message.content, true)`; HTTP-Fehler, Verbindungsfehler oder kein JSON-Objekt → `RuntimeException` (der Job wiederholt einmal und fällt dann auf die Standardtexte zurück); `model()` = `contractlens.ai.ollama.model`
 - Bindung bei `CONTRACTLENS_AI_DRIVER=ollama`; fehlt `OLLAMA_MODEL`, bricht der Boot ab mit „CONTRACTLENS_AI_DRIVER=ollama, aber OLLAMA_MODEL ist leer …“ (`AppServiceProvider::ollamaModel()`); unbekannte Treiber → `InvalidArgumentException`
@@ -559,14 +562,15 @@ Was du jetzt tun sollst: OP-7.
 - Manueller Lauf mit lokalem Modell: **offen** (OP-7, kein Ollama installiert). Standard bleibt `fake` (lokale `.env`: `CONTRACTLENS_AI_DRIVER=fake`)
 - Gate grün (373 Tests, 364 passed, 9 skipped)
 
-### O-07 – 2026-10-21 23:45
+### O-07 – 2026-10-21 12:49
 
 - Kontrastmessung im eingebauten Browser mit `prefers-color-scheme: dark` (Appearance „System“, `<html class="dark">` bestätigt). Eigenes Skript: jedes sichtbare Element mit Text, Vordergrund gegen den effektiven Hintergrund (Ebenen mit Alpha verrechnet), WCAG-Formel; Ziel 4,5:1, große Schrift 3:1. Gegentest mit einem absichtlich schwachen Element → 1,52:1 erkannt
 - Dunkel geprüft, alle 0 Verstöße: `/`, Dashboard, API-Detail (alle drei Tabs, Opt-in-Schalter), Version hochladen, API anlegen, Diff-Seite (alle Einträge aufgeklappt, Code-Blöcke vorher/nachher, alle drei Schweregrade = auch Urteilsfarben), Impact-Matrix (Zellen „betroffen/nicht betroffen“, Migrationshinweis-Buttons), Consumer bearbeiten (Baum aufgeklappt), Einstellungen Profil/Tokens/Darstellung, Passwort bestätigen; dazu Probe-Elemente mit den Klassen von Badge „Akzeptiert“, Fallback-Hinweis, Beispielcode und Herkunftszeile
 - Hell gegengeprüft (Diff, Impact, Dashboard, API-Detail, `/`): 0 Verstöße
 - Ergebnis: Keine Token-Änderung nötig, `resources/css/app.css` bleibt unverändert (Werte nur in `.dark`, nie in Komponenten). Der axe-Lauf in beiden Modi folgt in S-33 (AB-12); die Sichtprüfung im Dark Mode gehört zu HP-7
 
-### S-33 – 2026-10-22 00:40
+### S-33 – 2026-10-21 13:04
+
 - `npx create-playwright@1.17.139 --quiet --lang=TypeScript --browser=chromium --no-browsers` → `@playwright/test` ^1.64.1, `playwright.config.ts`, `e2e/example.spec.ts` (gelöscht); `npm install -D @axe-core/playwright` → ^4.14.0; `npx playwright install chromium` (lokal, F-11 = C)
 - `playwright.config.ts` nach 12.6 (+ `E2E_PORT`, `workers: 1`, AB-13); `e2e/global-setup.ts` (`migrate:fresh --env=e2e --force`); `.env.e2e.example` nach 12.6 (ohne Geheimnisse); lokale `.env.e2e` aus dem Beispiel, `DB_PASSWORD` aus `.env`, `php artisan key:generate --env=e2e` → eigener `APP_KEY` in `.env.e2e`, `.env` unverändert (Schlüsselvergleich per Skript); `.env.e2e` ist gitignored
 - `php artisan about --only=environment` mit `APP_ENV=e2e` → Environment `e2e`, URL `127.0.0.1:8011`; Datenbank `contractlens_e2e` war per Init-Skript vorhanden
@@ -576,7 +580,8 @@ Was du jetzt tun sollst: OP-7.
 - `E2E_PORT=8011 npx playwright test --project=chromium` → **3 passed (59,1 s)**; keine `waitForTimeout`, Konsolen- und Fremdhost-Listen leer
 - Gate grün; `vp check` und `types:check` grün
 
-### S-34 – 2026-10-22 00:55
+### S-34 – 2026-10-21 13:04
+
 - `.github/workflows/ci.yml`: Job `e2e` nach 12.7 (`needs: tests`, `ubuntu-latest`, Service `mariadb:11.8` mit `contractlens_e2e`, `APP_ENV: e2e`, DB-Werte wie im Job `tests`, `CI: true`); Schritte: checkout, setup-php 8.5, setup-node 22.19.0, `composer install`, `npm ci`, `npm run build`, `APP_KEY` per `random_bytes` in `$GITHUB_ENV`, `cp .env.e2e.example .env.e2e`, `php artisan about --only=environment` (Prüfschritt 12.7), `npx playwright install --with-deps chromium`, `npx playwright test --project=chromium`, bei `failure()` `playwright-report/` als Artefakt
 - `actions/upload-artifact`: auf github.com geprüft, neueste Version **v7.0.2** (2026-10-21) → `@v7`
 - YAML mit `symfony/yaml` geparst: Jobs `tests, e2e`, 12 Schritte, `needs: tests`. (Versehentlich vorher `npx --yes js-yaml` aufgerufen; das hat das Paket nur in den npx-Cache geladen, im Projekt hat sich nichts geändert.)
@@ -584,19 +589,19 @@ Was du jetzt tun sollst: OP-7.
 
 ## Manuelle Prüfung (S-35)
 
-Vorbereitung durch den Agenten am 2026-10-22: `php artisan migrate:fresh --seed --force` (Demo „Order Service“, v1 → v2, Urteil `block`). Starte die Demo selbst mit `composer run dev` (Server, Queue-Worker, Vite) und melde dich über „Demo ansehen“ an (`CONTRACTLENS_DEMO_LOGIN=true` in deiner lokalen `.env`). Format je Punkt: `[ ]`/`[x]`, Datum, Befund, Seite. Die Spalte „Vorprüfung Agent“ ersetzt deine Prüfung nicht.
+Vorbereitung durch den Agenten am 2026-10-21: `php artisan migrate:fresh --seed --force` (Demo „Order Service“, v1 → v2, Urteil `block`). Starte die Demo selbst mit `composer run dev` (Server, Queue-Worker, Vite) und melde dich über „Demo ansehen“ an (`CONTRACTLENS_DEMO_LOGIN=true` in deiner lokalen `.env`). Format je Punkt: `[ ]`/`[x]`, Datum, Befund, Seite. Die Spalte „Vorprüfung Agent“ ersetzt deine Prüfung nicht.
 
-| # | Prüfung | Seite | Status | Datum | Befund | Vorprüfung Agent |
-|---|---|---|---|---|---|---|
-| 1 | Tastatur im Baum: Fokus sichtbar, Pfeiltasten, Leertaste, `/` | consumers/edit | [ ] | | | S-30-Probe und E2E Punkt 5 (→, ↓, Leertaste) bestanden; `/` springt in die Suche (S-30) |
-| 2 | Tastatur auf allen Seiten: Tab-Reihenfolge logisch, kein Fokusverlust in Dialogen (Escape schließt) | alle | [ ] | | | Löschdialoge (S-32), Akzeptieren-Dialog (O-04): Escape schließt, Fokus zurück auf dem Auslöser |
-| 3 | Dark Mode auf allen Seiten: lesbar, Schweregrade unterscheidbar | alle | [ ] | | | O-07: Kontrastmessung 0 Verstöße auf allen Seiten; axe dunkel 0 serious/critical (S-33) |
-| 4 | Matrix bei 375 px: Listenansicht | comparisons/impact | [ ] | | | E2E Punkt 10 grün; Probe S-31 |
-| 5 | `prefers-reduced-motion`: keine Animation beim Aufklappen | comparisons/show, consumers/edit | [ ] | | | CSS-Regel in `app.css` vorhanden (S-25); nicht im Browser emuliert |
-| 6 | Browser-Konsole auf allen Seiten: keine Fehler | alle | [ ] | | | E2E-Hauptablauf: Liste `console.error` leer |
-| 7 | Lokales Upload-Limit: Datei mit 2,1 MB → verständliche Meldung | versions/create | [ ] | | | Client-Prüfung zeigt „Die Datei ist größer als 2 MB.“ (S-17/S-18). Hängt von OP-1 ab (`upload_max_filesize` ≥ 4M), sonst greift PHP vor Laravel |
+| #   | Prüfung                                                                                             | Seite                            | Status | Datum | Befund | Vorprüfung Agent                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------- | -------------------------------- | ------ | ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tastatur im Baum: Fokus sichtbar, Pfeiltasten, Leertaste, `/`                                       | consumers/edit                   | [ ]    |       |        | S-30-Probe und E2E Punkt 5 (→, ↓, Leertaste) bestanden; `/` springt in die Suche (S-30)                                                         |
+| 2   | Tastatur auf allen Seiten: Tab-Reihenfolge logisch, kein Fokusverlust in Dialogen (Escape schließt) | alle                             | [ ]    |       |        | Löschdialoge (S-32), Akzeptieren-Dialog (O-04): Escape schließt, Fokus zurück auf dem Auslöser                                                  |
+| 3   | Dark Mode auf allen Seiten: lesbar, Schweregrade unterscheidbar                                     | alle                             | [ ]    |       |        | O-07: Kontrastmessung 0 Verstöße auf allen Seiten; axe dunkel 0 serious/critical (S-33)                                                         |
+| 4   | Matrix bei 375 px: Listenansicht                                                                    | comparisons/impact               | [ ]    |       |        | E2E Punkt 10 grün; Probe S-31                                                                                                                   |
+| 5   | `prefers-reduced-motion`: keine Animation beim Aufklappen                                           | comparisons/show, consumers/edit | [ ]    |       |        | CSS-Regel in `app.css` vorhanden (S-25); nicht im Browser emuliert                                                                              |
+| 6   | Browser-Konsole auf allen Seiten: keine Fehler                                                      | alle                             | [ ]    |       |        | E2E-Hauptablauf: Liste `console.error` leer                                                                                                     |
+| 7   | Lokales Upload-Limit: Datei mit 2,1 MB → verständliche Meldung                                      | versions/create                  | [ ]    |       |        | Client-Prüfung zeigt „Die Datei ist größer als 2 MB.“ (S-17/S-18). Hängt von OP-1 ab (`upload_max_filesize` ≥ 4M), sonst greift PHP vor Laravel |
 
-## Haltepunkt HP-7 – 2026-10-22 01:05
+## Haltepunkt HP-7 – 2026-10-21 13:05
 
 Erledigte Schritte: O-01 … O-07, S-33, S-34, S-35 (Vorbereitung)
 Prüfergebnisse: Gate grün (373 Tests, 364 passed, 9 skipped) · `npx playwright test --project=chromium` lokal 3 passed · build/types/`vp check` grün
@@ -604,8 +609,22 @@ Abweichungen vom Playbook: AB-12, AB-13 (neu)
 Offene Punkte / Fragen an dich: OP-1, OP-3 (Push + CI inkl. Job `e2e`), OP-4, OP-5 (Entscheidung), OP-6, OP-7, dazu die 7 Punkte oben
 Was du jetzt prüfen sollst: die Checkliste oben. Befunde ordne ich dem verursachenden Schritt zu und behebe sie im Scope (Commit mit dessen Präfix); danach gilt HP-7 als frei
 
+### S-36 – 2026-10-21 13:23
+- `README.md` nach 15.4 (alle 14 Punkte: Titel/Beschreibung/CI-Badge-Platzhalter/Screenshot, Problem, Funktionen mit ehrlich markierten Zusätzen – O-06 nur mit Http::fake getestet, Schnellstart, Regeln, Urteil/Impact, Grenzen inkl. E-22-Liste und U-05, Architektur, Tests mit rotem Commit `570799b`, Sicherheit mit `APP_DEBUG=false`-Hinweis, CI mit `curl`, KI-Hinweis, Entstehung/KI-Unterstützung nach 15.8, Lizenz offen)
+- `docs/rules.md`: Tabelle Code/Name/Schweregrad/Definition/Randfälle/Fixture-Ordner aus 8.6 und den `expected.json`-Ergebnissen der Randfall-Fixtures
+- `docs/adr/0001-eigene-diff-engine.md` nach Vorlage 15.6 (Datum 2026-10-21, Commits S-06 rot `570799b` → S-13 grün `933dbed`); `docs/adr/**` in die Formatter-Ausnahmen (`vite.config.ts`), weil der Formatter die „+“/„−“-Zeilen sonst zu normalen Listenpunkten macht
+- `docs/architecture.md` mit dem Mermaid-Diagramm aus 15.5 und kurzer Schichtenbeschreibung; `docs/video-script.md` nach 15.7
+- `e2e/screenshots.spec.ts` (`test.skip(!!process.env.CI)`, 1280 × 800, hell): baut die Demo-Daten aus 12.5 über die UI auf und erzeugt `docs/screenshots/{dashboard,diff,impact-matrix,rule-tests}.png`; `rule-tests.png` zeigt die testdox-Ausgabe von `DiffEngineFixtureTest` (39 Tests OK) ohne lokalen Pfad. `impact-matrix.png` nach `public/images/` kopiert (ersetzt den grauen Platzhalter der Landingpage). Sichtprüfung aller vier Bilder durch den Agenten; Toast und Ladezustand wurden dabei aus den Bildern entfernt
+- `E2E_PORT=8011 npx playwright test e2e/screenshots.spec.ts --project=chromium` → 1 passed
+- Alle relativen Links in README/Architektur zeigen auf vorhandene Dateien (Skriptprüfung); Sichtprüfung auf GitHub offen (OP-9)
+- **Korrektur PROGRESS.md:** Zeiten aus `git log` übernommen (siehe Hinweis unter „Schrittstatus“)
+- Gate grün; `vp check` grün
+
 ## Offene Punkte
 
+- [ ] OP-9 (S-36): CI-Badge im README: `OWNER/REPO` durch dein GitHub-Repository ersetzen, sobald es existiert (gehört zu OP-3); Links im README auf GitHub ansehen (Sichtprüfung)
+- [ ] OP-8 (S-36): Lizenz festlegen (README „Lizenz“; `composer.json` enthält den Kit-Standard MIT)
+- [ ] OP-10 (S-36/DoD-9): Video nach `docs/video-script.md` aufnehmen (Mensch)
 - [ ] OP-7 (HP-6/O-06): Ollama installieren, ein lokales Modell wählen und laden (F-09, U-07), Datenschutzcheck; dann `OLLAMA_MODEL` in `.env` setzen, `CONTRACTLENS_AI_DRIVER=ollama`, `php artisan config:clear`, einen Migrationshinweis anfordern und Ergebnis (gültig oder Fallback) und Laufzeit protokollieren (Mensch)
 - [ ] OP-6 (O-03): Snapshot `tests/Fixtures/changelog/demo.md` von Hand prüfen und das heruntergeladene Demo-Changelog in einem Markdown-Viewer ansehen (Mensch, Sichtprüfung)
 - [ ] OP-5 (S-30, U-06): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.

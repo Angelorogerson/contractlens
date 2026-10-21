@@ -1,0 +1,144 @@
+# ContractLens
+
+Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 12 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
+
+<!-- CI-Badge: Platzhalter ersetzen, sobald das GitHub-Repository existiert (PROGRESS.md OP-3) -->
+
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+
+![Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.](docs/screenshots/impact-matrix.png)
+
+## Problem und Lösung
+
+Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslisten, aber die meisten Änderungen betreffen niemanden. ContractLens kombiniert eine deterministische Diff-Engine mit einem **Nutzungsregister je Consumer**: Jeder Consumer wählt in einem Baum, welche Operationen und Felder er nutzt. Daraus berechnet ContractLens eine Impact-Matrix und ein Urteil, zum Beispiel „Blockieren – 2 Breaking Changes betreffen 1 Consumer“.
+
+## Funktionen
+
+**MVP**
+
+- Upload oder Einfügen von OpenAPI 3.0/3.1 (JSON/YAML) mit verständlichen Fehlern (Zeile bzw. Pfad)
+- Normalisierung inklusive interner `$ref` mit Zyklenschutz, `allOf`-Merge, Platzhalter-Normalisierung
+- Diff-Engine mit 12 Regeln und drei Schweregraden, Kaskadenfilter
+- Consumer anlegen, Nutzung per Baum wählen (Tastatur, Suche mit `/`)
+- Impact-Berechnung, Impact-Matrix (ab 375 px als Liste) und Release-Urteil
+- Diff-Ansicht mit Filter nach Schweregrad und Consumer (teilbare URL)
+- Login, Besitzer-Isolation, Konto-Export und -Löschung, Demo-Daten
+
+**Umgesetzte Zusätze** (optional, Schalter in `config/contractlens.php` → `features`)
+
+- O-01/O-02: CI-Tokens je API und CI-Endpunkt `POST /api/ci/{slug}/check` mit JSON-Urteil
+- O-03: Changelog-Export als Markdown
+- O-04: Änderungen mit Begründung akzeptieren (nur für diesen Vergleich)
+- O-05: Migrationshinweis je Consumer mit lokalem Fake-Generator, Validierung und Fallback; Opt-in pro API
+- O-06: optionaler Ollama-Adapter (lokales Modell) – nur mit gefälschten HTTP-Antworten getestet, ein Lauf mit echtem Modell steht noch aus
+- O-07: Kontraste in hellem und dunklem Modus geprüft
+
+## Schnellstart (Windows, PowerShell)
+
+Voraussetzungen: PHP 8.4 oder 8.5 (mit `pdo_mysql`, `intl`, `mbstring`, `fileinfo`, `zip`; `upload_max_filesize` ≥ 4M), Composer, Node 22, Docker Desktop.
+
+```powershell
+docker compose up -d --wait          # MariaDB 11.8 (Port siehe docker-compose.yml / .env)
+copy .env.example .env               # DB-Zugang eintragen
+composer setup                       # composer install, key:generate, migrate, npm install, npm run build
+php artisan migrate --seed           # Demo „Order Service“ (v1 → v2, zwei Consumer)
+composer run dev                     # Server, Queue-Worker und Vite
+```
+
+Ohne `composer run dev` brauchst du Server und Worker getrennt: `php artisan serve` und `php artisan queue:work --tries=1 --timeout=120`. Läuft kein Worker, zeigt die UI nach 30 s einen Hinweis.
+
+Demo-Login: `CONTRACTLENS_DEMO_LOGIN=true` in `.env` (wirkt nur bei `APP_ENV=local` oder `e2e`), dann „Demo ansehen“ auf der Startseite.
+
+## Regeln
+
+| Code | Name                                | Schweregrad           | Definition                                                                                         |
+| ---- | ----------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
+| R01  | Operation entfernt                  | breaking              | Eine Operation fehlt in der neuen Version, und zu ihrem Pfad gibt es dort keine Operation mehr.    |
+| R02  | Methode entfernt                    | breaking              | Eine Operation fehlt, zu ihrem Pfad existiert aber noch eine andere Methode.                       |
+| R03  | Pflicht-Parameter neu               | breaking              | Ein neuer Query-, Header- oder Cookie-Parameter ist Pflicht.                                       |
+| R04  | Parameter wird Pflicht              | breaking              | Ein bisher optionaler Parameter ist jetzt Pflicht.                                                 |
+| R05  | Parametertyp geändert               | breaking / kompatibel | Typ eines Parameters, Request-Bodys oder Request-Felds geändert; reine Erweiterung ist kompatibel. |
+| R06  | Request-Body-Pflichtfeld neu        | breaking              | Ein Feld im Request-Body ist neu und Pflicht oder jetzt Pflicht.                                   |
+| R07  | Response-Feld entfernt              | breaking              | Ein Response-Feld fehlt, obwohl sein Elternobjekt weiter existiert.                                |
+| R08  | Response-Feldtyp geändert           | breaking / kompatibel | Typ der Response oder eines Felds geändert; reine Einengung ist kompatibel.                        |
+| R09  | Response-Feld nicht mehr garantiert | breaking              | Ein Response-Feld war Pflicht und ist jetzt optional.                                              |
+| R10  | Enum-Wert entfernt (Request)        | breaking              | Ein erlaubter Enum-Wert eines Parameters oder Request-Felds fällt weg.                             |
+| R11  | Enum-Wert neu (Response)            | potenziell breaking   | Ein Response-Feld kann einen neuen Enum-Wert liefern.                                              |
+| R12  | Statuscode entfernt                 | breaking / potenziell | Ein Statuscode entfällt; `2xx`/`3xx` breaking, sonst potenziell.                                   |
+
+Randfälle und Fixture-Ordner: [docs/rules.md](docs/rules.md).
+
+## Urteilslogik und Impact
+
+**Impact:** Operations- und requestseitige Änderungen (R01–R06, R10) treffen jeden Consumer, der die Operation nutzt. Responseseitige Änderungen (R07–R09, R11, R12) treffen nur, wer das Feld oder einen Oberbegriff davon nutzt. Verglichen wird segmentweise: `price` trifft nicht `priceNet`.
+
+**Urteil** (offene, also nicht akzeptierte Änderungen):
+
+- **blockieren:** mindestens eine breaking-Änderung trifft einen Consumer – oder es gibt gar keine Consumer und mindestens eine breaking-Änderung
+- **prüfen:** breaking ohne registrierten Betroffenen, oder eine potenzielle Änderung trifft einen Consumer (ohne Consumer: jede potenzielle Änderung)
+- **freigeben:** sonst
+
+## Grenzen
+
+- nur interne `$ref`; kein Swagger 2.0 und keine OpenAPI 3.2 (werden mit Meldung abgelehnt)
+- `oneOf`/`anyOf` werden als „unbekannt“ geführt
+- ignorierte Schlüsselwörter (E-22): `additionalProperties`, `not`, `discriminator`, `format`, `pattern`, `minimum` usw.
+- Hinzufügungen (neue Operation, neues optionales Feld, neuer Statuscode) werden nicht gemeldet
+- eine Enum-Einengung im Request (neues `enum` an einem bisher freien Feld) wird nicht erkannt (U-05)
+- nur JSON-Medientypen
+- Parameter-Schemas werden flach verglichen
+- Limits: 2 MB je Datei, 200 000 Knoten, 20 000 Fingerprints
+
+## Architektur
+
+Diagramm und Schichten: [docs/architecture.md](docs/architecture.md). Warum eine eigene Engine: [ADR 0001](docs/adr/0001-eigene-diff-engine.md).
+
+## Tests
+
+- **Unit:** Domain-Klassen und die Fixture-Suite `DiffEngineFixtureTest` mit 39 Fällen (36 Regel-Fixtures + 3 Engine-Fälle) unter `tests/Fixtures/specs`, dazu Normalizer- und Validierungs-Fixtures
+- **Feature:** Upload, Jobs, Policies, Rate Limits, CI-Endpunkt, Export/Löschung, KI-Hinweis (PHPUnit, MariaDB `contractlens_test`)
+- **Frontend:** Vitest für Location-, Filter- und Baum-Logik
+- **E2E:** Playwright-Hauptablauf und axe (hell und dunkel) in `e2e/`
+
+```powershell
+composer test                              # Pint, Typprüfung, PHPUnit
+npx vitest run
+npx playwright test --project=chromium     # braucht .env.e2e (aus .env.e2e.example)
+```
+
+TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, S-06) und mit S-13 (`933dbed`) grün.
+
+## Sicherheit
+
+- Besitzer-Isolation über Policies mit 404 für Fremde und gescopte Route-Bindings
+- Upload: Größe, Endung, UTF-8/NUL-Prüfung; YAML ohne Objekte/Konstanten/Tags; Tiefen- und Knotenlimits; `$ref` nur intern
+- Rate Limits: Uploads 10/min, CI 30/min, KI-Hinweise 20/Tag, Baum 120/min, Export 5/min, Demo-Login 10/min
+- Logging ohne Inhalte aus Spezifikationen (Positivliste), Spezifikationen privat unter `storage/app/private`
+- CI-Tokens nur als sha256 gespeichert, Klartext einmalig angezeigt
+- keine Web-Fonts, keine CDNs
+- **Bei jeder öffentlichen Demo `APP_DEBUG=false` setzen.**
+
+## CI-Nutzung
+
+Token unter Einstellungen → CI-Tokens erzeugen, dann:
+
+```bash
+curl -sS -X POST "http://127.0.0.1:8000/api/ci/order-service-k3m9qa/check" \
+  -H "Authorization: Bearer $CONTRACTLENS_TOKEN" -H "Accept: application/json" \
+  -F "spec=@openapi.yaml" | tee result.json
+jq -e '.verdict != "block"' result.json   # Exit-Code 1 bei block → Pipeline schlägt fehl
+```
+
+Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Schema](docs/schemas/ci-check-result.schema.json)). Fehler: 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Gespeichert wird nichts.
+
+## KI-Hinweis
+
+Migrationshinweise sind pro API abschaltbar (Opt-in, Standard aus). Verarbeitet werden nur die strukturierten Änderungen (Regel, Ort, vorher/nachher), keine Consumer-Namen und keine Spezifikation. Standard ist ein lokaler Fake-Generator ohne Netzwerk. Optional kann ein lokales Ollama-Modell genutzt werden (`CONTRACTLENS_AI_DRIVER=ollama`, `OLLAMA_MODEL`). Jede Ausgabe wird gegen ein Schema und die Änderungs-IDs geprüft, sonst greifen Standardtexte.
+
+## Entstehung und KI-Unterstützung
+
+Umgesetzt mit Unterstützung eines KI-Codierassistenten nach einem selbst erstellten Build-Playbook ([docs/BUILD_PLAYBOOK.md](docs/BUILD_PLAYBOOK.md)). Selbst verantwortet: Auswahl und Abgrenzung der Regeln, die erwarteten Ergebnisse aller Fixtures, die Entscheidungen im Entscheidungsprotokoll, die Prüfungen an den Haltepunkten sowie Demo und Doku. Die Commits tragen einen Co-Author-Trailer des Assistenten. Arbeitsprotokoll: [PROGRESS.md](PROGRESS.md).
+
+## Lizenz
+
+Noch nicht festgelegt. `composer.json` enthält den Standardeintrag des Starter-Kits (MIT); die Entscheidung trifft die Autorin bzw. der Autor.
