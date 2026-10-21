@@ -18,14 +18,23 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property bool $ai_opt_in
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'description'])]
+#[Fillable(['name', 'description', 'ai_opt_in'])]
 class Api extends Model
 {
     /** @use HasFactory<ApiFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['ai_opt_in' => 'boolean'];
+    }
 
     protected static function booted(): void
     {

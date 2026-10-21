@@ -1,0 +1,28 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ContractLensMigrationNote",
+    "type": "object",
+    "required": ["summary", "steps"],
+    "additionalProperties": false,
+    "properties": {
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "steps": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+                "type": "object",
+                "required": ["change_id", "action", "example"],
+                "additionalProperties": false,
+                "properties": {
+                    "change_id": { "type": "integer" },
+                    "action": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                    },
+                    "example": { "type": ["string", "null"], "maxLength": 1000 }
+                }
+            }
+        }
+    }
+}

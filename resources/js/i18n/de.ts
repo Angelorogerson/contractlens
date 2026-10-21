@@ -193,6 +193,10 @@ export const de = {
             submit: 'Anlegen',
         },
         api: {
+            ai_opt_in: {
+                label: 'KI-Hinweise erlauben (Opt-in)',
+                help: 'Erlaubt, für Migrationshinweise nur die strukturierten Änderungen (Regel, Ort, vorher/nachher) zu verarbeiten. Standard ist ein lokaler Generator ohne Netzwerk.',
+            },
             upload: 'Version hochladen',
             add_consumer: 'Consumer anlegen',
             tabs: {
@@ -281,6 +285,15 @@ export const de = {
                 'Noch keine Consumer – lege fest, wer diese API nutzt.',
             add_consumer: 'Consumer anlegen',
             list_heading: 'Betroffene Änderungen je Consumer',
+            note: {
+                heading: 'Migrationshinweise',
+                request: 'Migrationshinweis',
+                request_for: 'Migrationshinweis für :name erzeugen',
+                title: 'Migrationshinweis für :name',
+                pending: 'Wird erzeugt …',
+                fallback: 'KI-Hinweis nicht verfügbar – Standardtexte',
+                origin: 'Herkunft: :model',
+            },
         },
         consumer: {
             title: 'Consumer bearbeiten',

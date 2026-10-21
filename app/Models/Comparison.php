@@ -84,4 +84,22 @@ class Comparison extends Model
     {
         return $this->hasMany(Change::class);
     }
+
+    /**
+     * Consumer der API dieses Vergleichs – für gescopte Bindings unter /comparisons/{comparison}/consumers (O-05).
+     *
+     * @return HasMany<Consumer, $this>
+     */
+    public function consumers(): HasMany
+    {
+        return $this->hasMany(Consumer::class, 'api_id', 'api_id');
+    }
+
+    /**
+     * @return HasMany<AiNote, $this>
+     */
+    public function aiNotes(): HasMany
+    {
+        return $this->hasMany(AiNote::class);
+    }
 }

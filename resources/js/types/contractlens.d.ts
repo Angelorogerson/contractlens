@@ -94,6 +94,16 @@ export type ComparisonDetail = {
 
 export type Banner = { breaking: number; consumers: number; potential: number };
 
+/** KI-Migrationshinweis (Schema 9.5, O-05). */
+export type MigrationNote = {
+    content: {
+        summary: string;
+        steps: { change_id: number; action: string; example: string | null }[];
+    };
+    model: string;
+    created_at: string | null;
+};
+
 export type Features = {
     accept: boolean;
     changelog: boolean;

@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-04 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-05 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -41,8 +41,9 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-04 · Letzter Haltepunkt: –
 | S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
 | O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81         |                                                                                              |
 | O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4         |                                                                                              |
-| O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643 |                                                                                              |
-| O-04 | done | 2026-10-21 21:35 | 22:10 | (dieser Commit) |  |
+| O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643         |                                                                                              |
+| O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453 |                                                                                              |
+| O-05 | done | 2026-10-21 22:15 | 23:00 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -512,6 +513,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - `npm run build` 0, `types:check` 0, `vp check` grün, Gate grün (324 Tests, 315 passed, 9 skipped)
 
 ### O-04 – 2026-10-21 22:10
+
 - `AcceptChangeRequest` (`reason` required|string|min:3|max:500, getrimmt durch TrimStrings; bereits akzeptiert → Fehler `reason` „Diese Änderung ist bereits akzeptiert.“)
 - `ChangeAcceptanceController@store/destroy`: 409, wenn der Vergleich nicht `done` ist; `store` setzt `accepted_at`/`accepted_reason`, `destroy` setzt beide auf null (auf offene Änderung: nichts, 303); danach `ComparisonVerdictService::refresh`
 - Routen `apis.changes.accept` (POST) und `apis.changes.unaccept` (DELETE) unter `…/comparisons/{comparison}/changes/{change}/accept`, `can:update,api`, scoped (fremde Änderung → 404)
@@ -519,6 +521,20 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - `php artisan test --filter=AcceptChangeTest` → 9 passed (5 aus der Tabelle, dazu bereits akzeptiert, Zurücknehmen auf offene Änderung, fremder Nutzer 404, Vergleich nicht fertig 409)
 - Browser-Probe (Demo v1 → v2): R03 akzeptiert → Banner „Blockieren – 1 Breaking …“; R08 akzeptiert → „Prüfen – 1 Breaking Changes ohne registrierten Betroffenen, 2 potenzielle Änderungen“; Marker `window.__noReload` blieb erhalten (kein vollständiger Reload). Beide zurückgenommen → wieder „Blockieren – 2 Breaking Changes betreffen 1 Consumer“, Demo-Zustand wiederhergestellt
 - build 0, `types:check` 0, `vp check` grün, Gate grün
+
+### O-05 – 2026-10-21 23:00
+- Migrationen `create_ai_notes_table` (7.2.9, Unique `(comparison_id, consumer_id, input_hash)`) und `add_ai_opt_in_to_apis_table` (boolean, Standard false); Model `AiNote`, `Api::ai_opt_in` (Cast boolean), `Comparison::consumers()` (gleiche `api_id`, für das gescopte Binding `{consumer}` unter `{comparison}`) und `Comparison::aiNotes()`
+- Domain `app/Domain/Ai/`: `MigrationNoteGenerator` (Interface), `MigrationNoteInput` (nur `change_id, code, rule, location, before, after`; kanonisches JSON, `hash()`), `MigrationNoteValidator` (Schema 9.5 + IDs aus der Eingabe), `FallbackTemplates` (ein deutscher Satz je R01–R12 mit `:location/:before/:after`, Zusammenfassung „:n Änderungen betreffen diesen Consumer.“), `FakeMigrationNoteGenerator` (`model() = fake`)
+- `MigrationNoteService::request`: ohne Opt-in `AuthorizationException` (403); offene, den Consumer treffende Änderungen in Ergebnis-Sortierung, max. 30; Cache über `input_hash`; sonst `GenerateMigrationNoteJob`
+- `GenerateMigrationNoteJob` (`#[Tries(1)]`, `#[Timeout(60)]`): generate → validate, ein zweiter Versuch, sonst Standardtexte mit `model = fallback-templates`; `RuntimeException` des Generators zählt wie ungültige Ausgabe; `SpecLog::event('ai.note', comparison_id/consumer_id/outcome)`
+- Bindung `MigrationNoteGenerator` nach `contractlens.ai.driver`: `fake`; jeder andere Wert (auch `ollama` vor O-06) → `InvalidArgumentException`
+- Routen `apis.migration-notes.store` (`can:update,api`, `throttle:ai-notes` = 20/Tag je Nutzer) und `PATCH apis/{api:slug}/ai-opt-in` (`apis.ai-opt-in`, `can:update,api`, `ai_opt_in` required|boolean)
+- UI: Schalter „KI-Hinweise erlauben (Opt-in)“ mit Datenschutztext auf der API-Seite; Button „Migrationshinweis“ je Consumer-Spalte (Tabelle und Mobil-Liste) nur bei Opt-in; Panel mit Schritten, Herkunft (`model`), Hinweis „KI-Hinweis nicht verfügbar – Standardtexte“ beim Fallback; Polling auf `notes`, bis die Note da ist; Prop `notes` = Record<consumerId, Note|null> zur aktuellen Eingabe; `features.aiNotes = true`
+- Schema `docs/schemas/migration-note.schema.json` (aus 9.5, JSON geprüft)
+- `php artisan migrate` → beide Migrationen DONE
+- `php artisan test --filter="MigrationNote|FallbackTemplates"` → 33 passed (alle Tests aus der Tabelle, dazu Fake-Note, akzeptierte Änderungen nicht in der Eingabe, fremder Consumer/Nutzer 404, Impact-Prop, Opt-in-Route, `ollama` vor O-06)
+- Browser-Probe (Demo): Opt-in an → Toast „Einstellung gespeichert.“; Impact: „Migrationshinweis“ für Mobile-App → Panel „Wird erzeugt …“; `queue:work --stop-when-empty` → Job DONE in 47 ms, Log `ai.note {"comparison_id":4,"consumer_id":7,"outcome":"generated"}`; Polling zeigt 2 Schritte und „Herkunft: fake“. Opt-in wieder aus → kein Button, kein Panel
+- ComparisonPageTest an `aiNotes: true` angepasst; build 0, `types:check` 0, `vp check` grün, Gate grün (366 Tests, 357 passed, 9 skipped)
 
 ## Offene Punkte
 

@@ -11,6 +11,11 @@ return [
         'invalid_spec' => 'Die Spezifikation ist ungültig.',
         'rate_limited' => 'Zu viele Anfragen. Bitte warte eine Minute.',
     ],
+    'ai' => [
+        'opt_in_required' => 'KI-Hinweise sind für diese API nicht erlaubt. Aktiviere das Opt-in auf der API-Seite.',
+        'requested' => 'Migrationshinweis wird erzeugt …',
+        'opt_in_saved' => 'Einstellung gespeichert.',
+    ],
     'change' => [
         'already_accepted' => 'Diese Änderung ist bereits akzeptiert.',
     ],

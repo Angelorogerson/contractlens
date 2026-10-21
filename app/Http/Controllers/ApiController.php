@@ -11,6 +11,7 @@ use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,6 +33,19 @@ class ApiController extends Controller
         return to_route('apis.show', $api, 303);
     }
 
+    /**
+     * Opt-in für KI-Migrationshinweise (O-05).
+     */
+    public function updateAiOptIn(Request $request, Api $api): RedirectResponse
+    {
+        $validated = $request->validate(['ai_opt_in' => ['required', 'boolean']]);
+        $api->update(['ai_opt_in' => (bool) $validated['ai_opt_in']]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.ai.opt_in_saved')]);
+
+        return back(303);
+    }
+
     public function show(Api $api): Response
     {
         $comparisons = $api->comparisons()->with(['base', 'target'])->orderByDesc('id')->get();
@@ -39,7 +53,8 @@ class ApiController extends Controller
         $latest = $comparisons->first();
 
         return Inertia::render('apis/show', [
-            'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description],
+            'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description, 'ai_opt_in' => $api->ai_opt_in],
+            'features' => ['aiNotes' => (bool) config('contractlens.features.ai_notes')],
             'versions' => fn (): array => $api->versions()->orderByDesc('id')->get()
                 ->map(fn (ApiVersion $v): array => [
                     'id' => $v->id,

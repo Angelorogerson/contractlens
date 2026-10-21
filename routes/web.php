@@ -9,6 +9,7 @@ use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ImpactController;
+use App\Http\Controllers\MigrationNoteController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -50,6 +51,11 @@ Route::middleware('auth')->scopeBindings()->group(function () {
         ->name('apis.changes.accept')->middleware('can:update,api');
     Route::delete('apis/{api:slug}/comparisons/{comparison}/changes/{change}/accept', [ChangeAcceptanceController::class, 'destroy'])
         ->name('apis.changes.unaccept')->middleware('can:update,api');
+
+    Route::post('apis/{api:slug}/comparisons/{comparison}/consumers/{consumer}/migration-note', [MigrationNoteController::class, 'store'])
+        ->name('apis.migration-notes.store')->middleware(['can:update,api', 'throttle:ai-notes']);
+    Route::patch('apis/{api:slug}/ai-opt-in', [ApiController::class, 'updateAiOptIn'])
+        ->name('apis.ai-opt-in')->middleware('can:update,api');
 
     Route::post('apis/{api:slug}/consumers', [ConsumerController::class, 'store'])
         ->name('apis.consumers.store')->middleware('can:update,api');

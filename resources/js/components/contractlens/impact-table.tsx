@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import { SeverityBadge } from '@/components/contractlens/severity-badge';
 import {
     Tooltip,
@@ -19,6 +20,8 @@ type Props = {
     caption: string;
     changes: ChangeItem[];
     consumers: Consumer[];
+    /** optionale Aktion je Consumer-Spalte, z. B. Migrationshinweis (O-05) */
+    consumerAction?: (consumer: Consumer) => ReactNode;
 };
 
 /** Link auf die Diff-Ansicht mit Consumer-Filter: Query vor Hash (S-31). */
@@ -41,6 +44,7 @@ export function ImpactTable({
     caption,
     changes,
     consumers,
+    consumerAction,
 }: Props) {
     return (
         <>
@@ -66,9 +70,12 @@ export function ImpactTable({
                                 <th
                                     key={consumer.id}
                                     scope="col"
-                                    className="p-2 text-left font-medium whitespace-nowrap"
+                                    className="p-2 text-left align-top font-medium whitespace-nowrap"
                                 >
-                                    {consumer.name}
+                                    <div className="flex flex-col items-start gap-1">
+                                        {consumer.name}
+                                        {consumerAction?.(consumer)}
+                                    </div>
                                 </th>
                             ))}
                         </tr>
@@ -169,7 +176,12 @@ export function ImpactTable({
                             key={consumer.id}
                             className="flex flex-col gap-2 rounded-lg border p-3"
                         >
-                            <h3 className="font-semibold">{consumer.name}</h3>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="font-semibold">
+                                    {consumer.name}
+                                </h3>
+                                {consumerAction?.(consumer)}
+                            </div>
                             {affected.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     {t('pages.impact.not_affected')}

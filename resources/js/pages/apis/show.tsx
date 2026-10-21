@@ -1,4 +1,4 @@
-import { Head, Link, useForm, usePoll } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
 import { Plus, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
+import { aiOptIn as aiOptInRoute } from '@/routes/apis';
 import { show as comparisonShow, impact } from '@/routes/apis/comparisons';
 import {
     edit as consumerEdit,
@@ -26,7 +27,12 @@ import type {
     VersionItem,
 } from '@/types/contractlens';
 
-type Api = { name: string; slug: string; description: string | null };
+type Api = {
+    name: string;
+    slug: string;
+    description: string | null;
+    ai_opt_in: boolean;
+};
 
 type Props = {
     api: Api;
@@ -36,6 +42,7 @@ type Props = {
         | (ComparisonSummary & { base_label: string; target_label: string })
         | null;
     pendingSince: string | null;
+    features: { aiNotes: boolean };
 };
 
 type Tab = 'versions' | 'consumers' | 'latest';
@@ -55,6 +62,7 @@ export default function ApiShow({
     consumers,
     latestComparison,
     pendingSince,
+    features,
 }: Props) {
     const [tab, setTab] = useState<Tab>('versions');
     const [showConsumerForm, setShowConsumerForm] = useState(false);
@@ -115,6 +123,8 @@ export default function ApiShow({
                 </div>
 
                 {showConsumerForm && <ConsumerForm slug={api.slug} />}
+
+                {features.aiNotes && <AiOptIn api={api} />}
 
                 <WorkerHint pendingSince={pendingSince} />
 
@@ -412,3 +422,38 @@ function ConsumerForm({ slug }: { slug: string }) {
 }
 
 ApiShow.layout = (props: Props) => ({ breadcrumbs: breadcrumbsCl(props.api) });
+
+/** Opt-in pro API für KI-Migrationshinweise (O-05, 11.18). */
+function AiOptIn({ api }: { api: Api }) {
+    const [processing, setProcessing] = useState(false);
+
+    return (
+        <div className="flex flex-col gap-1 rounded-lg border p-3">
+            <label className="inline-flex items-center gap-2 font-medium">
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={api.ai_opt_in}
+                    disabled={processing}
+                    aria-describedby="ai-opt-in-help"
+                    onChange={(e) =>
+                        router.patch(
+                            aiOptInRoute.url(api.slug),
+                            { ai_opt_in: e.target.checked },
+                            {
+                                preserveScroll: true,
+                                onStart: () => setProcessing(true),
+                                onFinish: () => setProcessing(false),
+                            },
+                        )
+                    }
+                    className="size-4 accent-primary"
+                />
+                {t('pages.api.ai_opt_in.label')}
+            </label>
+            <p id="ai-opt-in-help" className="text-sm text-muted-foreground">
+                {t('pages.api.ai_opt_in.help')}
+            </p>
+        </div>
+    );
+}
