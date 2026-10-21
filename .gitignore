@@ -42,3 +42,10 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+.env.*
+!.env.example
+!.env.e2e.example
+docker/.env.compose
+/playwright-report
+/test-results
+/blob-report

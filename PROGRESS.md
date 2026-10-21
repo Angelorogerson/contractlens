@@ -8,7 +8,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-00 | done | 2026-10-21 06:20 | 06:25 | – | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M) |
 | S-01 | done | 2026-10-21 06:28 | 06:45 | 530e525 | |
 | S-02 | done | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2) |
-| S-03 | done | 2026-10-21 07:05 | 07:20 | (dieser Commit) | |
+| S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
+| S-04 | done | 2026-10-21 07:20 | 07:25 | (dieser Commit) | HP-1-Bericht geschrieben; Push offen (F-10) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -77,7 +78,28 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer run dev` (U-09) → Ausgabe zeigt `[server] php artisan serve`, `[queue] php artisan queue:listen --tries=1 --timeout=0`, `[vite] npm run dev`; Server „running on http://127.0.0.1:8000“, Vite+ v0.3.0. Nach 25 s beendet.
   - Vorfall: Beim Aufräumen hat der Agent versehentlich den Prozessbaum eines anderen Projekts (`Desktop\claude\Workcheck`, `composer run dev` seit 16.10.) beendet. Dem Menschen gemeldet.
 
+### S-04 – 2026-10-21 07:25
+- `.gitignore` ergänzt: `.env.*` mit Ausnahmen `!.env.example`, `!.env.e2e.example`; `docker/.env.compose`, `/playwright-report`, `/test-results`, `/blob-report`
+- `storage/app/private/.gitignore` → `*` und `!.gitignore` (Kit, passt)
+- `git check-ignore -v .env` → `.gitignore:15:.env	.env`
+- `git check-ignore -v .env.e2e` → `.gitignore:45:.env.*	.env.e2e`
+- `git status --short` → keine `.env`-Datei
+- `.github/workflows/ci.yml` nach 12.7 angelegt; Kit-Workflow `tests.yml` entfernt (AB-4)
+
+## Haltepunkt HP-1 – 2026-10-21 07:25
+Erledigte Schritte: S-00 … S-04
+Prüfergebnisse:
+- `php artisan --version` → Laravel Framework 13.38.0
+- `docker compose ps` → contractlens-mariadb healthy (127.0.0.1:3307)
+- `composer test` → Pint OK, PHPStan 0 Fehler, 44 Tests passed gegen MariaDB
+- `npm run build` → Exit-Code 0
+- `git check-ignore` → `.env` und `.env.e2e` ignoriert
+Abweichungen vom Playbook: AB-1 (OneDrive-Ordner), AB-2 (Port 3307), AB-3 (HP ohne Stopp), AB-4 (Kit-Workflow `tests.yml` ersetzt)
+Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remote add origin <URL>` und `git push -u origin main` (dein Login). Der CI-Lauf (8.4 + 8.5, MariaDB-Health-Check [NV]) ist erst danach prüfbar. Hinweis: Der Schritt `npx vitest run` im CI wird erst ab S-24 (Vitest-Installation) grün.
+Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
+
 ## Offene Punkte
+- [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)
 - [x] OP-2 (S-00): Docker Desktop gestartet (vom Agenten per Start der App am 2026-10-21)
 
@@ -85,3 +107,4 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - AB-1 (S-01): Projektwurzel ist `C:\Users\roger\OneDrive\Desktop\Pratikum\Testprojekt\ContractLens` statt `C:\dev\contractlens` (E-01) – vom Menschen im Auftrag vorgegeben. Empfehlung aus E-01: OneDrive-Synchronisierung für diesen Ordner pausieren.
 - AB-2 (S-00): MariaDB-Port 3307 statt 3306 (Port belegt) – freigegeben am 2026-10-21.
 - AB-3 (alle HP): Haltepunkte werden laut Anweisung des Menschen nicht als Stopp behandelt, sondern als Bericht protokolliert – freigegeben am 2026-10-21.
+- AB-4 (S-04): Das Kit liefert `.github/workflows/tests.yml` (SQLite, `composer setup`). Er würde nach der MariaDB-Umstellung immer scheitern und doppelt laufen. Ersetzt durch `ci.yml` (gleicher Zweck, Regel 1.6).
