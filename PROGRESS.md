@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-13 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-14 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 | Schritt | Status | Beginn | Ende | Commit | Bemerkung |
@@ -18,7 +18,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-13 · Letzter Haltepunkt: –
 | S-10 | done | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
 | S-11 | done | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3) |
 | S-12 | done | 2026-10-21 09:55 | 10:10 | 1082244 |  |
-| S-13 | done | 2026-10-21 10:10 | 10:25 | (dieser Commit) | 39/39 strikt grün |
+| S-13 | done | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün |
+| S-14 | done | 2026-10-21 10:25 | 10:40 | (dieser Commit) | HP-3-Bericht |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -211,6 +212,24 @@ Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Ve
 - `grep -rlF 'Illuminate\' app/Domain/Spec` → keine Treffer (Domain framework-frei)
 - `composer test` → Pint OK, PHPStan 0 Fehler, 181 passed
 - Zeit seit S-11 (Beginn 09:40): ca. 45 min für alle 12 Regeln (Kürzungsregel 8/12 nicht nötig)
+
+### S-14 – 2026-10-21 10:40
+- Rot: `php artisan test --filter="ImpactCalculatorTest|VerdictCalculatorTest"` → 19 errors („Class … not found“)
+- Grün: 19 passed (I-1 … I-8, Sortierung/Serialisierung; V-1, V-1b … V-8, zusätzlich „potenziell ohne Consumer → review“)
+- V-1b (Demo) → `block`, breakingOpen 3, breakingAffecting 2, breakingConsumerIds [2], potentialOpen 2, affectedConsumerIds [1, 2]
+- `composer test` → Pint OK, PHPStan 0 Fehler, 200 passed
+- Ergänzung: `VerdictResult` trägt zusätzlich `consumerCount` und liefert `bannerParams()` (`breaking`, `consumers`, `potential` nach 8.7), damit Seiten, Changelog und CI denselben Bannertext erzeugen
+
+## Haltepunkt HP-3 – 2026-10-21 10:40
+Erledigte Schritte: S-07 … S-14
+Prüfergebnisse:
+- `php artisan test --filter=DiffEngineFixtureTest` → 39/39 grün im strikten Modus (alle 12 Regeln: R01–R12)
+- `php artisan test --filter="ImpactCalculatorTest|VerdictCalculatorTest"` → 19 passed
+- `composer test` → grün (200 passed)
+- Laufzeiten: Demo-Normalisierung 2,35 ms; gesamte Unit-Suite < 2 s; Etappe D (S-11 … S-14) ca. 60 min
+Abweichungen vom Playbook: keine neuen
+Offene Punkte / Fragen an dich: Kürzung nicht nötig (12/12 grün). Bitte prüfe die vom Agenten ergänzten Normalizer-Erwartungen (Liste unter S-10) und die Festlegung „Typ null → Art in `toLine`“ (S-05).
+Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu weiterhin HP-2 (`expected.json`).
 
 ## Offene Punkte
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
