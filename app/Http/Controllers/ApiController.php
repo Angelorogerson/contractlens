@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ComparisonStatus;
+use App\Enums\VersionStatus;
 use App\Http\Requests\StoreApiRequest;
 use App\Models\Api;
+use App\Models\ApiVersion;
+use App\Models\Comparison;
+use App\Models\Consumer;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -29,6 +34,63 @@ class ApiController extends Controller
 
     public function show(Api $api): Response
     {
-        return Inertia::render('apis/show');
+        $comparisons = $api->comparisons()->with(['base', 'target'])->orderByDesc('id')->get();
+        $byTarget = $comparisons->keyBy('target_version_id');
+        $latest = $comparisons->first();
+
+        return Inertia::render('apis/show', [
+            'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description],
+            'versions' => fn (): array => $api->versions()->orderByDesc('id')->get()
+                ->map(fn (ApiVersion $v): array => [
+                    'id' => $v->id,
+                    'label' => $v->label,
+                    'status' => $v->status->value,
+                    'openapi_version' => $v->openapi_version,
+                    'operation_count' => $v->operation_count,
+                    'error_message' => $v->error_message,
+                    'created_at' => $v->created_at?->toIso8601String(),
+                    'comparison' => self::comparisonSummary($byTarget->get($v->id)),
+                ])->values()->all(),
+            'consumers' => fn (): array => $api->consumers()->withCount('usages')->orderBy('name')->get()
+                ->map(fn (Consumer $c): array => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'contact_note' => $c->contact_note,
+                    'usage_count' => (int) $c->getAttribute('usages_count'),
+                ])->values()->all(),
+            'latestComparison' => fn (): ?array => $latest === null ? null : [
+                ...(array) self::comparisonSummary($latest),
+                'base_label' => $latest->base->label,
+                'target_label' => $latest->target->label,
+            ],
+            'pendingSince' => fn (): ?string => $this->pendingSince($api),
+        ]);
+    }
+
+    /**
+     * @return array{id: int, status: string, verdict: string|null, breaking_count: int, potential_count: int}|null
+     */
+    public static function comparisonSummary(?Comparison $comparison): ?array
+    {
+        return $comparison === null ? null : [
+            'id' => $comparison->id,
+            'status' => $comparison->status->value,
+            'verdict' => $comparison->verdict?->value,
+            'breaking_count' => $comparison->breaking_count,
+            'potential_count' => $comparison->potential_count,
+        ];
+    }
+
+    /**
+     * Ältester created_at einer wartenden Version oder eines wartenden/laufenden Vergleichs (A-026).
+     */
+    private function pendingSince(Api $api): ?string
+    {
+        $times = array_filter([
+            $api->versions()->where('status', VersionStatus::Pending)->min('created_at'),
+            $api->comparisons()->whereIn('status', [ComparisonStatus::Pending, ComparisonStatus::Running])->min('created_at'),
+        ]);
+
+        return $times === [] ? null : now()->parse((string) min($times))->toIso8601String();
     }
 }

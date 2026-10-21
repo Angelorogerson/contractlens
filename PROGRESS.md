@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-18 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-19 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -24,7 +24,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-18 · Letzter Haltepunkt: –
 | S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8 | AB-5, AB-6                                                                                   |
 | S-16 | done | 2026-10-21 11:05 | 11:35 | 7bc744a | Limiter uploads vorgezogen; AB-7 |
 | S-17 | done | 2026-10-21 11:35 | 11:55 | a0525d4 |  |
-| S-18 | done | 2026-10-21 11:55 | 12:40 | (dieser Commit) |  |
+| S-18 | done | 2026-10-21 11:55 | 12:40 | 40531fe |  |
+| S-19 | done | 2026-10-21 12:40 | 13:15 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -296,6 +297,14 @@ Prüfergebnisse:
 - Manuelle Probe (Entwicklungs-DB): Upload der Demo-v1 über `SpecUploadService` → `pending`; `php artisan queue:work --once --tries=1 --timeout=120` → `AnalyzeVersionJob … DONE`; `tinker … ->status->value` → `parsed`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 255 Tests (246 passed, 9 skipped)
 - Festlegungen: JSON-Syntaxfehler zeigen „Zeile unbekannt: JSON-Syntaxfehler (…)“ (E-13). Kollidiert der Unique-Index trotz Vorprüfung, wird die Datei gelöscht und je nach Ursache `spec.upload.duplicate` bzw. der Label-Fehler gemeldet.
+
+### S-19 – 2026-10-21 13:15
+- `ComparisonService::run` (Domain-Change → Model-Change in einer Transaktion), `ComparisonVerdictService` (`refresh`, `refreshApi` für E-34, `evaluate` ohne Speichern, `impactFor`), `CompareVersionsJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `failed()`), Props für `apis/show`, `comparisons/show`, `comparisons/impact`; `config('contractlens.features.*')` (alle false); Text `contractlens.comparison.unexpected`
+- Test-Helfer `tests/Feature/Concerns/CreatesDemoData.php` (Demo-API, Upload über `SpecUploadService`, Demo-Consumer)
+- `php artisan test --filter="CompareVersionsJobTest|ComparisonPageTest|ApiShowTest"` → 10 passed: Demo ergibt 6 Changes (R03, R08, R07, R11, R12, R05), `verdict=block`, `breaking_count=3`, `potential_count=2`; Matrix Mobile-App → R03, R08, Web-Shop → R11, R05; Banner `{breaking: 2, consumers: 1, potential: 2}`; `pendingSince` nach `travel(31)` gesetzt; kein `fingerprints` im Seiten-JSON
+- Manuelle Probe mit Worker (Probe-API, ohne Consumer): v2 hochgeladen, `php artisan queue:work --stop-when-empty` → `AnalyzeVersionJob … DONE`, `CompareVersionsJob … DONE`; `tinker` → `done/block changes=6`
+- `composer test` → Pint OK, PHPStan 0 Fehler, 265 Tests (256 passed, 9 skipped)
+- Festlegungen: `banner` ist `null`, solange der Vergleich nicht `done` ist; `matrix` wird als JSON-Objekt Consumer-ID → Change-IDs geliefert (auch Consumer ohne Treffer mit `[]`); die Konfigurationsschlüssel heißen `features.accept|changelog|ai_notes|ci`, die Prop `features.aiNotes`.
 
 ## Offene Punkte
 
