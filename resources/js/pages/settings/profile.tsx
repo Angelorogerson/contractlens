@@ -1,4 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import { Download } from 'lucide-react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
+import { exportMethod } from '@/routes/settings';
 import type { Auth } from '@/types';
 import { t } from '@/i18n';
 
@@ -90,6 +92,21 @@ export default function Profile() {
                         </>
                     )}
                 </Form>
+            </div>
+
+            <div className="space-y-6">
+                <Heading
+                    variant="small"
+                    title={t('settings.export.title')}
+                    description={t('settings.export.description')}
+                />
+                {/* normaler Link mit download, kein Inertia-Visit (S-32) */}
+                <Button asChild variant="outline">
+                    <a href={exportMethod.url()} download>
+                        <Download aria-hidden="true" />
+                        {t('settings.export.button')}
+                    </a>
+                </Button>
             </div>
 
             <DeleteUser />

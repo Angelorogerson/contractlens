@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-31 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-32 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -37,7 +37,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-31 · Letzter Haltepunkt: –
 | S-28    | done   | 2026-10-21 17:35 | 18:00 | 6871341         |                                                                                              |
 | S-29    | done   | 2026-10-21 18:00 | 18:30 | b2f69b9         |                                                                                              |
 | S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
-| S-31    | done   | 2026-10-21 19:20 | 19:45 | (dieser Commit) |                                                                                              |
+| S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
+| S-32    | done   | 2026-10-21 19:45 | 20:00 | (dieser Commit) | HP-5-Bericht                                                                                 |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -442,6 +443,36 @@ Prüfergebnisse:
 - `pages/comparisons/impact.tsx`: Umschalter „Nur betroffene Änderungen“ (Standard) / „Alle Änderungen“, Banner, Skeleton + Polling, Empty States (keine Consumer → Link „Consumer anlegen“, keine betroffene Änderung → `pages.impact.empty`), Breadcrumb „Order Service › v2 › Impact“
 - Manuelle Probe mit Demo: Mobile-App „betroffen“ bei `…param.header.x-tenant` und `…items[].price`; Web-Shop bei `…response.200[].status` und `…param.query.limit` (entspricht 12.5); bei 375 × 812: Liste „Mobile-App“, „Web-Shop“ sichtbar, Tabelle verborgen, kein horizontales Scrollen
 - Prüfungen: build 0, types 0, `npm run check` pass, Gate grün (`ComparisonPageTest::test_impact_props_matrix`)
+
+### S-32 – 2026-10-21 20:00
+
+- `pages/settings/profile.tsx`: Abschnitt „Daten exportieren“ mit normalem Link `<a href={exportMethod.url()} download>` (kein Inertia-Visit; Wayfinder nennt die Route `exportMethod`, weil `export` reserviert ist); Löschdialog mit `settings.delete.warning_contractlens` (seit S-25)
+- Probe: Link → 200, `application/json`, `attachment; filename=contractlens-export-2026-10-21.json`, 1 API mit `spec_raw`; Löschdialog zeigt „Alle APIs, Versionen, hochgeladenen Dateien und Consumer werden endgültig gelöscht.“, Escape schließt ihn, Fokus zurück auf dem Auslöser
+- Prüfungen: build 0, types 0, `npm run check` pass, Gate grün (AccountExportTest, AccountDeletionTest)
+
+## Haltepunkt HP-5 – 2026-10-21 20:00
+
+Erledigte Schritte: S-24 … S-32
+Prüfergebnisse: `npm run build` 0 · `npm run types:check` 0 · `npm run check` pass · `npx vitest run` 5 Dateien/37 Tests · `composer test` 296 Tests (287 passed, 9 skipped)
+Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
+
+- UI-1 erfüllt – Sidebar „Dashboard“, „APIs“ (eigene, max. 20 + „Alle anzeigen“), „Einstellungen“; Inhalt `max-w-[1200px]`, `comparisons/show` und `/impact` volle Breite (`app-sidebar.tsx`, Seiten)
+- UI-2 erfüllt – Breadcrumb „Order Service › v2 › Vergleich“ bzw. „… › Impact“ über die Kit-Komponente (`breadcrumbs-cl.tsx`)
+- UI-3 erfüllt – Indigo für primäre Aktionen (`--primary`), sonst Grautöne
+- UI-4 erfüllt – Schweregrad/Urteil immer Icon + Text + Farbe, Icons `aria-hidden` (`severity-badge.tsx`, `verdict-badge.tsx`, `severity.test.ts`)
+- UI-5 erfüllt – Systemschrift, Monospace für Locations; Bunny-Font entfernt, keine Font-Imports im Build
+- UI-6 erfüllt – primär/sekundär/destruktiv; destruktiv nur über Dialog (Consumer löschen, Konto löschen)
+- UI-7 erfüllt – Feldfehler am Feld (`InputError`), Spec-Fehler als Liste unter dem Feld (`versions/create`)
+- UI-8 erfüllt für eigene Seiten (Skeleton in `SkeletonList`, Baum, Polling-Zustände); die Kit-Auth-Formulare behalten ihren Spinner im Button (Kit-Logik unverändert, 10.4.2) → **offen zur Entscheidung**
+- UI-9 erfüllt – Erfolg als Toast (Kit-`sonner`), Fehler als Inline-Banner (`Alert variant="destructive"`)
+- UI-10 erfüllt – Empty States mit nächster Aktion (Dashboard, API, Consumer, Impact)
+- UI-11 erfüllt – 150-ms-Transition nur bei Akkordeon/Baum/Chevron; `prefers-reduced-motion` in `app.css` (manuell an HP-7)
+- UI-12 erfüllt (Basis) – Appearance-Umschalter des Kits, eigene Farben über Tokens; Kontrastprüfung im Dunkelmodus folgt in O-07
+- UI-13 erfüllt – Fokus sichtbar (`focus-visible:ring-2`), Baum/Tabs/Chips per Tastatur geprüft, Labels an allen Feldern (axe folgt in S-33)
+- UI-14 offen bis S-33 – E2E sammelt `console.error`; bei den Sichtproben keine Fehler außer der behobenen `public/hot`-Ursache
+  Abweichungen vom Playbook: AB-10, AB-11 (neu in Etappe F)
+  Offene Punkte / Fragen an dich: F-08 ist bereits beantwortet (alle O-01 … O-07). OP-5 (Baum-Performance bei 2 000 Operationen) wartet auf deine Entscheidung.
+  Was du jetzt prüfen sollst: alle Seiten im Browser (`php artisan serve` + `php artisan queue:work`, Demo-Login ist in deiner lokalen `.env` aktiv)
 
 ## Offene Punkte
 
