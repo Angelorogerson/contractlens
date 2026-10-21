@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Spec\Model;
 
+use App\Domain\Spec\Normalization\PathNormalizer;
+
 /**
  * Location-Grammatik (8.4.1): opKey [ " › " section ].
  * Segmente: opKey, dann der Abschnitt an "." getrennt, jedes "[]" ist ein eigenes Segment.
@@ -123,7 +125,7 @@ final class Location
             throw new InvalidLocationException('spec.location.invalid');
         }
 
-        $location = strtoupper($method).' '.self::normalizePath($m[2]);
+        $location = strtoupper($method).' '.PathNormalizer::normalize($m[2]);
 
         if (isset($parts[1])) {
             $section = trim($parts[1]);
@@ -168,25 +170,5 @@ final class Location
         return preg_match('/^(?:param(?:\.(?:query|header|path|cookie)(?:\.'.$name.')?)?'
             .'|request(?:'.$fieldpath.')?'
             .'|response(?:\.'.$name.'(?:'.$fieldpath.')?)?)$/u', $section) === 1;
-    }
-
-    /**
-     * Regeln aus 8.5. Vorläufige private Kopie, bis PathNormalizer existiert (S-09).
-     */
-    private static function normalizePath(string $path): string
-    {
-        $path = trim($path);
-
-        if (! str_starts_with($path, '/')) {
-            $path = '/'.$path;
-        }
-
-        $path = (string) preg_replace('#/{2,}#', '/', $path);
-
-        if ($path !== '/' && str_ends_with($path, '/')) {
-            $path = rtrim($path, '/');
-        }
-
-        return (string) preg_replace('/\{[^}\/]+\}/', '{}', $path);
     }
 }

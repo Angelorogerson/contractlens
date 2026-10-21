@@ -6,6 +6,7 @@ namespace App\Domain\Spec\Validation;
 
 use App\Domain\Spec\Limits;
 use App\Domain\Spec\Model\Location;
+use App\Domain\Spec\Normalization\PathNormalizer;
 
 /**
  * Minimalvalidierung V01–V11 (8.3): prüft genau das, was die Engine braucht.
@@ -99,7 +100,7 @@ final class SpecValidator
             }
 
             // V11
-            $normalized = self::normalizePath($key);
+            $normalized = PathNormalizer::normalize($key);
 
             if (isset($seen[$normalized])) {
                 $this->add($path, 'spec.validation.path_duplicate', ['other' => $seen[$normalized]]);
@@ -182,25 +183,5 @@ final class SpecValidator
         if (count($this->issues) >= $this->limits->maxIssues) {
             throw new SpecValidationException($this->issues);
         }
-    }
-
-    /**
-     * Regeln aus 8.5. Vorläufige private Kopie, bis PathNormalizer existiert (S-09).
-     */
-    private static function normalizePath(string $path): string
-    {
-        $path = trim($path);
-
-        if (! str_starts_with($path, '/')) {
-            $path = '/'.$path;
-        }
-
-        $path = (string) preg_replace('#/{2,}#', '/', $path);
-
-        if ($path !== '/' && str_ends_with($path, '/')) {
-            $path = rtrim($path, '/');
-        }
-
-        return (string) preg_replace('/\{[^}\/]+\}/', '{}', $path);
     }
 }

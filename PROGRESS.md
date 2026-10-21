@@ -13,7 +13,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-05 | done | 2026-10-21 07:25 | 07:45 | 8922cce | |
 | S-06 | done | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
 | S-07 | done | 2026-10-21 08:10 | 08:35 | fe8765e | |
-| S-08 | done | 2026-10-21 08:35 | 08:50 | (dieser Commit) | |
+| S-08 | done | 2026-10-21 08:35 | 08:50 | 6c80469 | |
+| S-09 | done | 2026-10-21 08:50 | 09:05 | (dieser Commit) | |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -125,6 +126,14 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Grün: 15 passed (105 assertions): V01–V11 je ein Fall, `test_stops_after_20_issues`, `test_issue_path_format`, `test_all_issue_keys_have_translations`, gültige 3.1-Spec
 - `composer test` → Pint OK, PHPStan 0 Fehler, 141 passed (39 incomplete)
 - Festlegungen: Der V08/V09-Pfad ist der Pfad des Objekts, das `$ref` enthält (wie im Beispiel 12.3.3); `#` allein gilt als V09. V11 nutzt bis S-09 eine private Kopie der Pfadregel im Validator (die Kopie in `Location` ist privat).
+
+### S-09 – 2026-10-21 09:05
+- Rot: `php artisan test --filter="PathNormalizerTest|RefResolverTest"` → 13 errors („Class … not found“)
+- Grün: `php artisan test --filter="PathNormalizerTest|RefResolverTest|LocationTest|SpecValidatorTest"` → 48 passed
+- Kette mit 51 Gliedern → `spec.limit.ref_depth`; 50 Glieder erlaubt. Zyklus → `CycleMarker`, Test < 1 s
+- `Location::normalizeInput` und `SpecValidator` (V11) nutzen jetzt `PathNormalizer`; beide privaten Kopien entfernt
+- `composer test` → Pint OK, PHPStan 0 Fehler, 154 passed (39 incomplete)
+- Festlegung: Gliederzählung = Anzahl aufgelöster `$ref`-Werte inklusive Startreferenz; `resolve()` wirft, wenn `depth + 1 > 50`. Der Cache greift erst nach Zyklus- und Tiefenprüfung.
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
 Erledigte Schritte: S-05, S-06
