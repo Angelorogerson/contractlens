@@ -9,8 +9,14 @@ use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Laravel\Fortify\Features;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', fn () => Inertia::render('welcome', [
+    'demoLoginEnabled' => DemoLoginController::enabled(),
+    'canRegister' => Features::enabled(Features::registration()),
+    'features' => ['ci' => (bool) config('contractlens.features.ci')],
+]))->name('home');
 
 Route::post('demo-login', DemoLoginController::class)
     ->middleware(['guest', 'throttle:10,1'])

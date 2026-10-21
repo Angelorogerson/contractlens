@@ -145,6 +145,33 @@ export const de = {
         skeleton: 'Wird geladen …',
     },
     pages: {
+        welcome: {
+            hero: {
+                title: 'Ein Feld ändert sich – wer bricht?',
+                lead: 'ContractLens vergleicht OpenAPI-Versionen und zeigt, welche Consumer von brechenden Änderungen betroffen sind.',
+            },
+            cards: {
+                engine: {
+                    title: 'Regelbasierte Diff-Engine',
+                    text: '12 feste Regeln erkennen Breaking Changes nach Schweregrad – deterministisch und mit Fixtures getestet.',
+                },
+                impact: {
+                    title: 'Consumer-Impact',
+                    text: 'Ein Nutzungsregister je Consumer zeigt, wen eine Änderung wirklich trifft: Impact-Matrix statt langer Diff-Liste.',
+                },
+                ci: {
+                    title: 'Release-Gate für CI',
+                    text: 'Ein JSON-Urteil (freigeben, prüfen, blockieren) für deine Pipeline.',
+                },
+            },
+            optional: 'optional',
+            screenshot_alt:
+                'Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.',
+            cta: {
+                register: 'Registrieren',
+                demo: 'Demo ansehen',
+            },
+        },
         dashboard: {
             title: 'Dashboard',
             heading: 'Deine APIs',
@@ -273,5 +300,193 @@ export const de = {
     },
     errors: {
         generic: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.',
+    },
+    auth: {
+        email: 'E-Mail-Adresse',
+        email_placeholder: 'name@beispiel.de',
+        password: 'Passwort',
+        password_confirm: 'Passwort bestätigen',
+        name: 'Name',
+        name_placeholder: 'Vollständiger Name',
+        show_password: 'Passwort anzeigen',
+        hide_password: 'Passwort verbergen',
+        login: {
+            head: 'Anmelden',
+            title: 'Bei deinem Konto anmelden',
+            description:
+                'Gib E-Mail-Adresse und Passwort ein, um dich anzumelden',
+            forgot: 'Passwort vergessen?',
+            remember: 'Angemeldet bleiben',
+            submit: 'Anmelden',
+            no_account: 'Noch kein Konto?',
+            signup: 'Registrieren',
+        },
+        register: {
+            head: 'Registrieren',
+            title: 'Konto erstellen',
+            description: 'Gib deine Daten ein, um ein Konto zu erstellen',
+            submit: 'Konto erstellen',
+            have_account: 'Schon ein Konto?',
+            login: 'Anmelden',
+        },
+        confirm: {
+            title: 'Passwort bestätigen',
+            description:
+                'Dies ist ein geschützter Bereich. Bitte bestätige dein Passwort, bevor du fortfährst.',
+            passkey: 'Mit Passkey bestätigen',
+            passkey_loading: 'Wird bestätigt …',
+            separator: 'Oder mit Passwort bestätigen',
+            submit: 'Passwort bestätigen',
+        },
+        forgot: {
+            title: 'Passwort vergessen',
+            description:
+                'Gib deine E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten',
+            submit: 'Link zum Zurücksetzen senden',
+            return: 'Oder zurück zur',
+            login: 'Anmeldung',
+        },
+        reset: {
+            title: 'Passwort zurücksetzen',
+            description: 'Bitte gib unten dein neues Passwort ein',
+            email: 'E-Mail',
+            submit: 'Passwort zurücksetzen',
+        },
+        two_factor: {
+            head: 'Zwei-Faktor-Authentifizierung',
+            recovery_title: 'Wiederherstellungscode',
+            recovery_description:
+                'Bestätige den Zugriff auf dein Konto mit einem deiner Notfall-Wiederherstellungscodes.',
+            recovery_toggle: 'mit einem Authentifizierungscode anmelden',
+            code_title: 'Authentifizierungscode',
+            code_description: 'Gib den Code aus deiner Authenticator-App ein.',
+            code_toggle: 'mit einem Wiederherstellungscode anmelden',
+            recovery_placeholder: 'Wiederherstellungscode eingeben',
+            continue: 'Weiter',
+            or: 'oder du kannst ',
+        },
+        passkey: {
+            sign_in: 'Mit Passkey anmelden',
+            loading: 'Wird geprüft …',
+            or_email: 'Oder weiter mit E-Mail',
+        },
+    },
+    user_menu: {
+        settings: 'Einstellungen',
+        logout: 'Abmelden',
+    },
+    settings: {
+        title: 'Einstellungen',
+        description: 'Profil und Konto verwalten',
+        nav: {
+            label: 'Einstellungen',
+            profile: 'Profil',
+            security: 'Sicherheit',
+            appearance: 'Darstellung',
+        },
+        profile: {
+            head: 'Profileinstellungen',
+            title: 'Profil',
+            description: 'Name und E-Mail-Adresse ändern',
+            save: 'Speichern',
+        },
+        export: {
+            title: 'Daten exportieren',
+            description:
+                'Lade alle deine APIs, Versionen (inklusive Spezifikationstext), Consumer und Vergleiche als JSON herunter.',
+            button: 'Daten exportieren (JSON)',
+        },
+        security: {
+            head: 'Sicherheitseinstellungen',
+            title: 'Passwort ändern',
+            description:
+                'Verwende ein langes, zufälliges Passwort, damit dein Konto sicher bleibt',
+            current: 'Aktuelles Passwort',
+            new: 'Neues Passwort',
+            confirm: 'Passwort bestätigen',
+            save: 'Speichern',
+        },
+        appearance: {
+            head: 'Darstellung',
+            title: 'Darstellung',
+            description: 'Darstellung für dein Konto anpassen',
+            light: 'Hell',
+            dark: 'Dunkel',
+            system: 'System',
+        },
+        delete: {
+            title: 'Konto löschen',
+            description: 'Konto und alle zugehörigen Daten löschen',
+            warning_label: 'Achtung',
+            warning:
+                'Bitte vorsichtig: Das lässt sich nicht rückgängig machen.',
+            button: 'Konto löschen',
+            confirm_title: 'Willst du dein Konto wirklich löschen?',
+            confirm_text:
+                'Wenn dein Konto gelöscht ist, werden alle zugehörigen Daten endgültig gelöscht. Gib dein Passwort ein, um das Löschen zu bestätigen.',
+            warning_contractlens:
+                'Alle APIs, Versionen, hochgeladenen Dateien und Consumer werden endgültig gelöscht.',
+        },
+        two_factor: {
+            title: 'Zwei-Faktor-Authentifizierung',
+            description: 'Zwei-Faktor-Authentifizierung verwalten',
+            enabled_text:
+                'Bei der Anmeldung wirst du nach einer sicheren, zufälligen PIN gefragt, die du in der TOTP-App auf deinem Telefon findest.',
+            disabled_text:
+                'Wenn du die Zwei-Faktor-Authentifizierung aktivierst, wirst du bei der Anmeldung nach einer sicheren PIN gefragt. Diese PIN liefert eine TOTP-App auf deinem Telefon.',
+            disable: '2FA deaktivieren',
+            enable: '2FA aktivieren',
+            continue_setup: 'Einrichtung fortsetzen',
+            enabled_title: 'Zwei-Faktor-Authentifizierung aktiviert',
+            enabled_description:
+                'Die Zwei-Faktor-Authentifizierung ist aktiv. Scanne den QR-Code oder gib den Schlüssel in deiner Authenticator-App ein.',
+            verify_title: 'Authentifizierungscode prüfen',
+            verify_description:
+                'Gib den 6-stelligen Code aus deiner Authenticator-App ein',
+            setup_title: 'Zwei-Faktor-Authentifizierung aktivieren',
+            setup_description:
+                'Scanne zum Abschluss den QR-Code oder gib den Schlüssel in deiner Authenticator-App ein',
+            manual: 'oder gib den Code manuell ein',
+            close: 'Schließen',
+            continue: 'Weiter',
+            back: 'Zurück',
+            confirm: 'Bestätigen',
+        },
+        recovery: {
+            title: '2FA-Wiederherstellungscodes',
+            description:
+                'Mit Wiederherstellungscodes erhältst du wieder Zugang, wenn du dein 2FA-Gerät verlierst. Bewahre sie in einem sicheren Passwortmanager auf.',
+            show: 'Wiederherstellungscodes anzeigen',
+            hide: 'Wiederherstellungscodes verbergen',
+            regenerate: 'Codes neu erzeugen',
+            list: 'Wiederherstellungscodes',
+            loading: 'Wiederherstellungscodes werden geladen',
+            hint: 'Jeder Wiederherstellungscode funktioniert genau einmal und wird danach entfernt. Brauchst du mehr, wähle oben „Codes neu erzeugen“.',
+        },
+        passkeys: {
+            title: 'Passkeys',
+            description: 'Passkeys für die Anmeldung ohne Passwort verwalten',
+            empty_title: 'Noch keine Passkeys',
+            empty_text:
+                'Füge einen Passkey hinzu, um dich ohne Passwort anzumelden',
+            last_used: 'Zuletzt benutzt :time',
+            remove: 'Entfernen',
+            remove_title: 'Passkey entfernen',
+            remove_text:
+                'Willst du den Passkey „:name“ wirklich entfernen? Du kannst dich danach nicht mehr damit anmelden.',
+            removing: 'Wird entfernt …',
+            unsupported: 'Dieser Browser unterstützt keine Passkeys.',
+            add: 'Passkey hinzufügen',
+            name: 'Name des Passkeys',
+            name_placeholder: 'z. B. MacBook Pro, iPhone',
+            name_hint: 'Mit dem Namen erkennst du den Passkey später wieder.',
+            register: 'Passkey registrieren',
+            registering: 'Wird registriert …',
+        },
+    },
+    welcome: {
+        head: 'Willkommen',
+        login: 'Anmelden',
+        dashboard: 'Dashboard',
     },
 } as const;

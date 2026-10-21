@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-24 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-25 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -30,7 +30,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-24 · Letzter Haltepunkt: –
 | S-21    | done   | 2026-10-21 13:50 | 14:10 | 335c452         |                                                                                              |
 | S-22    | done   | 2026-10-21 14:10 | 14:40 | 89b36e6         | AB-8                                                                                         |
 | S-23    | done   | 2026-10-21 14:40 | 15:05 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
-| S-24    | done   | 2026-10-21 15:05 | 15:55 | (dieser Commit) | AB-10                                                                                        |
+| S-24    | done   | 2026-10-21 15:05 | 15:55 | 0f7d6c8         | AB-10                                                                                        |
+| S-25    | done   | 2026-10-21 15:55 | 16:45 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -374,6 +375,17 @@ Prüfergebnisse:
 - [NV] `@theme inline`: Build enthält `--color-severity-breaking:var(--severity-breaking)` → funktioniert; `--color-indigo-600` wird ausgegeben
 - Prüfungen: `npm run build` → 0; `npm run types:check` → 0; `npm run check` → pass (Format + Lint); `npx vitest run` → 4 Dateien, 29 Tests; Font-Prüfung im Build-CSS → keine Treffer für `fonts.`/`bunny`; `composer test` → 293 Tests (284 passed, 9 skipped) inkl. `DashboardTest::test_sidebar_apis_are_shared`
 - Festlegung: `breadcrumbsCl()` ist eine Funktion, die die Breadcrumb-Liste für die Kit-Komponente baut (Inertia 3 erlaubt `Page.layout = (props) => ({ breadcrumbs })`).
+
+### S-25 – 2026-10-21 16:45
+
+- `pages/welcome.tsx` ersetzt (h1, Unterzeile, 3 Feature-Cards, „Release-Gate für CI“ mit Zusatz „optional“ solange `features.ci = false`, Bild mit `alt`, Buttons „Registrieren“ und „Demo ansehen“ – letzterer nur mit `demoLoginEnabled`); Route `/` als Closure mit `demoLoginEnabled`, `canRegister`, `features.ci`
+- Alle sichtbaren Texte in `pages/auth/*`, `pages/settings/*` sowie den dort gerenderten Kit-Komponenten (Konto löschen, 2FA, Passkeys, Wiederherstellungscodes, Darstellung, Benutzermenü, Settings-Navigation, Passwortfeld) über `t('auth.…')`/`t('settings.…')`; Logik und Feldnamen unverändert. Der Löschdialog enthält bereits den ContractLens-Zusatz (`settings.delete.warning_contractlens`).
+- „Angemeldet bleiben“ (`remember`) ist auf der Login-Seite vorhanden
+- `public/images/impact-matrix.png` als Platzhalter (1×1, grau)
+- Sichtprüfung im eingebauten Browser (`php artisan serve` auf Port 8010): Landingpage, Login-Seite deutsch, Demo-Login → `/dashboard`, Sidebar mit „Order Service“, Einstellungen deutsch. Befund: verwaiste `public/hot` aus dem `composer run dev`-Test (S-03) ließ Laravel den Vite-Devserver ansprechen → gelöscht (gitignored).
+- Prüfungen: `npm run build` → 0, `types:check` → 0, `npm run check` → pass, Vitest 29 grün; `php artisan test --filter="Auth|WelcomePageTest|DemoLoginTest"` → 32 (23 passed, 9 skipped); `composer test` → 294 Tests (285 passed, 9 skipped)
+- Lokale Einstellung: In der (nicht eingecheckten) `.env` steht jetzt `CONTRACTLENS_DEMO_LOGIN=true` für die Sichtprüfungen; `.env.example` bleibt `false`.
+- Hinweis: Englische Kit-Texte bleiben nur in shadcn-Bausteinen unter `components/ui/*` (z. B. Screenreader-Text „Toggle sidebar“), die laut Kit-Konvention nicht angepasst werden.
 
 ## Offene Punkte
 
