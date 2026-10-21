@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-12 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 | Schritt | Status | Beginn | Ende | Commit | Bemerkung |
@@ -16,7 +16,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-08 | done | 2026-10-21 08:35 | 08:50 | 6c80469 | |
 | S-09 | done | 2026-10-21 08:50 | 09:05 | 7f1cef0 | |
 | S-10 | done | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
-| S-11 | done | 2026-10-21 09:40 | 09:55 | (dieser Commit) | Beginn Etappe D (Zeitmessung für HP-3) |
+| S-11 | done | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3) |
+| S-12 | done | 2026-10-21 09:55 | 10:10 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -193,6 +194,12 @@ Prüfergebnisse:
 Abweichungen vom Playbook: AB-1 (OneDrive-Ordner), AB-2 (Port 3307), AB-3 (HP ohne Stopp), AB-4 (Kit-Workflow `tests.yml` ersetzt)
 Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remote add origin <URL>` und `git push -u origin main` (dein Login). Der CI-Lauf (8.4 + 8.5, MariaDB-Health-Check [NV]) ist erst danach prüfbar. Hinweis: Der Schritt `npx vitest run` im CI wird erst ab S-24 (Vitest-Installation) grün.
 Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
+
+### S-12 – 2026-10-21 10:10
+- Rot: `php artisan test --filter=TypeCoverageTest` → 5 errors („Class … not found“)
+- `TypeCoverage::covers/comparable`, R05–R08 implementiert und in `DefaultRules` eingetragen
+- `php artisan test --filter="TypeCoverageTest|DiffEngineFixtureTest"` → 44 Tests: TypeCoverage 5 grün; Fixtures r01–r08 (24) + 2 Engine-Fälle grün, 13 incomplete, 0 failed
+- `composer test` → grün (176 passed, 13 incomplete)
 
 ## Offene Punkte
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)

@@ -8,6 +8,10 @@ use App\Domain\Spec\Diff\Rules\R01OperationRemoved;
 use App\Domain\Spec\Diff\Rules\R02MethodRemoved;
 use App\Domain\Spec\Diff\Rules\R03RequiredParameterAdded;
 use App\Domain\Spec\Diff\Rules\R04ParameterBecameRequired;
+use App\Domain\Spec\Diff\Rules\R05ParameterTypeChanged;
+use App\Domain\Spec\Diff\Rules\R06RequiredRequestFieldAdded;
+use App\Domain\Spec\Diff\Rules\R07ResponseFieldRemoved;
+use App\Domain\Spec\Diff\Rules\R08ResponseFieldTypeChanged;
 
 final class DefaultRules
 {
@@ -23,6 +27,10 @@ final class DefaultRules
             new R02MethodRemoved,
             new R03RequiredParameterAdded,
             new R04ParameterBecameRequired,
+            new R05ParameterTypeChanged,
+            new R06RequiredRequestFieldAdded,
+            new R07ResponseFieldRemoved,
+            new R08ResponseFieldTypeChanged,
         ];
     }
 }
