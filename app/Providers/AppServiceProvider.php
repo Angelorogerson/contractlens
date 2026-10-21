@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Domain\Spec\Diff\DefaultRules;
+use App\Domain\Spec\Diff\DiffEngine;
+use App\Domain\Spec\Limits;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Limits::class, fn (): Limits => Limits::fromArray((array) config('contractlens.limits')));
+        $this->app->singleton(DiffEngine::class, fn (): DiffEngine => new DiffEngine(DefaultRules::all()));
     }
 
     /**

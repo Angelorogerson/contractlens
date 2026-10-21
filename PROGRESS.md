@@ -15,7 +15,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-07 | done | 2026-10-21 08:10 | 08:35 | fe8765e | |
 | S-08 | done | 2026-10-21 08:35 | 08:50 | 6c80469 | |
 | S-09 | done | 2026-10-21 08:50 | 09:05 | 7f1cef0 | |
-| S-10 | done | 2026-10-21 09:05 | 09:40 | (dieser Commit) | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
+| S-10 | done | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
+| S-11 | done | 2026-10-21 09:40 | 09:55 | (dieser Commit) | Beginn Etappe D (Zeitmessung für HP-3) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -150,6 +151,13 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
   - n09/n10: Responses ohne Inhalt als `GET /orders › response.200: response, required` bzw. `POST /x › response.204: response, required` (Typ null → Art, siehe S-05)
   - n11: `…response.200[].id: string`
 - Festlegungen: Bei JSON-Medientyp ohne `schema` erhält Body bzw. Response den Typ `any`; vorhandener Inhalt ohne JSON-Medientyp → `unknown` + `non_json` auch bei Responses („Medienwahl wie in 3.“). Schema-Tiefenlimit greift, wenn die Location mehr als 32 Segmente hat. Typkonflikt im allOf-Merge → `unknown (composite)` ohne Kinder. Doppelte Statusschlüssel nach Großschreibung (`2xx`/`2XX`): der erste gilt.
+
+### S-11 – 2026-10-21 09:55
+- `RuleHelpers` (`displayLocation`, `opKeysOfPath` u. a.), R01–R04, `DefaultRules`, `DiffEngine::compare` (Sortierung Schweregrad → Location byteweise per `strcmp` → Code); Kaskadenfilter noch Durchreicher
+- `AppServiceProvider`: `Limits` und `DiffEngine` als Singleton
+- `php artisan test --filter=DiffEngineFixtureTest` → 39 Tests: 14 grün (r01–r04 je 3 + 2 Engine-Fälle), 25 incomplete, 0 failed; `r01/b` liefert DELETE vor GET
+- `composer test` → grün (171 passed, 25 incomplete)
+- Festlegung `displayLocation`: Anzeige der Operation und der Pfadparameter aus der neuen Version, solange die Operation dort existiert, sonst aus der alten (8.5 „Originalpfad der neuen Version, bei entfernten Elementen den der alten“; passt zu 12.5, z. B. `GET /orders/{id} › response.200.note`)
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
 Erledigte Schritte: S-05, S-06
