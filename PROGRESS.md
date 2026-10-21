@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-26 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-27 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -32,7 +32,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-26 · Letzter Haltepunkt: –
 | S-23    | done   | 2026-10-21 14:40 | 15:05 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
 | S-24    | done   | 2026-10-21 15:05 | 15:55 | 0f7d6c8         | AB-10                                                                                        |
 | S-25    | done   | 2026-10-21 15:55 | 16:45 | cae9dd1         |                                                                                              |
-| S-26    | done   | 2026-10-21 16:45 | 17:05 | (dieser Commit) |                                                                                              |
+| S-26    | done   | 2026-10-21 16:45 | 17:05 | 567a51d         |                                                                                              |
+| S-27    | done   | 2026-10-21 17:05 | 17:35 | (dieser Commit) | AB-11                                                                                        |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -395,6 +396,14 @@ Prüfergebnisse:
 - Sichtprüfung: Demo-Karte „Order Service“ mit „Blockieren“ (Icon + Text) und „3 offene Breaking Changes“; Name „x“ → „Name muss mindestens 2 Zeichen lang sein.“ am Feld
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün. **Befund:** Der Commit 5cf7f5e wurde versehentlich mit einem roten Test erstellt (`DemoLoginTest::test_disabled_by_default_returns_404` las `CONTRACTLENS_DEMO_LOGIN=true` aus der lokalen `.env`). Korrektur im Folge-Commit: `phpunit.xml` setzt `CONTRACTLENS_DEMO_LOGIN=false`; danach `composer test` → 294 Tests (285 passed, 9 skipped).
 
+### S-27 – 2026-10-21 17:35
+
+- `pages/apis/show.tsx`: Kopf mit „Version hochladen“ und „Consumer anlegen“ (Inline-Formular → `apis.consumers.store` → Weiterleitung auf Bearbeiten), Tabs „Versionen | Consumer | Letzter Vergleich“, Zeitleiste als `<ol>` mit Datum (`Intl.DateTimeFormat('de-DE')`), `StatusStepper` (`aria-current="step"`), `VerdictBadge` (verlinkt zum Vergleich), Fehlerbanner mit `error_message`, Consumer-Tabelle in `role="region"`, Karte zum letzten Vergleich, `WorkerHint`; Breadcrumb „API-Name“ über `Page.layout = (props) => …`
+- Polling: `usePoll(2000, { only: ['versions', 'latestComparison', 'pendingSince'] }, { autoStart: false })`, Start/Stopp je nach Status ([V] Signatur und `autoStart` in `@inertiajs/core` PollOptions)
+- Tabs: Das Kit hat keine Tabs-Komponente → eigene `components/contractlens/tabs.tsx` nach ARIA-Muster ohne neue Abhängigkeit (AB-11)
+- Manuelle Probe 17:25: Worker gestoppt, v3 per `SpecUploadService` hochgeladen → Seite zeigt „geparst (in Arbeit)“, nach 35 s erscheint der Worker-Hinweis; `php artisan queue:work --stop-when-empty` → Analyse und Vergleich DONE → Seite springt ohne Reload auf „geparst/verglichen“ mit „Freigeben“; danach keine weiteren Poll-Anfragen (Messung über 7 s: 22 → 22)
+- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, `composer test` grün (ApiShowTest unverändert grün)
+
 ## Offene Punkte
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
@@ -414,3 +423,4 @@ Prüfergebnisse:
 - AB-8 (S-22): `config/filesystems.php` (Kit) geändert: `disks.local.serve = false`. Das Kit lieferte private Dateien über `/storage/{path}` aus (signierte URLs, auch PUT-Upload); 11.10 verlangt „kein Download-Link auf Rohdateien“.
 - AB-9 (S-23): Kit-`DatabaseSeeder` ersetzt: ohne `WithoutModelEvents` (sonst fehlt der Slug) und ohne den Kit-Testnutzer `test@example.com`/`password` (E-39: keine Zugangsdaten im Repository).
 - AB-10 (S-24): `vitest@4.1.11` statt Vitest 5.x (5.1/5.3), weil `vite-plus@0.3.0` (Kit) `vitest@4.1.11` als Peer festlegt. Außerdem `vite.config.ts` (Font-Plugin entfernt) und `resources/js/components/nav-main.tsx` (Gruppenlabel) geändert.
+- AB-11 (S-27): Das Kit liefert keine Tabs-Komponente (10.4.4: „sonst Freigabe“). Statt eine neue shadcn-/Radix-Abhängigkeit zu installieren, gibt es eine eigene kleine ARIA-Tabs-Komponente `components/contractlens/tabs.tsx` (keine neue Abhängigkeit).
