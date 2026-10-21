@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-28 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-29 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -34,7 +34,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-28 · Letzter Haltepunkt: –
 | S-25    | done   | 2026-10-21 15:55 | 16:45 | cae9dd1         |                                                                                              |
 | S-26    | done   | 2026-10-21 16:45 | 17:05 | 567a51d         |                                                                                              |
 | S-27    | done   | 2026-10-21 17:05 | 17:35 | 28f9997         | AB-11                                                                                        |
-| S-28    | done   | 2026-10-21 17:35 | 18:00 | (dieser Commit) |                                                                                              |
+| S-28    | done   | 2026-10-21 17:35 | 18:00 | 6871341         |                                                                                              |
+| S-29    | done   | 2026-10-21 18:00 | 18:30 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -413,6 +414,14 @@ Prüfergebnisse:
 - Manuelle Proben im Browser: `broken.yaml` → „Zeile 4: YAML-Syntaxfehler.“; Swagger 2.0 als Text → V01-Text mit Pfad `swagger`; Datei > 2 MB → nur Client-Meldung „Die Datei ist größer als 2 MB.“; gültige v4 → Weiterleitung auf die API und Toast „Version hochgeladen – Analyse läuft“; Drag & Drop → „Ausgewählt: dropped.yaml“; Dateifeld per Tastatur erreichbar (natives `<input type="file">` mit Label)
 - **Befund:** Commit 54398cc enthielt einen PHPStan-Befund (`is_object()` immer wahr); `composer test` meldet in dieser Agent-Umgebung Exit-Code 0 trotz Fehler. Korrektur im Folge-Commit; das Commit-Gate wertet jetzt die Ausgabe aus.
 - `composer test` → grün (inkl. `UploadVersionTest::test_create_page_props`), `npm run check` pass
+
+### S-29 – 2026-10-21 18:30
+
+- `pages/comparisons/show.tsx` (volle Breite): `VerdictBanner` (`role="status"`), `FilterChips` je Schweregrad mit Anzahl (`aria-pressed`), Consumer-Auswahl (natives `<select>` mit Label), Akkordeon je Schweregrad (`aria-expanded`), Einträge mit `SeverityBadge`, Regeltitel, `display_location` (Monospace); aufgeklappt Regelsatz, Vorher/Nachher als zwei `CodeBlock`-Spalten (unter 768 px untereinander), betroffene Consumer; Anker `id="change-<id>"` (klappt beim Aufruf mit `#change-<id>` auf); Polling bei `pending`/`running`; Zustände failed/leer/gefiltert leer; Breadcrumb „Order Service › v2 › Vergleich“
+- URL-Zustand: [NV] Der Rückfall aus S-29 wird genutzt – `history.replaceState` (kein Server-Request beim Filtern)
+- Regeltexte `rules.R01…R12.title/sentence` in `de.ts` (seit S-24)
+- Manuelle Proben mit Demo-Daten: Banner genau „Blockieren – 2 Breaking Changes betreffen 1 Consumer“; Filter „Mobile-App“ → 2 Einträge (R03, R08); nur „Kompatibel“ → 1 Eintrag (R05); URL `?severity=breaking&consumer=2#change-2` stellt Filter nach Reload wieder her und klappt den Eintrag auf
+- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün (`change-filter.test.ts`), Gate grün (ComparisonPageTest)
 
 ## Offene Punkte
 
