@@ -1,30 +1,91 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ContractLensCiCheckResult",
-  "type": "object",
-  "required": ["verdict", "api", "base_version", "counts", "changes", "affected_consumers"],
-  "properties": {
-    "verdict": { "enum": ["pass", "review", "block"] },
-    "api": { "type": "object", "required": ["slug", "name"],
-             "properties": { "slug": {"type": "string"}, "name": {"type": "string"} } },
-    "base_version": { "type": "object", "required": ["label"],
-                      "properties": { "label": {"type": "string"}, "openapi_version": {"type": "string"} } },
-    "counts": { "type": "object", "required": ["breaking", "potential", "compatible", "breaking_affecting"],
-                "properties": { "breaking": {"type": "integer"}, "potential": {"type": "integer"},
-                                "compatible": {"type": "integer"}, "breaking_affecting": {"type": "integer"} } },
-    "changes": { "type": "array", "items": {
-        "type": "object", "required": ["code", "rule", "severity", "location", "display_location", "affected_consumers"],
-        "properties": {
-          "code": {"type": "string", "pattern": "^R(0[1-9]|1[0-2])$"},
-          "rule": {"type": "string"},
-          "severity": {"enum": ["breaking", "potential", "compatible"]},
-          "location": {"type": "string"},
-          "display_location": {"type": "string"},
-          "before": {"type": ["object", "null"]},
-          "after": {"type": ["object", "null"]},
-          "affected_consumers": {"type": "array", "items": {"type": "string"}} } } },
-    "affected_consumers": { "type": "array", "items": {
-        "type": "object", "required": ["name", "breaking", "potential"],
-        "properties": { "name": {"type": "string"}, "breaking": {"type": "integer"}, "potential": {"type": "integer"} } } }
-  }
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ContractLensCiCheckResult",
+    "type": "object",
+    "required": [
+        "verdict",
+        "api",
+        "base_version",
+        "counts",
+        "changes",
+        "affected_consumers"
+    ],
+    "properties": {
+        "verdict": { "enum": ["pass", "review", "block"] },
+        "api": {
+            "type": "object",
+            "required": ["slug", "name"],
+            "properties": {
+                "slug": { "type": "string" },
+                "name": { "type": "string" }
+            }
+        },
+        "base_version": {
+            "type": "object",
+            "required": ["label"],
+            "properties": {
+                "label": { "type": "string" },
+                "openapi_version": { "type": "string" }
+            }
+        },
+        "counts": {
+            "type": "object",
+            "required": [
+                "breaking",
+                "potential",
+                "compatible",
+                "breaking_affecting"
+            ],
+            "properties": {
+                "breaking": { "type": "integer" },
+                "potential": { "type": "integer" },
+                "compatible": { "type": "integer" },
+                "breaking_affecting": { "type": "integer" }
+            }
+        },
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "rule",
+                    "severity",
+                    "location",
+                    "display_location",
+                    "affected_consumers"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^R(0[1-9]|1[0-2])$"
+                    },
+                    "rule": { "type": "string" },
+                    "severity": {
+                        "enum": ["breaking", "potential", "compatible"]
+                    },
+                    "location": { "type": "string" },
+                    "display_location": { "type": "string" },
+                    "before": { "type": ["object", "null"] },
+                    "after": { "type": ["object", "null"] },
+                    "affected_consumers": {
+                        "type": "array",
+                        "items": { "type": "string" }
+                    }
+                }
+            }
+        },
+        "affected_consumers": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["name", "breaking", "potential"],
+                "properties": {
+                    "name": { "type": "string" },
+                    "breaking": { "type": "integer" },
+                    "potential": { "type": "integer" }
+                }
+            }
+        }
+    }
 }

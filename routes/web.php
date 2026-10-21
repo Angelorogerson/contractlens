@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ApiTreeController;
+use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
@@ -42,6 +43,8 @@ Route::middleware('auth')->scopeBindings()->group(function () {
         ->name('apis.comparisons.show')->middleware('can:view,api');
     Route::get('apis/{api:slug}/comparisons/{comparison}/impact', [ImpactController::class, 'show'])
         ->name('apis.comparisons.impact')->middleware('can:view,api');
+    Route::get('apis/{api:slug}/comparisons/{comparison}/changelog', ChangelogController::class)
+        ->name('apis.comparisons.changelog')->middleware('can:view,api');
 
     Route::post('apis/{api:slug}/consumers', [ConsumerController::class, 'store'])
         ->name('apis.consumers.store')->middleware('can:update,api');

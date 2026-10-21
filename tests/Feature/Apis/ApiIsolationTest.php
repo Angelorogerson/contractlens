@@ -28,6 +28,7 @@ class ApiIsolationTest extends TestCase
         yield 'versions.store' => ['post', 'apis.versions.store'];
         yield 'comparisons.show' => ['get', 'apis.comparisons.show'];
         yield 'comparisons.impact' => ['get', 'apis.comparisons.impact'];
+        yield 'comparisons.changelog' => ['get', 'apis.comparisons.changelog'];
         yield 'consumers.store' => ['post', 'apis.consumers.store'];
         yield 'consumers.edit' => ['get', 'apis.consumers.edit'];
         yield 'consumers.update' => ['put', 'apis.consumers.update'];
@@ -42,6 +43,7 @@ class ApiIsolationTest extends TestCase
     {
         yield 'comparisons.show' => ['get', 'apis.comparisons.show'];
         yield 'comparisons.impact' => ['get', 'apis.comparisons.impact'];
+        yield 'comparisons.changelog' => ['get', 'apis.comparisons.changelog'];
         yield 'consumers.edit' => ['get', 'apis.consumers.edit'];
         yield 'consumers.update' => ['put', 'apis.consumers.update'];
         yield 'consumers.destroy' => ['delete', 'apis.consumers.destroy'];

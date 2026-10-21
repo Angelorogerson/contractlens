@@ -259,6 +259,7 @@ export const de = {
             no_affected: 'kein registrierter Consumer',
             count: ':count Änderungen',
             open_impact: 'Impact-Matrix',
+            download_changelog: 'Changelog herunterladen',
         },
         impact: {
             title: 'Impact',

@@ -48,7 +48,7 @@ class ComparisonPageTest extends TestCase
                 ->where('changes.2.affected_consumer_ids', [])
                 ->has('consumers', 2)
                 ->where('banner', ['breaking' => 2, 'consumers' => 1, 'potential' => 2])
-                ->where('features', ['accept' => false, 'changelog' => false, 'aiNotes' => false]));
+                ->where('features', ['accept' => false, 'changelog' => true, 'aiNotes' => false]));
     }
 
     public function test_impact_props_matrix(): void

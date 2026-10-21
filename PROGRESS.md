@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-02 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-03 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -39,8 +39,9 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-02 · Letzter Haltepunkt: –
 | S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
 | S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
 | S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
-| O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81 |                                                                                              |
-| O-02 | done | 2026-10-21 20:25 | 21:00 | (dieser Commit) |  |
+| O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81         |                                                                                              |
+| O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4 |                                                                                              |
+| O-03 | done | 2026-10-21 21:05 | 21:30 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -485,6 +486,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Gate grün; build/types/`npm run check` grün
 
 ### O-02 – 2026-10-21 21:00
+
 - `routes/api.php` über `withRouting(api: …)` registriert (kein `install:api`, kein Sanctum). Route `POST /api/ci/{api:slug}/check` (`ci.check`) mit `['throttle:ci', AuthenticateCiToken::class]`
 - `AuthenticateCiToken`: Bearer → sha256 → `ciTokens()` der API ohne `revoked_at`; sonst 401 `invalid_token`. `last_used_at` per `saveQuietly` mit `timestamps = false` (updated_at unverändert)
 - Limiter `ci`: 30/min je Token-Hash (ohne Token je IP)
@@ -498,8 +500,18 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - curl-Demo (Git-Bash gegen `artisan serve` :8010, Hilfs-API „CI Demo“ nur mit v1 und den Demo-Consumern aus 12.5): `HTTP 200`, `verdict=block`, `counts={"breaking":3,"potential":2,"compatible":1,"breaking_affecting":2}`, betroffen Mobile-App (2 breaking), Web-Shop (1 potential). Falscher Token → `HTTP 401 {"error":{"code":"invalid_token",…}}`. Unbekannter Slug → 404 `not_found`. Antwort ohne `Set-Cookie`, Header `X-RateLimit-Limit: 30`. Log-Zeile nur mit api_id/duration_ms/change_count/verdict. Hilfs-API danach gelöscht
 - Gate grün (315 Tests, 306 passed, 9 skipped)
 
+### O-03 – 2026-10-21 21:30
+- `ChangelogRenderer::render(Comparison, VerdictResult)`: Format aus O-03 (Titel, Urteil mit Bannertext und UTC-Zeit, Abschnitte Breaking/Potenziell breaking/Kompatibel mit offenen Änderungen, „Keine.“ bei leeren Abschnitten, „Akzeptiert“ nur bei > 0). Backticks in `display_location` → `'`; Consumer-Namen und Begründungen mit `\` vor `` \ ` * _ [ ] # < > `` maskiert. Texte serverseitig in `lang/de/changelog.php` (gleiche Regeltitel/-sätze und Bannertexte wie `de.ts`)
+- `ChangelogController` (invokable), Route `apis.comparisons.changelog` (`can:view,api`, scoped), `Content-Type: text/markdown; charset=UTF-8`, `Content-Disposition: attachment; filename="changelog-<base>-<target>.md"`
+- Diff-Seite: Button „Changelog herunterladen“ (nur bei `features.changelog` und Status `done`); `features.changelog = true` (ComparisonPageTest angepasst); Route im ApiIsolationTest ergänzt
+- Snapshot `tests/Fixtures/changelog/demo.md` vom Agenten erzeugt (Demo v1 → v2, Zeit eingefroren auf 2026-10-21 12:34 UTC) – Prüfung durch dich offen (OP-6)
+- `php artisan test --filter="ChangelogExportTest|ChangelogRendererTest|ApiIsolationTest|ComparisonPageTest"` → 39 passed
+- Browser-Probe auf dem Demo-Vergleich: Button vorhanden, `fetch` liefert `text/markdown; charset=UTF-8`, `attachment; filename="changelog-v1-v2.md"`, Umlaute korrekt, kein BOM
+- `npm run build` 0, `types:check` 0, `vp check` grün, Gate grün (324 Tests, 315 passed, 9 skipped)
+
 ## Offene Punkte
 
+- [ ] OP-6 (O-03): Snapshot `tests/Fixtures/changelog/demo.md` von Hand prüfen und das heruntergeladene Demo-Changelog in einem Markdown-Viewer ansehen (Mensch, Sichtprüfung)
 - [ ] OP-5 (S-30, U-06): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)

@@ -1,5 +1,5 @@
 import { Head, Link, usePoll } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { CodeBlock } from '@/components/contractlens/code-block';
@@ -15,7 +15,7 @@ import { filterChanges, filterToQuery, parseFilter } from '@/lib/change-filter';
 import type { ChangeFilter } from '@/lib/change-filter';
 import { SEVERITIES, severityMeta } from '@/lib/severity';
 import { cn } from '@/lib/utils';
-import { impact } from '@/routes/apis/comparisons';
+import { changelog, impact } from '@/routes/apis/comparisons';
 import type {
     Banner,
     ChangeItem,
@@ -45,6 +45,7 @@ export default function ComparisonShow({
     changes,
     consumers,
     banner,
+    features,
 }: ComparisonPageProps) {
     const [filter, setFilter] = useState<ChangeFilter>(initialFilter);
     const busy =
@@ -100,16 +101,32 @@ export default function ComparisonShow({
                             target: comparison.target.label,
                         })}
                     </h1>
-                    <Button asChild variant="outline">
-                        <Link
-                            href={impact({
-                                api: api.slug,
-                                comparison: comparison.id,
-                            })}
-                        >
-                            {t('pages.comparison.open_impact')}
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {features.changelog && comparison.status === 'done' && (
+                            <Button asChild variant="outline">
+                                <a
+                                    href={changelog.url({
+                                        api: api.slug,
+                                        comparison: comparison.id,
+                                    })}
+                                    download
+                                >
+                                    <Download aria-hidden="true" />
+                                    {t('pages.comparison.download_changelog')}
+                                </a>
+                            </Button>
+                        )}
+                        <Button asChild variant="outline">
+                            <Link
+                                href={impact({
+                                    api: api.slug,
+                                    comparison: comparison.id,
+                                })}
+                            >
+                                {t('pages.comparison.open_impact')}
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {busy && <SkeletonList rows={4} />}
