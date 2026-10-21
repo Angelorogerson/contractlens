@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-07 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-33 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -42,10 +42,11 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-07 · Letzter Haltepunkt: –
 | O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81         |                                                                                              |
 | O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4         |                                                                                              |
 | O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643         |                                                                                              |
-| O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453 |                                                                                              |
-| O-05 | done | 2026-10-21 22:15 | 23:00 | 1802118 |  |
-| O-06 | done | 2026-10-21 23:05 | 23:20 | 428e956 | HP-6-Bericht; manueller Lauf offen (OP-7) |
-| O-07 | done | 2026-10-21 23:25 | 23:45 | (dieser Commit) | Messung ohne Befund; axe dunkel in S-33 (AB-12) |
+| O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453         |                                                                                              |
+| O-05    | done   | 2026-10-21 22:15 | 23:00 | 1802118         |                                                                                              |
+| O-06    | done   | 2026-10-21 23:05 | 23:20 | 428e956         | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
+| O-07    | done   | 2026-10-21 23:25 | 23:45 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
+| S-33 | done | 2026-10-21 23:50 | 00:40 | (dieser Commit) | lokal 3 passed (AB-13) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -525,6 +526,7 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - build 0, `types:check` 0, `vp check` grün, Gate grün
 
 ### O-05 – 2026-10-21 23:00
+
 - Migrationen `create_ai_notes_table` (7.2.9, Unique `(comparison_id, consumer_id, input_hash)`) und `add_ai_opt_in_to_apis_table` (boolean, Standard false); Model `AiNote`, `Api::ai_opt_in` (Cast boolean), `Comparison::consumers()` (gleiche `api_id`, für das gescopte Binding `{consumer}` unter `{comparison}`) und `Comparison::aiNotes()`
 - Domain `app/Domain/Ai/`: `MigrationNoteGenerator` (Interface), `MigrationNoteInput` (nur `change_id, code, rule, location, before, after`; kanonisches JSON, `hash()`), `MigrationNoteValidator` (Schema 9.5 + IDs aus der Eingabe), `FallbackTemplates` (ein deutscher Satz je R01–R12 mit `:location/:before/:after`, Zusammenfassung „:n Änderungen betreffen diesen Consumer.“), `FakeMigrationNoteGenerator` (`model() = fake`)
 - `MigrationNoteService::request`: ohne Opt-in `AuthorizationException` (403); offene, den Consumer treffende Änderungen in Ergebnis-Sortierung, max. 30; Cache über `input_hash`; sonst `GenerateMigrationNoteJob`
@@ -547,6 +549,7 @@ Datenschutzcheck (Agent): Die Eingabe enthält je Änderung nur `change_id, code
 Was du jetzt tun sollst: OP-7.
 
 ### O-06 – 2026-10-21 23:20
+
 - `App\Domain\Ai\OllamaMigrationNoteGenerator` (Laravel-HTTP-Client): `POST {OLLAMA_BASE_URL}/api/chat` mit `model`, `stream: false`, `format` = Schema 9.5 (aus `docs/schemas/migration-note.schema.json`), System-Prompt als Konstante `SYSTEM_PROMPT` (Wortlaut aus O-06), User-Nachricht = kanonisches JSON der Eingabe; Timeout aus der Konfiguration (60 s); Antwort `json_decode(message.content, true)`; HTTP-Fehler, Verbindungsfehler oder kein JSON-Objekt → `RuntimeException` (der Job wiederholt einmal und fällt dann auf die Standardtexte zurück); `model()` = `contractlens.ai.ollama.model`
 - Bindung bei `CONTRACTLENS_AI_DRIVER=ollama`; fehlt `OLLAMA_MODEL`, bricht der Boot ab mit „CONTRACTLENS_AI_DRIVER=ollama, aber OLLAMA_MODEL ist leer …“ (`AppServiceProvider::ollamaModel()`); unbekannte Treiber → `InvalidArgumentException`
 - `.env.example`: `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=` (leer)
@@ -555,10 +558,21 @@ Was du jetzt tun sollst: OP-7.
 - Gate grün (373 Tests, 364 passed, 9 skipped)
 
 ### O-07 – 2026-10-21 23:45
+
 - Kontrastmessung im eingebauten Browser mit `prefers-color-scheme: dark` (Appearance „System“, `<html class="dark">` bestätigt). Eigenes Skript: jedes sichtbare Element mit Text, Vordergrund gegen den effektiven Hintergrund (Ebenen mit Alpha verrechnet), WCAG-Formel; Ziel 4,5:1, große Schrift 3:1. Gegentest mit einem absichtlich schwachen Element → 1,52:1 erkannt
 - Dunkel geprüft, alle 0 Verstöße: `/`, Dashboard, API-Detail (alle drei Tabs, Opt-in-Schalter), Version hochladen, API anlegen, Diff-Seite (alle Einträge aufgeklappt, Code-Blöcke vorher/nachher, alle drei Schweregrade = auch Urteilsfarben), Impact-Matrix (Zellen „betroffen/nicht betroffen“, Migrationshinweis-Buttons), Consumer bearbeiten (Baum aufgeklappt), Einstellungen Profil/Tokens/Darstellung, Passwort bestätigen; dazu Probe-Elemente mit den Klassen von Badge „Akzeptiert“, Fallback-Hinweis, Beispielcode und Herkunftszeile
 - Hell gegengeprüft (Diff, Impact, Dashboard, API-Detail, `/`): 0 Verstöße
 - Ergebnis: Keine Token-Änderung nötig, `resources/css/app.css` bleibt unverändert (Werte nur in `.dark`, nie in Komponenten). Der axe-Lauf in beiden Modi folgt in S-33 (AB-12); die Sichtprüfung im Dark Mode gehört zu HP-7
+
+### S-33 – 2026-10-22 00:40
+- `npx create-playwright@1.17.139 --quiet --lang=TypeScript --browser=chromium --no-browsers` → `@playwright/test` ^1.64.1, `playwright.config.ts`, `e2e/example.spec.ts` (gelöscht); `npm install -D @axe-core/playwright` → ^4.14.0; `npx playwright install chromium` (lokal, F-11 = C)
+- `playwright.config.ts` nach 12.6 (+ `E2E_PORT`, `workers: 1`, AB-13); `e2e/global-setup.ts` (`migrate:fresh --env=e2e --force`); `.env.e2e.example` nach 12.6 (ohne Geheimnisse); lokale `.env.e2e` aus dem Beispiel, `DB_PASSWORD` aus `.env`, `php artisan key:generate --env=e2e` → eigener `APP_KEY` in `.env.e2e`, `.env` unverändert (Schlüsselvergleich per Skript); `.env.e2e` ist gitignored
+- `php artisan about --only=environment` mit `APP_ENV=e2e` → Environment `e2e`, URL `127.0.0.1:8011`; Datenbank `contractlens_e2e` war per Init-Skript vorhanden
+- `e2e/main-flow.spec.ts`: ein `test()` mit `test.step()` für Punkt 1–11 aus 12.6; Rollen-/Text-Selektoren mit deutschen Texten, Uploads über `getByLabel('Datei auswählen').setInputFiles(…)`, Baum per Tastatur (→, ↓, Leertaste), Konsole und fremde Hosts gesammelt
+- `e2e/a11y.spec.ts`: axe (`wcag2a, wcag2aa, wcag21a, wcag21aa`) auf welcome, dashboard, apis/show, comparisons/show, comparisons/impact, consumers/edit; Filter `serious/critical` = 0; hell und dunkel (`emulateMedia`, geprüft über `<html class="dark">`)
+- Korrekturen während der Läufe: doppelter Link „Version hochladen“ (Kopf + Empty State) → `.first()`; Array-Knoten heißt „[] Elemente“; parallele Läufe → `workers: 1`
+- `E2E_PORT=8011 npx playwright test --project=chromium` → **3 passed (59,1 s)**; keine `waitForTimeout`, Konsolen- und Fremdhost-Listen leer
+- Gate grün; `vp check` und `types:check` grün
 
 ## Offene Punkte
 
@@ -585,3 +599,4 @@ Was du jetzt tun sollst: OP-7.
 - AB-10 (S-24): `vitest@4.1.11` statt Vitest 5.x (5.1/5.3), weil `vite-plus@0.3.0` (Kit) `vitest@4.1.11` als Peer festlegt. Außerdem `vite.config.ts` (Font-Plugin entfernt) und `resources/js/components/nav-main.tsx` (Gruppenlabel) geändert.
 - AB-11 (S-27): Das Kit liefert keine Tabs-Komponente (10.4.4: „sonst Freigabe“). Statt eine neue shadcn-/Radix-Abhängigkeit zu installieren, gibt es eine eigene kleine ARIA-Tabs-Komponente `components/contractlens/tabs.tsx` (keine neue Abhängigkeit).
 - AB-12 (O-07): Aufgabe 1 (zweiter axe-Durchlauf im dunklen Modus in `e2e/a11y.spec.ts`) setzt eine Datei aus S-33 voraus, die es bei O-07 noch nicht gibt. Der Durchlauf wird in S-33 gleich mit angelegt. Für O-07 hat der Agent die Kontraste vorab mit einem eigenen Browser-Skript (WCAG-Formel, Farben per Canvas nach sRGB) auf allen Seiten in beiden Modi gemessen.
+- AB-13 (S-33): (a) Port 8001 ist lokal durch den Dev-Server eines anderen Projekts (Workcheck) belegt. `playwright.config.ts` nutzt deshalb `E2E_PORT` mit Standard `8001`; lokal läuft E2E auf 8011 (`.env.e2e` mit `APP_URL` :8011 und `DB_PORT=3307`), CI bleibt bei 8001. Mit 8001 hätte `reuseExistingServer` sonst den fremden Server benutzt. (b) `workers: 1`: `php artisan serve` beantwortet Anfragen nacheinander, parallele Browser liefen in Timeouts. (c) `npm init playwright` wurde mit `--quiet --lang=TypeScript --browser=chromium --no-browsers` ausgeführt, weil die Fragen nicht interaktiv beantwortbar sind; den Ordner `e2e` hat das Tool selbst gewählt (es gibt schon `tests/`), einen GitHub-Workflow legt es im Quiet-Modus nicht an; Chromium danach mit `npx playwright install chromium`. (d) „2 passed“ wird zu „3 passed“, weil a11y hell und dunkel getrennte Tests sind (O-07).

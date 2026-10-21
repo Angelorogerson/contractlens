@@ -52,3 +52,8 @@ docker/.env.compose
 
 # S-30: synthetische Performance-Specs
 /tests/Fixtures/generated/
+
+# Playwright
+node_modules/
+/playwright/.cache/
+/playwright/.auth/
