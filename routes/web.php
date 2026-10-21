@@ -4,6 +4,7 @@ use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ApiTreeController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ConsumerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
 // Alle Routen unter /apis/{api:slug}: Besitzprüfung über ApiPolicy (404 für Fremde, E-08) und

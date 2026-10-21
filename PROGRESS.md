@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-16 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-17 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -22,6 +22,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-16 · Letzter Haltepunkt: –
 | S-13    | done   | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün                                                                            |
 | S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht                                                                                 |
 | S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8 | AB-5, AB-6                                                                                   |
+| S-16 | done | 2026-10-21 11:05 | 11:35 | 7bc744a | Limiter uploads vorgezogen; AB-7 |
+| S-17 | done | 2026-10-21 11:35 | 11:55 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -277,6 +279,11 @@ Prüfergebnisse:
 - Befund: `npm run check` (Kit, `vp check`) formatierte auch YAML-Fixtures und scheiterte an absichtlich ungültigen Dateien → `vite.config.ts` `fmt.ignorePatterns` um `tests/Fixtures/**`, `database/seeders/demo/**`, `docs/BUILD_PLAYBOOK.md` ergänzt (AB-7); `PROGRESS.md` und `docker-compose.yml` vom Formatter umformatiert (`docker compose config --quiet` → ok)
 - `npm run build` → Exit 0; `npm run types:check` → Exit 0; `npm run check` → pass
 - `composer test` → Pint OK, PHPStan 0 Fehler, 231 Tests (222 passed, 9 skipped)
+
+### S-17 – 2026-10-21 11:55
+- `StoreApiRequest`, `ApiController@create/@store` (Flash `toast` per `Inertia::flash`, 303 → `apis.show`), `DashboardController@index` (eager `latestVersion`/`latestComparison` mit `latestOfMany('id')`), Route `dashboard` auf den Controller umgestellt, `lang/de/contractlens.php`
+- `php artisan test --filter="CreateApiTest|DashboardTest"` → 8 passed (CreateApiTest 4, Apis\DashboardTest 2, Kit-DashboardTest 2 – Kit-Test bleibt unverändert grün)
+- `composer test` → 237 Tests (228 passed, 9 skipped)
 
 ## Offene Punkte
 
