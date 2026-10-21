@@ -1,6 +1,11 @@
 import { Head, Link, usePoll } from '@inertiajs/react';
 import { ChevronDown, Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+    AcceptChangeDialog,
+    AcceptedBadge,
+    UnacceptButton,
+} from '@/components/contractlens/accept-change';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { CodeBlock } from '@/components/contractlens/code-block';
 import { EmptyState } from '@/components/contractlens/empty-state';
@@ -32,6 +37,9 @@ export type ComparisonPageProps = {
     banner: Banner | null;
     features: Features;
 };
+
+/** Ziel der Akzeptieren-Aktionen; null, wenn O-04 abgeschaltet ist. */
+type AcceptFor = { api: string; comparison: number } | null;
 
 const initialFilter = (): ChangeFilter =>
     typeof window === 'undefined'
@@ -77,6 +85,9 @@ export default function ComparisonShow({
         () => filterChanges(changes, filter),
         [changes, filter],
     );
+    const acceptFor: AcceptFor = features.accept
+        ? { api: api.slug, comparison: comparison.id }
+        : null;
     const names = useMemo(
         () => new Map(consumers.map((c) => [c.id, c.name])),
         [consumers],
@@ -219,6 +230,7 @@ export default function ComparisonShow({
                                         severity={severity}
                                         changes={group}
                                         names={names}
+                                        acceptFor={acceptFor}
                                     />
                                 );
                             })
@@ -234,10 +246,12 @@ function SeverityGroup({
     severity,
     changes,
     names,
+    acceptFor,
 }: {
     severity: Severity;
     changes: ChangeItem[];
     names: Map<number, string>;
+    acceptFor: AcceptFor;
 }) {
     const [open, setOpen] = useState(true);
     const id = `group-${severity}`;
@@ -272,6 +286,7 @@ function SeverityGroup({
                             key={change.id}
                             change={change}
                             names={names}
+                            acceptFor={acceptFor}
                         />
                     ))}
                 </ul>
@@ -283,9 +298,11 @@ function SeverityGroup({
 function ChangeEntry({
     change,
     names,
+    acceptFor,
 }: {
     change: ChangeItem;
     names: Map<number, string>;
+    acceptFor: AcceptFor;
 }) {
     const anchor = `change-${change.id}`;
     const [open, setOpen] = useState(
@@ -322,6 +339,9 @@ function ChangeEntry({
                 <span className="font-mono text-xs break-all text-muted-foreground">
                     {change.display_location}
                 </span>
+                {change.accepted_at && (
+                    <AcceptedBadge reason={change.accepted_reason} />
+                )}
             </button>
             {open && (
                 <div
@@ -349,6 +369,27 @@ function ChangeEntry({
                             ? affected.join(', ')
                             : t('pages.comparison.no_affected')}
                     </p>
+                    {change.accepted_at && (
+                        <p className="text-sm">
+                            <span className="font-medium">
+                                {t('pages.comparison.reason')}:{' '}
+                            </span>
+                            {change.accepted_reason}
+                        </p>
+                    )}
+                    {acceptFor && (
+                        <div className="flex gap-2">
+                            {change.accepted_at ? (
+                                <UnacceptButton
+                                    target={{ ...acceptFor, change: change.id }}
+                                />
+                            ) : (
+                                <AcceptChangeDialog
+                                    target={{ ...acceptFor, change: change.id }}
+                                />
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
         </li>

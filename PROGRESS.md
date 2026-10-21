@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-03 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-04 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -40,8 +40,9 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-03 · Letzter Haltepunkt: –
 | S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
 | S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
 | O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81         |                                                                                              |
-| O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4 |                                                                                              |
-| O-03 | done | 2026-10-21 21:05 | 21:30 | (dieser Commit) |  |
+| O-02    | done   | 2026-10-21 20:25 | 21:00 | a940db4         |                                                                                              |
+| O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643 |                                                                                              |
+| O-04 | done | 2026-10-21 21:35 | 22:10 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -501,13 +502,23 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - Gate grün (315 Tests, 306 passed, 9 skipped)
 
 ### O-03 – 2026-10-21 21:30
-- `ChangelogRenderer::render(Comparison, VerdictResult)`: Format aus O-03 (Titel, Urteil mit Bannertext und UTC-Zeit, Abschnitte Breaking/Potenziell breaking/Kompatibel mit offenen Änderungen, „Keine.“ bei leeren Abschnitten, „Akzeptiert“ nur bei > 0). Backticks in `display_location` → `'`; Consumer-Namen und Begründungen mit `\` vor `` \ ` * _ [ ] # < > `` maskiert. Texte serverseitig in `lang/de/changelog.php` (gleiche Regeltitel/-sätze und Bannertexte wie `de.ts`)
+
+- `ChangelogRenderer::render(Comparison, VerdictResult)`: Format aus O-03 (Titel, Urteil mit Bannertext und UTC-Zeit, Abschnitte Breaking/Potenziell breaking/Kompatibel mit offenen Änderungen, „Keine.“ bei leeren Abschnitten, „Akzeptiert“ nur bei > 0). Backticks in `display_location` → `'`; Consumer-Namen und Begründungen mit `\` vor ``\ ` * _ [ ] # < >`` maskiert. Texte serverseitig in `lang/de/changelog.php` (gleiche Regeltitel/-sätze und Bannertexte wie `de.ts`)
 - `ChangelogController` (invokable), Route `apis.comparisons.changelog` (`can:view,api`, scoped), `Content-Type: text/markdown; charset=UTF-8`, `Content-Disposition: attachment; filename="changelog-<base>-<target>.md"`
 - Diff-Seite: Button „Changelog herunterladen“ (nur bei `features.changelog` und Status `done`); `features.changelog = true` (ComparisonPageTest angepasst); Route im ApiIsolationTest ergänzt
 - Snapshot `tests/Fixtures/changelog/demo.md` vom Agenten erzeugt (Demo v1 → v2, Zeit eingefroren auf 2026-10-21 12:34 UTC) – Prüfung durch dich offen (OP-6)
 - `php artisan test --filter="ChangelogExportTest|ChangelogRendererTest|ApiIsolationTest|ComparisonPageTest"` → 39 passed
 - Browser-Probe auf dem Demo-Vergleich: Button vorhanden, `fetch` liefert `text/markdown; charset=UTF-8`, `attachment; filename="changelog-v1-v2.md"`, Umlaute korrekt, kein BOM
 - `npm run build` 0, `types:check` 0, `vp check` grün, Gate grün (324 Tests, 315 passed, 9 skipped)
+
+### O-04 – 2026-10-21 22:10
+- `AcceptChangeRequest` (`reason` required|string|min:3|max:500, getrimmt durch TrimStrings; bereits akzeptiert → Fehler `reason` „Diese Änderung ist bereits akzeptiert.“)
+- `ChangeAcceptanceController@store/destroy`: 409, wenn der Vergleich nicht `done` ist; `store` setzt `accepted_at`/`accepted_reason`, `destroy` setzt beide auf null (auf offene Änderung: nichts, 303); danach `ComparisonVerdictService::refresh`
+- Routen `apis.changes.accept` (POST) und `apis.changes.unaccept` (DELETE) unter `…/comparisons/{comparison}/changes/{change}/accept`, `can:update,api`, scoped (fremde Änderung → 404)
+- Diff-Seite: Komponente `accept-change.tsx` mit Dialog (Pflichtfeld „Begründung“), Badge „Akzeptiert“ mit Begründung im Tooltip, Begründung als Text im aufgeklappten Eintrag, Button „Zurücknehmen“; `features.accept = true` (ComparisonPageTest angepasst)
+- `php artisan test --filter=AcceptChangeTest` → 9 passed (5 aus der Tabelle, dazu bereits akzeptiert, Zurücknehmen auf offene Änderung, fremder Nutzer 404, Vergleich nicht fertig 409)
+- Browser-Probe (Demo v1 → v2): R03 akzeptiert → Banner „Blockieren – 1 Breaking …“; R08 akzeptiert → „Prüfen – 1 Breaking Changes ohne registrierten Betroffenen, 2 potenzielle Änderungen“; Marker `window.__noReload` blieb erhalten (kein vollständiger Reload). Beide zurückgenommen → wieder „Blockieren – 2 Breaking Changes betreffen 1 Consumer“, Demo-Zustand wiederhergestellt
+- build 0, `types:check` 0, `vp check` grün, Gate grün
 
 ## Offene Punkte
 

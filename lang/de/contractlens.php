@@ -11,6 +11,9 @@ return [
         'invalid_spec' => 'Die Spezifikation ist ungültig.',
         'rate_limited' => 'Zu viele Anfragen. Bitte warte eine Minute.',
     ],
+    'change' => [
+        'already_accepted' => 'Diese Änderung ist bereits akzeptiert.',
+    ],
     'comparison' => [
         'unexpected' => 'Der Vergleich ist unerwartet fehlgeschlagen. Bitte lade die Version erneut hoch.',
     ],

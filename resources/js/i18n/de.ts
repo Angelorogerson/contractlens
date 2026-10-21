@@ -260,6 +260,13 @@ export const de = {
             count: ':count Änderungen',
             open_impact: 'Impact-Matrix',
             download_changelog: 'Changelog herunterladen',
+            accept: 'Akzeptieren',
+            accepted: 'Akzeptiert',
+            unaccept: 'Zurücknehmen',
+            accept_title: 'Änderung akzeptieren',
+            accept_description:
+                'Akzeptiert heißt: mit dem betroffenen Consumer abgestimmt. Die Änderung bleibt sichtbar, zählt aber nur in diesem Vergleich nicht mehr für das Urteil.',
+            reason: 'Begründung',
         },
         impact: {
             title: 'Impact',
