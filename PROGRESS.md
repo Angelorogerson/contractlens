@@ -11,7 +11,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
 | S-04 | done | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10) |
 | S-05 | done | 2026-10-21 07:25 | 07:45 | 8922cce | |
-| S-06 | done | 2026-10-21 07:45 | 08:10 | (dieser Commit) | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07 | done | 2026-10-21 08:10 | 08:35 | (dieser Commit) | |
+| S-06 | done | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -105,6 +106,17 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer test` → Pint OK, PHPStan 0 Fehler, PHPUnit grün (39 incomplete)
 - Hinweis Stubs: PHPStan (Level 7) meldet ungenutzte Konstruktorparameter bzw. Properties. Die Stubs halten die Werte deshalb vorübergehend als `public readonly`; die Implementierungsschritte stellen auf `private readonly` um.
 - Die Fixtures wurden mit einem einmaligen Generator-Skript (außerhalb des Repos) aus den Tabellen in 8.6 erzeugt. Gemeinsame Zusätze: Operationen unter `/orders/{id}` erhalten in R02/b und R07–R12 einen Pfadparameter `id` auf Pfadebene (alt und neu gleich, erzeugt keine Änderung); R06-Fixtures haben `requestBody.required: true` (alt und neu gleich).
+
+### S-07 – 2026-10-21 08:35
+- Symfony-Meldungstexte geprüft (`vendor/symfony/yaml/ParserState.php`): „Maximum nesting depth of %d exceeded.“, „Maximum number of collection aliases (%d) exceeded. …“ → Regex aus 12.3.3 passt
+- Probe: `broken.yaml` → `ParseException`, `getParsedLine()` = 4 ✓; `billion_laughs.yaml` parst ohne Symfony-Fehler (80 Aliase < 128) → greift `SpecLimits` (Schlüssel `spec.limit.nodes`)
+- Rot: `php artisan test --filter="SpecParserTest|SpecLimitsTest"` → 17 Tests, 16 errors („Class … not found“)
+- Grün: 17 passed (33 assertions); `test_billion_laughs_is_rejected` < 2 s
+- `DiffEngineFixtureTest` → weiterhin 39 incomplete (Validator/Normalizer fehlen)
+- `composer test` → Pint OK, PHPStan 0 Fehler, 126 passed (39 incomplete)
+- Festlegung: `json_decode` erhält `depth = maxDepth + 1`, weil PHP für 64 Verschachtelungsebenen `depth = 65` verlangt (gemessen). So gilt für JSON und YAML dieselbe Grenze (64 ok, 65 → `spec.limit.depth`); ein JSON-Tiefenfehler wird als Limit statt als Syntaxfehler gemeldet.
+- `ValidationIssue` und `SpecValidationException` sind schon hier vollständig angelegt (S-07 braucht das Issue `root_not_object`); S-08 nutzt sie unverändert.
+- Zusätzliche Tests über das Minimum hinaus: YAML-Tiefe > 64, JSON-Syntaxfehler ohne Zeile (E-13)
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
 Erledigte Schritte: S-05, S-06

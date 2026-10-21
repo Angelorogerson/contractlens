@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info:
+  title: Broken
+  bad: [unclosed
+paths:
+  /x:
+    get:
+      responses:
+        "200": { description: ok }
