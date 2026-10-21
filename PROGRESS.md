@@ -1,55 +1,56 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-36 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-37 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
-| Schritt | Status | Beginn           | Ende  | Commit  | Bemerkung                                                                                    |
-| ------- | ------ | ---------------- | ----- | ------- | -------------------------------------------------------------------------------------------- |
-| S-00    | done   | 2026-10-21 06:20 | 06:25 | –       | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
-| S-01    | done   | 2026-10-21 06:28 | 06:40 | 530e525 |                                                                                              |
-| S-02    | done   | 2026-10-21 06:40 | 06:45 | b6f83ba | Port 3307 (AB-2)                                                                             |
-| S-03    | done   | 2026-10-21 06:45 | 06:49 | 93972c9 |                                                                                              |
-| S-04    | done   | 2026-10-21 06:49 | 06:50 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
-| S-05    | done   | 2026-10-21 06:50 | 06:52 | 8922cce |                                                                                              |
-| S-06    | done   | 2026-10-21 06:52 | 06:57 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
-| S-07    | done   | 2026-10-21 06:57 | 07:01 | fe8765e |                                                                                              |
-| S-08    | done   | 2026-10-21 07:01 | 07:03 | 6c80469 |                                                                                              |
-| S-09    | done   | 2026-10-21 07:03 | 07:05 | 7f1cef0 |                                                                                              |
-| S-10    | done   | 2026-10-21 07:05 | 10:12 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
-| S-11    | done   | 2026-10-21 10:12 | 10:14 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
-| S-12    | done   | 2026-10-21 10:14 | 10:16 | 1082244 |                                                                                              |
-| S-13    | done   | 2026-10-21 10:16 | 10:18 | 933dbed | 39/39 strikt grün                                                                            |
-| S-14    | done   | 2026-10-21 10:18 | 10:20 | c571675 | HP-3-Bericht                                                                                 |
-| S-15    | done   | 2026-10-21 10:20 | 10:25 | 9c466d8 | AB-5, AB-6                                                                                   |
-| S-16    | done   | 2026-10-21 10:25 | 10:30 | 7bc744a | Limiter uploads vorgezogen; AB-7                                                             |
-| S-17    | done   | 2026-10-21 10:30 | 10:33 | a0525d4 |                                                                                              |
-| S-18    | done   | 2026-10-21 10:33 | 10:39 | 40531fe |                                                                                              |
-| S-19    | done   | 2026-10-21 10:39 | 10:43 | c9d2b1a |                                                                                              |
-| S-20    | done   | 2026-10-21 10:43 | 10:46 | 7f132a8 |                                                                                              |
-| S-21    | done   | 2026-10-21 10:46 | 10:49 | 335c452 |                                                                                              |
-| S-22    | done   | 2026-10-21 10:49 | 10:52 | 89b36e6 | AB-8                                                                                         |
-| S-23    | done   | 2026-10-21 10:52 | 10:56 | e143ca5 | HP-4-Bericht; AB-9                                                                           |
-| S-24    | done   | 2026-10-21 10:56 | 11:07 | 0f7d6c8 | AB-10                                                                                        |
-| S-25    | done   | 2026-10-21 11:07 | 11:17 | cae9dd1 |                                                                                              |
-| S-26    | done   | 2026-10-21 11:17 | 11:22 | 567a51d |                                                                                              |
-| S-27    | done   | 2026-10-21 11:22 | 11:27 | 28f9997 | AB-11                                                                                        |
-| S-28    | done   | 2026-10-21 11:27 | 11:35 | 6871341 |                                                                                              |
-| S-29    | done   | 2026-10-21 11:35 | 11:39 | b2f69b9 |                                                                                              |
-| S-30    | done   | 2026-10-21 11:39 | 11:48 | 9b4ce99 | OP-5 Performance                                                                             |
-| S-31    | done   | 2026-10-21 11:48 | 11:52 | 317009a |                                                                                              |
-| S-32    | done   | 2026-10-21 11:52 | 11:55 | 0bba2b3 | HP-5-Bericht                                                                                 |
-| O-01    | done   | 2026-10-21 11:55 | 12:03 | 7f2be81 |                                                                                              |
-| O-02    | done   | 2026-10-21 12:03 | 12:16 | a940db4 |                                                                                              |
-| O-03    | done   | 2026-10-21 12:16 | 12:23 | 5206643 |                                                                                              |
-| O-04    | done   | 2026-10-21 12:23 | 12:29 | b096453 |                                                                                              |
-| O-05    | done   | 2026-10-21 12:29 | 12:42 | 1802118 |                                                                                              |
-| O-06    | done   | 2026-10-21 12:42 | 12:46 | 428e956 | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
-| O-07    | done   | 2026-10-21 12:46 | 12:49 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
-| S-33    | done   | 2026-10-21 12:49 | 13:04 | 317b869 | lokal 3 passed (AB-13)                                                                       |
-| S-34    | done   | 2026-10-21 13:04 | 13:04 | a65277a | CI-Lauf offen (OP-3)                                                                         |
-| S-35    | done   | 2026-10-21 13:04 | 13:05 | d4de354 | Checkliste vorbereitet; Abhaken durch dich (HP-7)                                            |
-| S-36 | done | 2026-10-21 13:05 | 13:23 | (dieser Commit) | Video offen (OP-10) |
+| Schritt | Status | Beginn           | Ende  | Commit          | Bemerkung                                                                                    |
+| ------- | ------ | ---------------- | ----- | --------------- | -------------------------------------------------------------------------------------------- |
+| S-00    | done   | 2026-10-21 06:20 | 06:25 | –               | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
+| S-01    | done   | 2026-10-21 06:28 | 06:40 | 530e525         |                                                                                              |
+| S-02    | done   | 2026-10-21 06:40 | 06:45 | b6f83ba         | Port 3307 (AB-2)                                                                             |
+| S-03    | done   | 2026-10-21 06:45 | 06:49 | 93972c9         |                                                                                              |
+| S-04    | done   | 2026-10-21 06:49 | 06:50 | ff06602         | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
+| S-05    | done   | 2026-10-21 06:50 | 06:52 | 8922cce         |                                                                                              |
+| S-06    | done   | 2026-10-21 06:52 | 06:57 | 570799b         | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07    | done   | 2026-10-21 06:57 | 07:01 | fe8765e         |                                                                                              |
+| S-08    | done   | 2026-10-21 07:01 | 07:03 | 6c80469         |                                                                                              |
+| S-09    | done   | 2026-10-21 07:03 | 07:05 | 7f1cef0         |                                                                                              |
+| S-10    | done   | 2026-10-21 07:05 | 10:12 | 0fa7738         | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
+| S-11    | done   | 2026-10-21 10:12 | 10:14 | 08b2139         | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
+| S-12    | done   | 2026-10-21 10:14 | 10:16 | 1082244         |                                                                                              |
+| S-13    | done   | 2026-10-21 10:16 | 10:18 | 933dbed         | 39/39 strikt grün                                                                            |
+| S-14    | done   | 2026-10-21 10:18 | 10:20 | c571675         | HP-3-Bericht                                                                                 |
+| S-15    | done   | 2026-10-21 10:20 | 10:25 | 9c466d8         | AB-5, AB-6                                                                                   |
+| S-16    | done   | 2026-10-21 10:25 | 10:30 | 7bc744a         | Limiter uploads vorgezogen; AB-7                                                             |
+| S-17    | done   | 2026-10-21 10:30 | 10:33 | a0525d4         |                                                                                              |
+| S-18    | done   | 2026-10-21 10:33 | 10:39 | 40531fe         |                                                                                              |
+| S-19    | done   | 2026-10-21 10:39 | 10:43 | c9d2b1a         |                                                                                              |
+| S-20    | done   | 2026-10-21 10:43 | 10:46 | 7f132a8         |                                                                                              |
+| S-21    | done   | 2026-10-21 10:46 | 10:49 | 335c452         |                                                                                              |
+| S-22    | done   | 2026-10-21 10:49 | 10:52 | 89b36e6         | AB-8                                                                                         |
+| S-23    | done   | 2026-10-21 10:52 | 10:56 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
+| S-24    | done   | 2026-10-21 10:56 | 11:07 | 0f7d6c8         | AB-10                                                                                        |
+| S-25    | done   | 2026-10-21 11:07 | 11:17 | cae9dd1         |                                                                                              |
+| S-26    | done   | 2026-10-21 11:17 | 11:22 | 567a51d         |                                                                                              |
+| S-27    | done   | 2026-10-21 11:22 | 11:27 | 28f9997         | AB-11                                                                                        |
+| S-28    | done   | 2026-10-21 11:27 | 11:35 | 6871341         |                                                                                              |
+| S-29    | done   | 2026-10-21 11:35 | 11:39 | b2f69b9         |                                                                                              |
+| S-30    | done   | 2026-10-21 11:39 | 11:48 | 9b4ce99         | OP-5 Performance                                                                             |
+| S-31    | done   | 2026-10-21 11:48 | 11:52 | 317009a         |                                                                                              |
+| S-32    | done   | 2026-10-21 11:52 | 11:55 | 0bba2b3         | HP-5-Bericht                                                                                 |
+| O-01    | done   | 2026-10-21 11:55 | 12:03 | 7f2be81         |                                                                                              |
+| O-02    | done   | 2026-10-21 12:03 | 12:16 | a940db4         |                                                                                              |
+| O-03    | done   | 2026-10-21 12:16 | 12:23 | 5206643         |                                                                                              |
+| O-04    | done   | 2026-10-21 12:23 | 12:29 | b096453         |                                                                                              |
+| O-05    | done   | 2026-10-21 12:29 | 12:42 | 1802118         |                                                                                              |
+| O-06    | done   | 2026-10-21 12:42 | 12:46 | 428e956         | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
+| O-07    | done   | 2026-10-21 12:46 | 12:49 | 5ed7761         | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
+| S-33    | done   | 2026-10-21 12:49 | 13:04 | 317b869         | lokal 3 passed (AB-13)                                                                       |
+| S-34    | done   | 2026-10-21 13:04 | 13:04 | a65277a         | CI-Lauf offen (OP-3)                                                                         |
+| S-35    | done   | 2026-10-21 13:04 | 13:05 | d4de354         | Checkliste vorbereitet; Abhaken durch dich (HP-7)                                            |
+| S-36    | done   | 2026-10-21 13:05 | 13:23 | 6ac4545         | Video offen (OP-10)                                                                          |
+| S-37    | done   | 2026-10-21 13:23 | 13:29 | (dieser Commit) | HP-8-Bericht; Tag erst nach Freigabe                                                         |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -610,6 +611,7 @@ Offene Punkte / Fragen an dich: OP-1, OP-3 (Push + CI inkl. Job `e2e`), OP-4, OP
 Was du jetzt prüfen sollst: die Checkliste oben. Befunde ordne ich dem verursachenden Schritt zu und behebe sie im Scope (Commit mit dessen Präfix); danach gilt HP-7 als frei
 
 ### S-36 – 2026-10-21 13:23
+
 - `README.md` nach 15.4 (alle 14 Punkte: Titel/Beschreibung/CI-Badge-Platzhalter/Screenshot, Problem, Funktionen mit ehrlich markierten Zusätzen – O-06 nur mit Http::fake getestet, Schnellstart, Regeln, Urteil/Impact, Grenzen inkl. E-22-Liste und U-05, Architektur, Tests mit rotem Commit `570799b`, Sicherheit mit `APP_DEBUG=false`-Hinweis, CI mit `curl`, KI-Hinweis, Entstehung/KI-Unterstützung nach 15.8, Lizenz offen)
 - `docs/rules.md`: Tabelle Code/Name/Schweregrad/Definition/Randfälle/Fixture-Ordner aus 8.6 und den `expected.json`-Ergebnissen der Randfall-Fixtures
 - `docs/adr/0001-eigene-diff-engine.md` nach Vorlage 15.6 (Datum 2026-10-21, Commits S-06 rot `570799b` → S-13 grün `933dbed`); `docs/adr/**` in die Formatter-Ausnahmen (`vite.config.ts`), weil der Formatter die „+“/„−“-Zeilen sonst zu normalen Listenpunkten macht
@@ -619,6 +621,47 @@ Was du jetzt prüfen sollst: die Checkliste oben. Befunde ordne ich dem verursac
 - Alle relativen Links in README/Architektur zeigen auf vorhandene Dateien (Skriptprüfung); Sichtprüfung auf GitHub offen (OP-9)
 - **Korrektur PROGRESS.md:** Zeiten aus `git log` übernommen (siehe Hinweis unter „Schrittstatus“)
 - Gate grün; `vp check` grün
+
+### S-37 – 2026-10-21 13:29
+
+**Frischstart-Probe** (AB-14): `git clone` des lokalen Repos (Stand `6ac4545`) in den Scratchpad-Ordner, `.env` kopiert (nur lokal) → `composer setup` Exit 0 in 215 s (install, key:generate, migrate, npm install, npm run build) → `php artisan migrate --seed --force` ohne Fehler (DemoSeeder DONE) → `php artisan serve --port=8002`: `/up` 200, Landingpage „ContractLens“, „Demo ansehen“ → Dashboard „Deine APIs“, Impact-Matrix mit Banner „Blockieren – 2 Breaking Changes betreffen 1 Consumer“ und den Zeilen aus 12.5. Server danach gestoppt. Der Probeordner liegt noch im Scratchpad. Löschen nur nach Rückfrage
+
+**Gesamtprüfung 15.1**
+
+| Nr.  | Prüfung                                                         | Ergebnis                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-1  | `composer test` (Gate)                                          | grün: Pint passed, PHPStan 0 Fehler, PHPUnit 373 Tests, 364 passed, 9 skipped                                                                                                   |
+| G-2  | `php artisan test --filter=DiffEngineFixtureTest`               | 39 passed                                                                                                                                                                       |
+| G-3  | `npx vitest run`                                                | 5 Dateien, 37 Tests grün                                                                                                                                                        |
+| G-4  | GitHub Actions                                                  | **offen** – noch kein Remote/Push (OP-3); lokal: E2E 3 passed (S-33)                                                                                                            |
+| G-5  | Frischstart                                                     | Demo läuft (Probe oben, lokaler Klon, AB-14)                                                                                                                                    |
+| G-6  | `git log --all --name-only` nach `.env`/`.env.e2e`              | keine Treffer                                                                                                                                                                   |
+| G-7  | Suche nach HAR/Webhook/Teams in `app`, `routes`, `resources/js` | keine Treffer; `swagger` nur als Ablehnung im `SpecValidator`                                                                                                                   |
+| G-8  | README-Hinweis `APP_DEBUG=false`                                | vorhanden (Abschnitt „Sicherheit“)                                                                                                                                              |
+| G-9  | `SpecLoggingTest`                                               | grün                                                                                                                                                                            |
+| G-10 | Traceability 17.4                                               | alle 66 Zeilen verweisen auf vorhandene Tests (Skriptprüfung), die Testsuite ist grün; offen sind nur die manuellen Nachweise an HP-7 (A-013, A-019, A-037, A-038, A-039 u. a.) |
+
+**DoD 15.2**
+
+| DoD   | Nachweis                                                                            | Datum / Befehl                                     | Stand                                |
+| ----- | ----------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------ |
+| DoD-1 | `ApiIsolationTest`, Kit-Auth-Tests, `LoginThrottleTest`                             | 2026-10-21, `composer test`                        | erfüllt                              |
+| DoD-2 | `SpecParserTest`, `SpecValidatorTest`, `UploadVersionTest`; E2E Punkt 4 („Zeile 4“) | 2026-10-21, `composer test`, `npx playwright test` | erfüllt                              |
+| DoD-3 | G-2                                                                                 | 2026-10-21                                         | erfüllt                              |
+| DoD-4 | `AnalyzeVersionJobTest`, `CompareVersionsJobTest`, HP-4-Probe                       | 2026-10-21                                         | erfüllt                              |
+| DoD-5 | E2E Punkt 9, `docs/screenshots/impact-matrix.png`                                   | 2026-10-21                                         | erfüllt                              |
+| DoD-6 | `CiCheckTest` (13 passed), `curl`-Protokoll in O-02 (`verdict=block`)               | 2026-10-21                                         | erfüllt                              |
+| DoD-7 | lokal `npx playwright test --project=chromium` 3 passed; GitHub Actions             | 2026-10-21                                         | **teilweise** – CI-Lauf offen (OP-3) |
+| DoD-8 | G-5                                                                                 | 2026-10-21                                         | erfüllt (lokaler Klon, AB-14)        |
+| DoD-9 | README nach 15.4 (S-36); Video                                                      | 2026-10-21                                         | **teilweise** – Video offen (OP-10)  |
+
+## Haltepunkt HP-8 – 2026-10-21 13:29
+
+Erledigte Schritte: S-36, S-37 (bis auf Tag und Push)
+Prüfergebnisse: G-1 bis G-10 wie oben; G-4 offen
+Abweichungen vom Playbook: AB-14 (neu)
+Offene Punkte / Fragen an dich: OP-1, OP-3 (Push + CI, danach G-4/DoD-7), OP-4, OP-5 (Entscheidung), OP-6, OP-7, OP-8 (Lizenz), OP-9, OP-10 (Video), Checkliste S-35/HP-7; Demo mit Stoppuhr proben (3–5 min)
+Was du jetzt tun sollst: HP-7 und HP-8 freigeben. Den Tag `v0.1.0` (`git tag -a v0.1.0 -m "ContractLens v0.1.0"`) setze ich erst nach deiner Freigabe; den Push machst du (F-10). Den Probeordner lösche ich nur auf deine Rückfrage
 
 ## Offene Punkte
 
@@ -649,3 +692,4 @@ Was du jetzt prüfen sollst: die Checkliste oben. Befunde ordne ich dem verursac
 - AB-11 (S-27): Das Kit liefert keine Tabs-Komponente (10.4.4: „sonst Freigabe“). Statt eine neue shadcn-/Radix-Abhängigkeit zu installieren, gibt es eine eigene kleine ARIA-Tabs-Komponente `components/contractlens/tabs.tsx` (keine neue Abhängigkeit).
 - AB-12 (O-07): Aufgabe 1 (zweiter axe-Durchlauf im dunklen Modus in `e2e/a11y.spec.ts`) setzt eine Datei aus S-33 voraus, die es bei O-07 noch nicht gibt. Der Durchlauf wird in S-33 gleich mit angelegt. Für O-07 hat der Agent die Kontraste vorab mit einem eigenen Browser-Skript (WCAG-Formel, Farben per Canvas nach sRGB) auf allen Seiten in beiden Modi gemessen.
 - AB-13 (S-33): (a) Port 8001 ist lokal durch den Dev-Server eines anderen Projekts (Workcheck) belegt. `playwright.config.ts` nutzt deshalb `E2E_PORT` mit Standard `8001`; lokal läuft E2E auf 8011 (`.env.e2e` mit `APP_URL` :8011 und `DB_PORT=3307`), CI bleibt bei 8001. Mit 8001 hätte `reuseExistingServer` sonst den fremden Server benutzt. (b) `workers: 1`: `php artisan serve` beantwortet Anfragen nacheinander, parallele Browser liefen in Timeouts. (c) `npm init playwright` wurde mit `--quiet --lang=TypeScript --browser=chromium --no-browsers` ausgeführt, weil die Fragen nicht interaktiv beantwortbar sind; den Ordner `e2e` hat das Tool selbst gewählt (es gibt schon `tests/`), einen GitHub-Workflow legt es im Quiet-Modus nicht an; Chromium danach mit `npx playwright install chromium`. (d) „2 passed“ wird zu „3 passed“, weil a11y hell und dunkel getrennte Tests sind (O-07).
+- AB-14 (S-37): Frischstart-Probe mit `git clone` des lokalen Repositorys statt von GitHub (noch kein Remote, OP-3) und im Scratchpad-Ordner des Agenten statt `C:\dev\contractlens-verify`. Die Probe nutzt dieselbe Docker-Datenbank wie die Entwicklung, deshalb meldet `migrate` „Nothing to migrate“; den Frischstart gegen eine leere Datenbank deckt `migrate:fresh` in E2E (S-33) ab.
