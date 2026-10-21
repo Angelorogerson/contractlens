@@ -106,6 +106,14 @@ class Api extends Model
     }
 
     /**
+     * @return HasMany<CiToken, $this>
+     */
+    public function ciTokens(): HasMany
+    {
+        return $this->hasMany(CiToken::class);
+    }
+
+    /**
      * @return HasOne<ApiVersion, $this>
      */
     public function latestVersion(): HasOne

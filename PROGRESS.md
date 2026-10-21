@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-32 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-01 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -38,7 +38,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-32 · Letzter Haltepunkt: –
 | S-29    | done   | 2026-10-21 18:00 | 18:30 | b2f69b9         |                                                                                              |
 | S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
 | S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
-| S-32    | done   | 2026-10-21 19:45 | 20:00 | (dieser Commit) | HP-5-Bericht                                                                                 |
+| S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
+| O-01    | done   | 2026-10-21 20:00 | 20:20 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -473,6 +474,14 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
   Abweichungen vom Playbook: AB-10, AB-11 (neu in Etappe F)
   Offene Punkte / Fragen an dich: F-08 ist bereits beantwortet (alle O-01 … O-07). OP-5 (Baum-Performance bei 2 000 Operationen) wartet auf deine Entscheidung.
   Was du jetzt prüfen sollst: alle Seiten im Browser (`php artisan serve` + `php artisan queue:work`, Demo-Login ist in deiner lokalen `.env` aktiv)
+
+### O-01 – 2026-10-21 20:20
+
+- Migration `create_ci_tokens_table`, Model `CiToken` (`$hidden = ['token_hash']`), `Api::ciTokens()`, `CiTokenPolicy::delete` (Besitz über `api.user_id`, sonst 404), `StoreCiTokenRequest` (`api_id` muss eine eigene API sein), `Settings\CiTokenController` (index/store/destroy; Klartext `clt_` + 40 Zeichen, gespeichert als `sha256`, nur im Flash `newToken`; Widerruf setzt `revoked_at`, Datensatz bleibt), Routen in `routes/settings.php` (`throttle:10,1` beim Erzeugen, `can:delete,ciToken`), Seite `settings/tokens.tsx` (Formular, Tabelle, einmaliges Banner mit `CopyButton` und „Wird nur jetzt angezeigt.“, Widerrufen über Dialog), Eintrag „CI-Tokens“ in der Settings-Navigation
+- `php artisan test --filter="CiTokenTest|ApiIsolationTest"` → 32 passed (CiTokenTest 5: Klartext einmal + Hash, fremde `api_id` abgelehnt, Widerruf, fremder Token 404, Liste nur eigene; ApiIsolationTest um die Token-Routen erweitert)
+- DB-Prüfung: `SELECT LENGTH(token_hash)` → 64, kein Klartext
+- Browser-Probe: Token „Probe-Pipeline“ erzeugt → Banner mit Klartext und Kopieren; nach Reload kein Banner, kein `clt_` mehr auf der Seite
+- Gate grün; build/types/`npm run check` grün
 
 ## Offene Punkte
 

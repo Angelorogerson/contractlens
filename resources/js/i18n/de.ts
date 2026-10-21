@@ -377,6 +377,26 @@ export const de = {
         logout: 'Abmelden',
     },
     settings: {
+        tokens: {
+            title: 'CI-Tokens',
+            description:
+                'Tokens für den CI-Endpunkt je API. Der Klartext erscheint nur einmal; gespeichert wird nur ein Hash.',
+            api: 'API',
+            name: 'Name',
+            name_placeholder: 'z. B. GitHub Actions',
+            create: 'Token erzeugen',
+            new_title: 'Neuer Token',
+            only_now: 'Wird nur jetzt angezeigt.',
+            created: 'Erstellt',
+            last_used: 'Zuletzt benutzt',
+            status: 'Status',
+            active: 'aktiv',
+            revoked: 'widerrufen',
+            revoke: 'Widerrufen',
+            revoke_confirm:
+                'Der Token „:name“ wird sofort ungültig. Pipelines, die ihn nutzen, erhalten danach 401.',
+            no_apis: 'Lege zuerst eine API an.',
+        },
         title: 'Einstellungen',
         description: 'Profil und Konto verwalten',
         nav: {
@@ -384,6 +404,7 @@ export const de = {
             profile: 'Profil',
             security: 'Sicherheit',
             appearance: 'Darstellung',
+            tokens: 'CI-Tokens',
         },
         profile: {
             head: 'Profileinstellungen',

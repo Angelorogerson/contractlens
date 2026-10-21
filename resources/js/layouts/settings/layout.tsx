@@ -8,6 +8,7 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import { tokens } from '@/routes/settings';
 import type { NavItem } from '@/types';
 import { t } from '@/i18n';
 
@@ -25,6 +26,12 @@ const sidebarNavItems: NavItem[] = [
     {
         title: t('settings.nav.appearance'),
         href: editAppearance(),
+        icon: null,
+    },
+    // O-01
+    {
+        title: t('settings.nav.tokens'),
+        href: tokens(),
         icon: null,
     },
 ];

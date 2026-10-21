@@ -93,6 +93,21 @@ class ApiIsolationTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
+    public function test_token_routes_are_isolated(): void
+    {
+        [$api] = $this->apiWithChildren();
+        $token = $api->ciTokens()->create(['name' => 'CI', 'token_hash' => hash('sha256', 'iso')]);
+
+        $this->get(route('settings.tokens'))->assertRedirect(route('login'));
+        $this->post(route('settings.tokens.store'))->assertRedirect(route('login'));
+        $this->delete(route('settings.tokens.destroy', $token))->assertRedirect(route('login'));
+
+        $stranger = User::factory()->create();
+        $this->actingAs($stranger)->delete(route('settings.tokens.destroy', $token))->assertNotFound();
+        $this->actingAs($stranger)->post(route('settings.tokens.store'), ['api_id' => $api->id, 'name' => 'X'])
+            ->assertSessionHasErrors('api_id');
+    }
+
     #[DataProvider('apiRoutes')]
     public function test_foreign_api_routes_return_404(string $method, string $route): void
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\AccountExportController;
+use App\Http\Controllers\Settings\CiTokenController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -15,6 +16,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/export', AccountExportController::class)
         ->middleware('throttle:5,1')
         ->name('settings.export');
+
+    // O-01: CI-Tokens
+    Route::get('settings/tokens', [CiTokenController::class, 'index'])->name('settings.tokens');
+    Route::post('settings/tokens', [CiTokenController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('settings.tokens.store');
+    Route::delete('settings/tokens/{ciToken}', [CiTokenController::class, 'destroy'])
+        ->middleware('can:delete,ciToken')
+        ->name('settings.tokens.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
