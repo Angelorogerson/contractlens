@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-06 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-07 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -44,7 +44,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-06 · Letzter Haltepunkt: –
 | O-03    | done   | 2026-10-21 21:05 | 21:30 | 5206643         |                                                                                              |
 | O-04    | done   | 2026-10-21 21:35 | 22:10 | b096453 |                                                                                              |
 | O-05 | done | 2026-10-21 22:15 | 23:00 | 1802118 |  |
-| O-06 | done | 2026-10-21 23:05 | 23:20 | (dieser Commit) | HP-6-Bericht; manueller Lauf offen (OP-7) |
+| O-06 | done | 2026-10-21 23:05 | 23:20 | 428e956 | HP-6-Bericht; manueller Lauf offen (OP-7) |
+| O-07 | done | 2026-10-21 23:25 | 23:45 | (dieser Commit) | Messung ohne Befund; axe dunkel in S-33 (AB-12) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -553,6 +554,12 @@ Was du jetzt tun sollst: OP-7.
 - Manueller Lauf mit lokalem Modell: **offen** (OP-7, kein Ollama installiert). Standard bleibt `fake` (lokale `.env`: `CONTRACTLENS_AI_DRIVER=fake`)
 - Gate grün (373 Tests, 364 passed, 9 skipped)
 
+### O-07 – 2026-10-21 23:45
+- Kontrastmessung im eingebauten Browser mit `prefers-color-scheme: dark` (Appearance „System“, `<html class="dark">` bestätigt). Eigenes Skript: jedes sichtbare Element mit Text, Vordergrund gegen den effektiven Hintergrund (Ebenen mit Alpha verrechnet), WCAG-Formel; Ziel 4,5:1, große Schrift 3:1. Gegentest mit einem absichtlich schwachen Element → 1,52:1 erkannt
+- Dunkel geprüft, alle 0 Verstöße: `/`, Dashboard, API-Detail (alle drei Tabs, Opt-in-Schalter), Version hochladen, API anlegen, Diff-Seite (alle Einträge aufgeklappt, Code-Blöcke vorher/nachher, alle drei Schweregrade = auch Urteilsfarben), Impact-Matrix (Zellen „betroffen/nicht betroffen“, Migrationshinweis-Buttons), Consumer bearbeiten (Baum aufgeklappt), Einstellungen Profil/Tokens/Darstellung, Passwort bestätigen; dazu Probe-Elemente mit den Klassen von Badge „Akzeptiert“, Fallback-Hinweis, Beispielcode und Herkunftszeile
+- Hell gegengeprüft (Diff, Impact, Dashboard, API-Detail, `/`): 0 Verstöße
+- Ergebnis: Keine Token-Änderung nötig, `resources/css/app.css` bleibt unverändert (Werte nur in `.dark`, nie in Komponenten). Der axe-Lauf in beiden Modi folgt in S-33 (AB-12); die Sichtprüfung im Dark Mode gehört zu HP-7
+
 ## Offene Punkte
 
 - [ ] OP-7 (HP-6/O-06): Ollama installieren, ein lokales Modell wählen und laden (F-09, U-07), Datenschutzcheck; dann `OLLAMA_MODEL` in `.env` setzen, `CONTRACTLENS_AI_DRIVER=ollama`, `php artisan config:clear`, einen Migrationshinweis anfordern und Ergebnis (gültig oder Fallback) und Laufzeit protokollieren (Mensch)
@@ -577,3 +584,4 @@ Was du jetzt tun sollst: OP-7.
 - AB-9 (S-23): Kit-`DatabaseSeeder` ersetzt: ohne `WithoutModelEvents` (sonst fehlt der Slug) und ohne den Kit-Testnutzer `test@example.com`/`password` (E-39: keine Zugangsdaten im Repository).
 - AB-10 (S-24): `vitest@4.1.11` statt Vitest 5.x (5.1/5.3), weil `vite-plus@0.3.0` (Kit) `vitest@4.1.11` als Peer festlegt. Außerdem `vite.config.ts` (Font-Plugin entfernt) und `resources/js/components/nav-main.tsx` (Gruppenlabel) geändert.
 - AB-11 (S-27): Das Kit liefert keine Tabs-Komponente (10.4.4: „sonst Freigabe“). Statt eine neue shadcn-/Radix-Abhängigkeit zu installieren, gibt es eine eigene kleine ARIA-Tabs-Komponente `components/contractlens/tabs.tsx` (keine neue Abhängigkeit).
+- AB-12 (O-07): Aufgabe 1 (zweiter axe-Durchlauf im dunklen Modus in `e2e/a11y.spec.ts`) setzt eine Datei aus S-33 voraus, die es bei O-07 noch nicht gibt. Der Durchlauf wird in S-33 gleich mit angelegt. Für O-07 hat der Agent die Kontraste vorab mit einem eigenen Browser-Skript (WCAG-Formel, Farben per Canvas nach sRGB) auf allen Seiten in beiden Modi gemessen.
