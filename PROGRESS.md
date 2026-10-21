@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-01 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-02 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -39,7 +39,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: O-01 · Letzter Haltepunkt: –
 | S-30    | done   | 2026-10-21 18:30 | 19:20 | 9b4ce99         | OP-5 Performance                                                                             |
 | S-31    | done   | 2026-10-21 19:20 | 19:45 | 317009a         |                                                                                              |
 | S-32    | done   | 2026-10-21 19:45 | 20:00 | 0bba2b3         | HP-5-Bericht                                                                                 |
-| O-01    | done   | 2026-10-21 20:00 | 20:20 | (dieser Commit) |                                                                                              |
+| O-01    | done   | 2026-10-21 20:00 | 20:20 | 7f2be81 |                                                                                              |
+| O-02 | done | 2026-10-21 20:25 | 21:00 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -482,6 +483,20 @@ Checkliste 10.1 (Agent-Sichtprüfung im eingebauten Browser, Demo-Daten):
 - DB-Prüfung: `SELECT LENGTH(token_hash)` → 64, kein Klartext
 - Browser-Probe: Token „Probe-Pipeline“ erzeugt → Banner mit Klartext und Kopieren; nach Reload kein Banner, kein `clt_` mehr auf der Seite
 - Gate grün; build/types/`npm run check` grün
+
+### O-02 – 2026-10-21 21:00
+- `routes/api.php` über `withRouting(api: …)` registriert (kein `install:api`, kein Sanctum). Route `POST /api/ci/{api:slug}/check` (`ci.check`) mit `['throttle:ci', AuthenticateCiToken::class]`
+- `AuthenticateCiToken`: Bearer → sha256 → `ciTokens()` der API ohne `revoked_at`; sonst 401 `invalid_token`. `last_used_at` per `saveQuietly` mit `timestamps = false` (updated_at unverändert)
+- Limiter `ci`: 30/min je Token-Hash (ohne Token je IP)
+- `CiCheckRequest` (`spec` required/file/max:2048/extensions) → 422 `invalid_spec` mit `issues` über `failedValidation`
+- `CiCheckService`: Basis = neueste `parsed`-Version (sonst 409), `analyze` (SpecException → 422 mit `issues[path,line,message]`), DiffEngine → ImpactCalculator → VerdictCalculator, alle Änderungen offen (E-37), nichts gespeichert; `SpecLog::event('ci.check', api_id/duration_ms/change_count/verdict)` – keine Consumer-Namen im Log
+- `ComparisonVerdictService::usagesFor()` und `calculator()` herausgezogen, damit CI und Vergleichsseite dieselbe Berechnung nutzen
+- Fehlerformat 9.3: `App\Exceptions\CiCheckException`; 404 `not_found` und 429 `rate_limited` über Render-Callbacks für `api/*` in `bootstrap/app.php`
+- Schema `docs/schemas/ci-check-result.schema.json` (aus 9.4, JSON geprüft); `features.ci = true` (WelcomePageTest angepasst)
+- `php artisan route:list --path=api` → `POST api/ci/{api:slug}/check … ci.check`
+- `php artisan test --filter=CiCheckTest` → 13 passed (alle Tests aus der Tabelle, dazu 404-JSON und falsche Endung)
+- curl-Demo (Git-Bash gegen `artisan serve` :8010, Hilfs-API „CI Demo“ nur mit v1 und den Demo-Consumern aus 12.5): `HTTP 200`, `verdict=block`, `counts={"breaking":3,"potential":2,"compatible":1,"breaking_affecting":2}`, betroffen Mobile-App (2 breaking), Web-Shop (1 potential). Falscher Token → `HTTP 401 {"error":{"code":"invalid_token",…}}`. Unbekannter Slug → 404 `not_found`. Antwort ohne `Set-Cookie`, Header `X-RateLimit-Limit: 30`. Log-Zeile nur mit api_id/duration_ms/change_count/verdict. Hilfs-API danach gelöscht
+- Gate grün (315 Tests, 306 passed, 9 skipped)
 
 ## Offene Punkte
 

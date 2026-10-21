@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Exceptions\CiCheckException;
+use App\Models\Api;
+use App\Models\CiToken;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Bearer-Token der CI-API prüfen (E-36, 6.3.5): nur der Hash wird verglichen, nur Tokens dieser API.
+ */
+class AuthenticateCiToken
+{
+    /**
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $plain = $request->bearerToken();
+        $api = $request->route('api');
+
+        $token = is_string($plain) && $plain !== '' && $api instanceof Api
+            ? $api->ciTokens()->where('token_hash', hash('sha256', $plain))->whereNull('revoked_at')->first()
+            : null;
+
+        if (! $token instanceof CiToken) {
+            return CiCheckException::response(401, 'invalid_token');
+        }
+
+        // updated_at bleibt unberührt
+        $token->timestamps = false;
+        $token->forceFill(['last_used_at' => now()])->saveQuietly();
+
+        return $next($request);
+    }
+}

@@ -39,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        // 30/min je Token-Hash, ohne Token je IP (6.3.5)
+        RateLimiter::for('ci', fn (Request $request): Limit => Limit::perMinute(30)->by('ci:'.hash('sha256', (string) ($request->bearerToken() ?? $request->ip()))));
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }
 

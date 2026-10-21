@@ -16,7 +16,7 @@ class WelcomePageTest extends TestCase
             ->component('welcome')
             ->where('demoLoginEnabled', false)
             ->where('canRegister', true)
-            ->where('features.ci', false));
+            ->where('features.ci', true));
 
         config(['contractlens.demo.login_enabled' => true]);
         $this->app->instance('env', 'local');

@@ -16,7 +16,7 @@ return [
     'tree' => ['search_limit' => 50],
     'worker_hint_seconds' => 30,
     // Schalter der optionalen Schritte: O-02 → ci, O-03 → changelog, O-04 → accept, O-05 → ai_notes
-    'features' => ['accept' => false, 'changelog' => false, 'ai_notes' => false, 'ci' => false],
+    'features' => ['accept' => false, 'changelog' => false, 'ai_notes' => false, 'ci' => true],
     'demo' => ['login_enabled' => env('CONTRACTLENS_DEMO_LOGIN', false), 'email' => 'demo@contractlens.test'],
     'ai' => [
         'driver' => env('CONTRACTLENS_AI_DRIVER', 'fake'),     // fake | ollama (O-06)

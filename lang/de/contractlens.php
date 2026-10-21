@@ -4,6 +4,13 @@ return [
     'api' => [
         'created' => 'API angelegt.',
     ],
+    'ci' => [
+        'invalid_token' => 'Token ungültig oder widerrufen.',
+        'not_found' => 'API nicht gefunden.',
+        'no_base_version' => 'Die API hat noch keine analysierte Version als Basis.',
+        'invalid_spec' => 'Die Spezifikation ist ungültig.',
+        'rate_limited' => 'Zu viele Anfragen. Bitte warte eine Minute.',
+    ],
     'comparison' => [
         'unexpected' => 'Der Vergleich ist unerwartet fehlgeschlagen. Bitte lade die Version erneut hoch.',
     ],

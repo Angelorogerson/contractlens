@@ -57,13 +57,8 @@ final class ComparisonVerdictService
         ['matrix' => $matrix, 'changes' => $changes] = $this->impactFor($comparison);
         $states = array_values($changes->map(fn (Change $c): ChangeState => new ChangeState(self::toDomain($c), $c->accepted_at !== null))->all());
 
-        $calculator = new VerdictCalculator(
-            (int) config('contractlens.verdict.block_min_affecting', 1),
-            (int) config('contractlens.verdict.review_min_potential', 1),
-        );
-
         return [
-            'result' => $calculator->calculate($states, $matrix, $comparison->api->consumers()->count()),
+            'result' => self::calculator()->calculate($states, $matrix, $comparison->api->consumers()->count()),
             'matrix' => $matrix,
             'changes' => $changes,
         ];
@@ -77,16 +72,34 @@ final class ComparisonVerdictService
     public function impactFor(Comparison $comparison): array
     {
         $changes = $comparison->changes()->orderBy('id')->get()->values();
+        $matrix = (new ImpactCalculator)->calculate(array_values($changes->map(fn (Change $c): DetectedChange => self::toDomain($c))->all()), self::usagesFor($comparison->api));
+
+        return ['matrix' => $matrix, 'changes' => $changes];
+    }
+
+    /**
+     * Nutzungspräfixe je Consumer-ID für den ImpactCalculator (auch vom CI-Check genutzt).
+     *
+     * @return array<int, list<string>>
+     */
+    public static function usagesFor(Api $api): array
+    {
         $usages = [];
 
-        foreach ($comparison->api->consumers()->with('usages')->get() as $consumer) {
+        foreach ($api->consumers()->with('usages')->get() as $consumer) {
             /** @var Consumer $consumer */
             $usages[$consumer->id] = array_values($consumer->usages->pluck('location_prefix')->map(fn (mixed $p): string => (string) $p)->all());
         }
 
-        $matrix = (new ImpactCalculator)->calculate(array_values($changes->map(fn (Change $c): DetectedChange => self::toDomain($c))->all()), $usages);
+        return $usages;
+    }
 
-        return ['matrix' => $matrix, 'changes' => $changes];
+    public static function calculator(): VerdictCalculator
+    {
+        return new VerdictCalculator(
+            (int) config('contractlens.verdict.block_min_affecting', 1),
+            (int) config('contractlens.verdict.review_min_potential', 1),
+        );
     }
 
     public static function toDomain(Change $change): DetectedChange
