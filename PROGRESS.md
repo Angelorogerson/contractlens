@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-34 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-35 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -47,7 +47,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-34 · Letzter Haltepunkt: –
 | O-06    | done   | 2026-10-21 23:05 | 23:20 | 428e956         | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
 | O-07    | done   | 2026-10-21 23:25 | 23:45 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
 | S-33 | done | 2026-10-21 23:50 | 00:40 | 317b869 | lokal 3 passed (AB-13) |
-| S-34 | done | 2026-10-21 00:45 | 00:55 | (dieser Commit) | CI-Lauf offen (OP-3) |
+| S-34 | done | 2026-10-21 00:45 | 00:55 | a65277a | CI-Lauf offen (OP-3) |
+| S-35 | done | 2026-10-21 00:55 | 01:05 | (dieser Commit) | Checkliste vorbereitet; Abhaken durch dich (HP-7) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -580,6 +581,28 @@ Was du jetzt tun sollst: OP-7.
 - `actions/upload-artifact`: auf github.com geprüft, neueste Version **v7.0.2** (2026-10-21) → `@v7`
 - YAML mit `symfony/yaml` geparst: Jobs `tests, e2e`, 12 Schritte, `needs: tests`. (Versehentlich vorher `npx --yes js-yaml` aufgerufen; das hat das Paket nur in den npx-Cache geladen, im Projekt hat sich nichts geändert.)
 - Push und CI-Lauf: **offen** (OP-3, F-10: du pushst). Lokal ist der E2E-Lauf grün (S-33). Die Artefakt-Probe mit absichtlichem Fehler ist optional und wurde nicht gemacht
+
+## Manuelle Prüfung (S-35)
+
+Vorbereitung durch den Agenten am 2026-10-22: `php artisan migrate:fresh --seed --force` (Demo „Order Service“, v1 → v2, Urteil `block`). Starte die Demo selbst mit `composer run dev` (Server, Queue-Worker, Vite) und melde dich über „Demo ansehen“ an (`CONTRACTLENS_DEMO_LOGIN=true` in deiner lokalen `.env`). Format je Punkt: `[ ]`/`[x]`, Datum, Befund, Seite. Die Spalte „Vorprüfung Agent“ ersetzt deine Prüfung nicht.
+
+| # | Prüfung | Seite | Status | Datum | Befund | Vorprüfung Agent |
+|---|---|---|---|---|---|---|
+| 1 | Tastatur im Baum: Fokus sichtbar, Pfeiltasten, Leertaste, `/` | consumers/edit | [ ] | | | S-30-Probe und E2E Punkt 5 (→, ↓, Leertaste) bestanden; `/` springt in die Suche (S-30) |
+| 2 | Tastatur auf allen Seiten: Tab-Reihenfolge logisch, kein Fokusverlust in Dialogen (Escape schließt) | alle | [ ] | | | Löschdialoge (S-32), Akzeptieren-Dialog (O-04): Escape schließt, Fokus zurück auf dem Auslöser |
+| 3 | Dark Mode auf allen Seiten: lesbar, Schweregrade unterscheidbar | alle | [ ] | | | O-07: Kontrastmessung 0 Verstöße auf allen Seiten; axe dunkel 0 serious/critical (S-33) |
+| 4 | Matrix bei 375 px: Listenansicht | comparisons/impact | [ ] | | | E2E Punkt 10 grün; Probe S-31 |
+| 5 | `prefers-reduced-motion`: keine Animation beim Aufklappen | comparisons/show, consumers/edit | [ ] | | | CSS-Regel in `app.css` vorhanden (S-25); nicht im Browser emuliert |
+| 6 | Browser-Konsole auf allen Seiten: keine Fehler | alle | [ ] | | | E2E-Hauptablauf: Liste `console.error` leer |
+| 7 | Lokales Upload-Limit: Datei mit 2,1 MB → verständliche Meldung | versions/create | [ ] | | | Client-Prüfung zeigt „Die Datei ist größer als 2 MB.“ (S-17/S-18). Hängt von OP-1 ab (`upload_max_filesize` ≥ 4M), sonst greift PHP vor Laravel |
+
+## Haltepunkt HP-7 – 2026-10-22 01:05
+
+Erledigte Schritte: O-01 … O-07, S-33, S-34, S-35 (Vorbereitung)
+Prüfergebnisse: Gate grün (373 Tests, 364 passed, 9 skipped) · `npx playwright test --project=chromium` lokal 3 passed · build/types/`vp check` grün
+Abweichungen vom Playbook: AB-12, AB-13 (neu)
+Offene Punkte / Fragen an dich: OP-1, OP-3 (Push + CI inkl. Job `e2e`), OP-4, OP-5 (Entscheidung), OP-6, OP-7, dazu die 7 Punkte oben
+Was du jetzt prüfen sollst: die Checkliste oben. Befunde ordne ich dem verursachenden Schritt zu und behebe sie im Scope (Commit mit dessen Präfix); danach gilt HP-7 als frei
 
 ## Offene Punkte
 
