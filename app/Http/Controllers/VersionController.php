@@ -13,7 +13,11 @@ class VersionController extends Controller
 {
     public function create(Api $api): Response
     {
-        return Inertia::render('versions/create');
+        return Inertia::render('versions/create', [
+            'api' => ['name' => $api->name, 'slug' => $api->slug],
+            'limits' => ['maxKb' => (int) (config('contractlens.limits.max_bytes') / 1024)],
+            'suggestedLabel' => 'v'.($api->versions()->count() + 1),
+        ]);
     }
 
     public function store(StoreVersionRequest $request, Api $api, SpecUploadService $uploads): RedirectResponse

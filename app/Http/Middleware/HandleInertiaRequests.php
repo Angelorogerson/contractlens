@@ -52,6 +52,25 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * Wie im Adapter (erste Meldung je Feld), aber `spec` enthält alle Issues, zeilengetrennt (9.2: ein Text je Issue).
+     */
+    public function resolveValidationErrors(Request $request)
+    {
+        $errors = parent::resolveValidationErrors($request);
+
+        if ($request->hasSession() && $request->session()->has('errors')) {
+            $spec = $request->session()->get('errors')->getBag('default')->get('spec');
+
+            if ($spec !== [] && is_object($errors) && property_exists($errors, 'spec')) {
+                $errors->spec = implode('
+', $spec);
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
      * @return Collection<int, array{name: string, slug: string}>
      */
     private function sidebarApis(Request $request): Collection

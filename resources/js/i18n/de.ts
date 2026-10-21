@@ -244,6 +244,7 @@ export const de = {
             submit: 'Hochladen',
             submitting: 'Wird geprüft …',
             errors: 'Fehler in der Spezifikation',
+            too_large: 'Die Datei ist größer als 2 MB.',
         },
         comparison: {
             title: 'Vergleich',

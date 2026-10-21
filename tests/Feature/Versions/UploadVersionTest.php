@@ -174,6 +174,25 @@ class UploadVersionTest extends TestCase
         $this->assertSame(1, ApiVersion::query()->count());
     }
 
+    public function test_create_page_props(): void
+    {
+        $this->actingAs($this->user)->get(route('apis.versions.create', $this->api))
+            ->assertOk()
+            ->assertInertia(fn ($p) => $p->component('versions/create')
+                ->where('api.slug', $this->api->slug)
+                ->where('limits.maxKb', 2048)
+                ->where('suggestedLabel', 'v1'));
+    }
+
+    public function test_all_spec_issues_are_shared_as_list(): void
+    {
+        $raw = "openapi: 3.0.3\ninfo: { title: T, version: \"1\" }\npaths:\n  a: { get: { responses: { \"200\": { description: ok } } } }\n  b: { get: { responses: { \"200\": { description: ok } } } }\n";
+
+        $this->upload(['spec_text' => $raw]);
+        $this->actingAs($this->user)->get(route('apis.versions.create', $this->api))
+            ->assertInertia(fn ($p) => $p->where('errors.spec', "paths.a: Pfad muss mit `/` beginnen.\npaths.b: Pfad muss mit `/` beginnen."));
+    }
+
     public function test_job_is_dispatched(): void
     {
         $this->upload(['spec_text' => $this->fixture('database/seeders/demo/order-service-v1.yaml')])->assertStatus(303);

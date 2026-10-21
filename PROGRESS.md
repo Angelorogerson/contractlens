@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-27 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-28 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -33,7 +33,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-27 · Letzter Haltepunkt: –
 | S-24    | done   | 2026-10-21 15:05 | 15:55 | 0f7d6c8         | AB-10                                                                                        |
 | S-25    | done   | 2026-10-21 15:55 | 16:45 | cae9dd1         |                                                                                              |
 | S-26    | done   | 2026-10-21 16:45 | 17:05 | 567a51d         |                                                                                              |
-| S-27    | done   | 2026-10-21 17:05 | 17:35 | (dieser Commit) | AB-11                                                                                        |
+| S-27    | done   | 2026-10-21 17:05 | 17:35 | 28f9997         | AB-11                                                                                        |
+| S-28    | done   | 2026-10-21 17:35 | 18:00 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -403,6 +404,14 @@ Prüfergebnisse:
 - Tabs: Das Kit hat keine Tabs-Komponente → eigene `components/contractlens/tabs.tsx` nach ARIA-Muster ohne neue Abhängigkeit (AB-11)
 - Manuelle Probe 17:25: Worker gestoppt, v3 per `SpecUploadService` hochgeladen → Seite zeigt „geparst (in Arbeit)“, nach 35 s erscheint der Worker-Hinweis; `php artisan queue:work --stop-when-empty` → Analyse und Vergleich DONE → Seite springt ohne Reload auf „geparst/verglichen“ mit „Freigeben“; danach keine weiteren Poll-Anfragen (Messung über 7 s: 22 → 22)
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, `composer test` grün (ApiShowTest unverändert grün)
+
+### S-28 – 2026-10-21 18:00
+
+- `VersionController@create` liefert `api`, `limits.maxKb = 2048`, `suggestedLabel = v<Anzahl+1>`; `pages/versions/create.tsx` mit Radiogruppe „Datei | Text einfügen“, `Dropzone` (Drag & Drop + sichtbares Dateifeld), Textarea (Monospace, `spellCheck=false`, 20 Zeilen), Label, Button „Hochladen“/„Wird geprüft …“, Fehlerliste in `aria-live="polite"` und per `aria-describedby` verknüpft; der Modus wird nicht gesendet, das andere Feld wird geleert (`transform`); Clientprüfung > 2 MB
+- [NV] `forceFormData`: Option existiert in Inertia 3 (`form.post(url, { forceFormData: true })`); Datei-Upload kommt an (Probe unten)
+- Befund: Inertia teilt je Feld nur die erste Meldung; für „ein Text je Issue“ überschreibt `HandleInertiaRequests::resolveValidationErrors` nur den Schlüssel `spec` (alle Meldungen, zeilengetrennt); andere Felder bleiben unverändert. Test `test_all_spec_issues_are_shared_as_list`.
+- Manuelle Proben im Browser: `broken.yaml` → „Zeile 4: YAML-Syntaxfehler.“; Swagger 2.0 als Text → V01-Text mit Pfad `swagger`; Datei > 2 MB → nur Client-Meldung „Die Datei ist größer als 2 MB.“; gültige v4 → Weiterleitung auf die API und Toast „Version hochgeladen – Analyse läuft“; Drag & Drop → „Ausgewählt: dropped.yaml“; Dateifeld per Tastatur erreichbar (natives `<input type="file">` mit Label)
+- `composer test` → grün (inkl. `UploadVersionTest::test_create_page_props`), `npm run check` pass
 
 ## Offene Punkte
 
