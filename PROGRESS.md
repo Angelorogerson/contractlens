@@ -411,6 +411,7 @@ Prüfergebnisse:
 - [NV] `forceFormData`: Option existiert in Inertia 3 (`form.post(url, { forceFormData: true })`); Datei-Upload kommt an (Probe unten)
 - Befund: Inertia teilt je Feld nur die erste Meldung; für „ein Text je Issue“ überschreibt `HandleInertiaRequests::resolveValidationErrors` nur den Schlüssel `spec` (alle Meldungen, zeilengetrennt); andere Felder bleiben unverändert. Test `test_all_spec_issues_are_shared_as_list`.
 - Manuelle Proben im Browser: `broken.yaml` → „Zeile 4: YAML-Syntaxfehler.“; Swagger 2.0 als Text → V01-Text mit Pfad `swagger`; Datei > 2 MB → nur Client-Meldung „Die Datei ist größer als 2 MB.“; gültige v4 → Weiterleitung auf die API und Toast „Version hochgeladen – Analyse läuft“; Drag & Drop → „Ausgewählt: dropped.yaml“; Dateifeld per Tastatur erreichbar (natives `<input type="file">` mit Label)
+- **Befund:** Commit 54398cc enthielt einen PHPStan-Befund (`is_object()` immer wahr); `composer test` meldet in dieser Agent-Umgebung Exit-Code 0 trotz Fehler. Korrektur im Folge-Commit; das Commit-Gate wertet jetzt die Ausgabe aus.
 - `composer test` → grün (inkl. `UploadVersionTest::test_create_page_props`), `npm run check` pass
 
 ## Offene Punkte

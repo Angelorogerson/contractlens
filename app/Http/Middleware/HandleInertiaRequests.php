@@ -61,7 +61,7 @@ class HandleInertiaRequests extends Middleware
         if ($request->hasSession() && $request->session()->has('errors')) {
             $spec = $request->session()->get('errors')->getBag('default')->get('spec');
 
-            if ($spec !== [] && is_object($errors) && property_exists($errors, 'spec')) {
+            if ($spec !== [] && property_exists($errors, 'spec')) {
                 $errors->spec = implode('
 ', $spec);
             }
