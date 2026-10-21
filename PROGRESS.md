@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-22 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-23 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -28,7 +28,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-22 · Letzter Haltepunkt: –
 | S-19 | done | 2026-10-21 12:40 | 13:15 | c9d2b1a |  |
 | S-20 | done | 2026-10-21 13:15 | 13:50 | 7f132a8 |  |
 | S-21 | done | 2026-10-21 13:50 | 14:10 | 335c452 |  |
-| S-22 | done | 2026-10-21 14:10 | 14:40 | (dieser Commit) | AB-8 |
+| S-22 | done | 2026-10-21 14:10 | 14:40 | 89b36e6 | AB-8 |
+| S-23 | done | 2026-10-21 14:40 | 15:05 | (dieser Commit) | HP-4-Bericht; AB-9 |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -332,6 +333,25 @@ Prüfergebnisse:
 - Befund (Lücke im Scope von 11.10): Das Kit setzt für die Disk `local` `'serve' => true`, wodurch Laravel `GET/PUT /storage/{path}` für private Dateien registriert. In `config/filesystems.php` auf `false` gesetzt (AB-8); `route:list --path=storage` → keine Routen
 - `composer test` → 286 Tests (277 passed, 9 skipped); `npm run build` → Exit 0
 
+### S-23 – 2026-10-21 15:05
+- `DemoSeeder` (Queue lokal auf `sync`, idempotent über `AccountDeletionService`, Upload über `SpecUploadService`, Consumer über `ConsumerUsageService`), `DatabaseSeeder` ruft nur noch `DemoSeeder` auf, `DemoLoginController` (E-39) und Route `POST /demo-login` (`guest`, `throttle:10,1`)
+- Befund: Der Kit-`DatabaseSeeder` nutzte `WithoutModelEvents` (unterdrückt das `creating`-Ereignis für den Slug) und legte `test@example.com` mit dem Passwort `password` an (widerspricht E-39). Ersetzt (AB-9).
+- `php artisan test --filter="DemoSeederTest|DemoLoginTest"` → 6 passed (Seeder zweimal, `block`, 6 Changes, Mobile-App → R03/R08, Kopien byte-gleich; Demo-Login ohne Flag 404, mit Flag + `local` → 303 `/dashboard`, mit Flag in `production` → 404, ohne Demo-Nutzer → 404)
+- `php artisan migrate:fresh --seed` → DemoSeeder DONE; `php artisan db:seed` erneut → DONE; `tinker` → `block changes=6 users=1 files=2`
+- Queue-Probe (DoD-4): kaputte Datei über Factory + `AnalyzeVersionJob::dispatch` → `queue:work --stop-when-empty` → `AnalyzeVersionJob … FAIL`; `php artisan queue:failed` listet `ec9c0748-… database@default App\Jobs\AnalyzeVersionJob`; Version `failed | Zeile 4: YAML-Syntaxfehler.`
+- `composer test` → 292 Tests (283 passed, 9 skipped)
+
+## Haltepunkt HP-4 – 2026-10-21 15:05
+Erledigte Schritte: S-15 … S-23
+Prüfergebnisse:
+- `composer test` → Pint OK, PHPStan 0 Fehler, 292 Tests (283 passed, 9 skipped wegen AB-5)
+- `php artisan migrate:fresh --seed` → Urteil `block`
+- Upload → Analyse → Vergleich per Queue mit Worker: S-18/S-19-Proben (`parsed`, `done/block`), Fehlschlag sichtbar in UI-Daten und `queue:failed`
+- Isolation: `ApiIsolationTest` (26 Fälle) grün
+Abweichungen vom Playbook: AB-5 … AB-9 (siehe unten)
+Offene Punkte / Fragen an dich: keine Entscheidung nötig. Hinweis: In der Entwicklungs-DB steht nach der Probe eine Version „kaputt“ an der Demo-API; `php artisan migrate:fresh --seed` stellt die saubere Demo wieder her.
+Was du jetzt prüfen sollst: 1. `composer test` im eigenen Terminal. 2. `php artisan migrate:fresh --seed`. 3. Optional die Queue-Probe mit laufendem `php artisan queue:work`. 4. Bericht und Testliste lesen.
+
 ## Offene Punkte
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
@@ -349,3 +369,4 @@ Prüfergebnisse:
 - AB-6 (S-15): `consumer_usages.location_prefix` mit Kollation `utf8mb4_bin` statt `utf8mb4_unicode_ci`, weil Locations case-sensitiv sind (`/Orders` ≠ `/orders`, 8.5) und der Unique-Index sonst unterschiedliche Pfade als gleich ansähe.
 - AB-7 (S-16): `vite.config.ts` (Kit) geändert: Formatter ignoriert Fixtures, Demo-Specs und die Playbook-Kopie, damit `npm run check` grün ist und die Dateien byte-genau bleiben.
 - AB-8 (S-22): `config/filesystems.php` (Kit) geändert: `disks.local.serve = false`. Das Kit lieferte private Dateien über `/storage/{path}` aus (signierte URLs, auch PUT-Upload); 11.10 verlangt „kein Download-Link auf Rohdateien“.
+- AB-9 (S-23): Kit-`DatabaseSeeder` ersetzt: ohne `WithoutModelEvents` (sonst fehlt der Slug) und ohne den Kit-Testnutzer `test@example.com`/`password` (E-39: keine Zugangsdaten im Repository).

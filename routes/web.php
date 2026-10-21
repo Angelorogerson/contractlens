@@ -5,11 +5,16 @@ use App\Http\Controllers\ApiTreeController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::post('demo-login', DemoLoginController::class)
+    ->middleware(['guest', 'throttle:10,1'])
+    ->name('demo.login');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
