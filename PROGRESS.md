@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-25 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-26 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -31,7 +31,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-25 · Letzter Haltepunkt: –
 | S-22    | done   | 2026-10-21 14:10 | 14:40 | 89b36e6         | AB-8                                                                                         |
 | S-23    | done   | 2026-10-21 14:40 | 15:05 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
 | S-24    | done   | 2026-10-21 15:05 | 15:55 | 0f7d6c8         | AB-10                                                                                        |
-| S-25    | done   | 2026-10-21 15:55 | 16:45 | (dieser Commit) |                                                                                              |
+| S-25    | done   | 2026-10-21 15:55 | 16:45 | cae9dd1         |                                                                                              |
+| S-26    | done   | 2026-10-21 16:45 | 17:05 | (dieser Commit) |                                                                                              |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -386,6 +387,13 @@ Prüfergebnisse:
 - Prüfungen: `npm run build` → 0, `types:check` → 0, `npm run check` → pass, Vitest 29 grün; `php artisan test --filter="Auth|WelcomePageTest|DemoLoginTest"` → 32 (23 passed, 9 skipped); `composer test` → 294 Tests (285 passed, 9 skipped)
 - Lokale Einstellung: In der (nicht eingecheckten) `.env` steht jetzt `CONTRACTLENS_DEMO_LOGIN=true` für die Sichtprüfungen; `.env.example` bleibt `false`.
 - Hinweis: Englische Kit-Texte bleiben nur in shadcn-Bausteinen unter `components/ui/*` (z. B. Screenreader-Text „Toggle sidebar“), die laut Kit-Konvention nicht angepasst werden.
+
+### S-26 – 2026-10-21 17:05
+
+- `pages/dashboard.tsx`: Kopf mit Summe „Offene Breaking Changes gesamt“, Button „API anlegen“, Empty State, Kartenraster 1/2/3 Spalten; Karte = Link mit API-Name, `VerdictBadge`, Label der letzten Version, Status „wartet/läuft“, „:count offene Breaking Changes“
+- `pages/apis/create.tsx` mit `useForm` und `post(store.url())` (Wayfinder), Feldfehler über `InputError`
+- Sichtprüfung: Demo-Karte „Order Service“ mit „Blockieren“ (Icon + Text) und „3 offene Breaking Changes“; Name „x“ → „Name muss mindestens 2 Zeichen lang sein.“ am Feld
+- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, `composer test` grün (DashboardTest, CreateApiTest unverändert grün)
 
 ## Offene Punkte
 
