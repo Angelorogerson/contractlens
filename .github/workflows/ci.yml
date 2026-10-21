@@ -47,3 +47,55 @@ jobs:
       - run: php artisan key:generate
       - run: composer test
       - run: npx vitest run
+
+  e2e:
+    needs: tests
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-not-secret
+          MARIADB_DATABASE: contractlens_e2e
+          MARIADB_USER: contractlens
+          MARIADB_PASSWORD: ci-not-secret
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: e2e
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: contractlens_e2e
+      DB_USERNAME: contractlens
+      DB_PASSWORD: ci-not-secret
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, pdo_mysql, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.19.0'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci
+      - run: npm run build
+      # Wegwerf-Schlüssel nur für diesen Lauf (12.7)
+      - run: echo "APP_KEY=$(php -r "echo 'base64:'.base64_encode(random_bytes(32));")" >> "$GITHUB_ENV"
+      - run: cp .env.e2e.example .env.e2e
+      # Prüfschritt 12.7: echte Umgebungsvariablen haben Vorrang vor .env.e2e
+      - run: php artisan about --only=environment
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=chromium
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

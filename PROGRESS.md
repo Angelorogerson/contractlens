@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-33 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-34 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -46,7 +46,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-33 · Letzter Haltepunkt: –
 | O-05    | done   | 2026-10-21 22:15 | 23:00 | 1802118         |                                                                                              |
 | O-06    | done   | 2026-10-21 23:05 | 23:20 | 428e956         | HP-6-Bericht; manueller Lauf offen (OP-7)                                                    |
 | O-07    | done   | 2026-10-21 23:25 | 23:45 | 5ed7761 | Messung ohne Befund; axe dunkel in S-33 (AB-12)                                              |
-| S-33 | done | 2026-10-21 23:50 | 00:40 | (dieser Commit) | lokal 3 passed (AB-13) |
+| S-33 | done | 2026-10-21 23:50 | 00:40 | 317b869 | lokal 3 passed (AB-13) |
+| S-34 | done | 2026-10-21 00:45 | 00:55 | (dieser Commit) | CI-Lauf offen (OP-3) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -573,6 +574,12 @@ Was du jetzt tun sollst: OP-7.
 - Korrekturen während der Läufe: doppelter Link „Version hochladen“ (Kopf + Empty State) → `.first()`; Array-Knoten heißt „[] Elemente“; parallele Läufe → `workers: 1`
 - `E2E_PORT=8011 npx playwright test --project=chromium` → **3 passed (59,1 s)**; keine `waitForTimeout`, Konsolen- und Fremdhost-Listen leer
 - Gate grün; `vp check` und `types:check` grün
+
+### S-34 – 2026-10-22 00:55
+- `.github/workflows/ci.yml`: Job `e2e` nach 12.7 (`needs: tests`, `ubuntu-latest`, Service `mariadb:11.8` mit `contractlens_e2e`, `APP_ENV: e2e`, DB-Werte wie im Job `tests`, `CI: true`); Schritte: checkout, setup-php 8.5, setup-node 22.19.0, `composer install`, `npm ci`, `npm run build`, `APP_KEY` per `random_bytes` in `$GITHUB_ENV`, `cp .env.e2e.example .env.e2e`, `php artisan about --only=environment` (Prüfschritt 12.7), `npx playwright install --with-deps chromium`, `npx playwright test --project=chromium`, bei `failure()` `playwright-report/` als Artefakt
+- `actions/upload-artifact`: auf github.com geprüft, neueste Version **v7.0.2** (2026-10-21) → `@v7`
+- YAML mit `symfony/yaml` geparst: Jobs `tests, e2e`, 12 Schritte, `needs: tests`. (Versehentlich vorher `npx --yes js-yaml` aufgerufen; das hat das Paket nur in den npx-Cache geladen, im Projekt hat sich nichts geändert.)
+- Push und CI-Lauf: **offen** (OP-3, F-10: du pushst). Lokal ist der E2E-Lauf grün (S-33). Die Artefakt-Probe mit absichtlichem Fehler ist optional und wurde nicht gemacht
 
 ## Offene Punkte
 
