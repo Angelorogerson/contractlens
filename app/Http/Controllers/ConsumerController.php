@@ -2,30 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreConsumerRequest;
+use App\Http\Requests\UpdateConsumerRequest;
 use App\Models\Api;
 use App\Models\Consumer;
+use App\Services\ApiTreeService;
+use App\Services\ComparisonVerdictService;
+use App\Services\ConsumerUsageService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ConsumerController extends Controller
 {
-    public function store(Api $api): never
+    public function store(StoreConsumerRequest $request, Api $api, ComparisonVerdictService $verdicts): RedirectResponse
     {
-        abort(501);
+        $consumer = $api->consumers()->create($request->validated());
+
+        // Die Anzahl der Consumer fließt ins Urteil ein (E-30), deshalb neu bewerten (E-34).
+        $verdicts->refreshApi($api);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.consumer.created')]);
+
+        return to_route('apis.consumers.edit', [$api, $consumer], 303);
     }
 
-    public function edit(Api $api, Consumer $consumer): Response
+    public function edit(Api $api, Consumer $consumer, ApiTreeService $tree): Response
     {
-        return Inertia::render('consumers/edit');
+        $version = $tree->latestParsed($api);
+
+        return Inertia::render('consumers/edit', [
+            'api' => ['name' => $api->name, 'slug' => $api->slug],
+            'consumer' => ['id' => $consumer->id, 'name' => $consumer->name, 'contact_note' => $consumer->contact_note],
+            'prefixes' => $consumer->usages()->orderBy('id')->pluck('location_prefix')->values()->all(),
+            'version' => $version === null ? null : ['id' => $version->id, 'label' => $version->label],
+            'roots' => $version === null ? [] : $tree->roots($version),
+        ]);
     }
 
-    public function update(Api $api, Consumer $consumer): never
+    public function update(UpdateConsumerRequest $request, Api $api, Consumer $consumer, ConsumerUsageService $usages): RedirectResponse
     {
-        abort(501);
+        $consumer->update($request->safe()->only(['name', 'contact_note']));
+
+        /** @var list<string> $prefixes */
+        $prefixes = array_values(array_map('strval', (array) $request->validated('prefixes', [])));
+        $usages->sync($consumer, $prefixes);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.consumer.updated')]);
+
+        return back(303);
     }
 
-    public function destroy(Api $api, Consumer $consumer): never
+    public function destroy(Api $api, Consumer $consumer, ComparisonVerdictService $verdicts): RedirectResponse
     {
-        abort(501);
+        $consumer->delete();
+        $verdicts->refreshApi($api);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.consumer.deleted')]);
+
+        return to_route('apis.show', $api, 303);
     }
 }

@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-19 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-20 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -25,7 +25,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-19 · Letzter Haltepunkt: –
 | S-16 | done | 2026-10-21 11:05 | 11:35 | 7bc744a | Limiter uploads vorgezogen; AB-7 |
 | S-17 | done | 2026-10-21 11:35 | 11:55 | a0525d4 |  |
 | S-18 | done | 2026-10-21 11:55 | 12:40 | 40531fe |  |
-| S-19 | done | 2026-10-21 12:40 | 13:15 | (dieser Commit) |  |
+| S-19 | done | 2026-10-21 12:40 | 13:15 | c9d2b1a |  |
+| S-20 | done | 2026-10-21 13:15 | 13:50 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -305,6 +306,12 @@ Prüfergebnisse:
 - Manuelle Probe mit Worker (Probe-API, ohne Consumer): v2 hochgeladen, `php artisan queue:work --stop-when-empty` → `AnalyzeVersionJob … DONE`, `CompareVersionsJob … DONE`; `tinker` → `done/block changes=6`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 265 Tests (256 passed, 9 skipped)
 - Festlegungen: `banner` ist `null`, solange der Vergleich nicht `done` ist; `matrix` wird als JSON-Objekt Consumer-ID → Change-IDs geliefert (auch Consumer ohne Treffer mit `[]`); die Konfigurationsschlüssel heißen `features.accept|changelog|ai_notes|ci`, die Prop `features.aiNotes`.
+
+### S-20 – 2026-10-21 13:50
+- `StoreConsumerRequest`/`UpdateConsumerRequest` (Präfixe über `Location::normalizeInput`, Fehler am Feld `prefixes.<i>`, max. 500), `ConsumerUsageService::sync/minimize`, `ConsumerController` (store/edit/update/destroy, jeweils `refreshApi` nach E-34), `ApiTreeService` (`roots`, `children`, `search`, `parentOf` mit virtuellen Gruppen), `ApiTreeController`
+- `php artisan test --filter="ConsumerTest|ApiTreeTest"` → 10 passed: CRUD, Minimierung, Demo-Urteil `review` → `block` nach Speichern des Mobile-Präfixes, ungültiger Präfix → Fehler `prefixes.1`, 501 Präfixe → Fehler, Namen eindeutig je API; Baum: Wurzeln = Operationen, virtuelle Gruppen, Suche max. 50 + `truncated`, keine geparste Version → `{"version": null, "nodes": []}`
+- `composer test` → Pint OK, PHPStan 0 Fehler, 275 Tests (266 passed, 9 skipped)
+- Festlegungen: Auch das Anlegen eines Consumers löst die Neuberechnung aus (die Consumer-Anzahl fließt nach E-30 ins Urteil ein). Parameter-Knoten tragen den Originalnamen als Label. Suchtreffer enthalten keine virtuellen Gruppen. `q` mit weniger als 2 Zeichen → 422.
 
 ## Offene Punkte
 
