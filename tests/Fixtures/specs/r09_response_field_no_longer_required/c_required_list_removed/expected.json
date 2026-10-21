@@ -1,0 +1,14 @@
+[
+    {
+        "code": "R09",
+        "rule": "response_field_no_longer_required",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200.id"
+    },
+    {
+        "code": "R09",
+        "rule": "response_field_no_longer_required",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200.price"
+    }
+]

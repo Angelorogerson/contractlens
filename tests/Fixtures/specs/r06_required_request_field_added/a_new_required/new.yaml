@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: Fixture
+  version: '1'
+paths:
+  /orders:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - sku
+                - customerId
+              properties:
+                sku:
+                  type: string
+                customerId:
+                  type: string
+      responses:
+        201:
+          description: created

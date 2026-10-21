@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R12",
+        "rule": "response_status_removed",
+        "severity": "potential",
+        "location": "GET /orders/{} › response.404"
+    }
+]

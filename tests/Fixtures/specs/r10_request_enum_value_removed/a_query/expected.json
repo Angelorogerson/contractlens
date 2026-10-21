@@ -1,0 +1,13 @@
+[
+    {
+        "code": "R10",
+        "rule": "request_enum_value_removed",
+        "severity": "breaking",
+        "location": "GET /orders › param.query.status",
+        "after": {
+            "removed": [
+                "shipped"
+            ]
+        }
+    }
+]

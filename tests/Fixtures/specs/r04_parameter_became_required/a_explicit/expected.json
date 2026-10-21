@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R04",
+        "rule": "parameter_became_required",
+        "severity": "breaking",
+        "location": "GET /orders › param.query.status"
+    }
+]

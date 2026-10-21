@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R05",
+        "rule": "parameter_type_changed",
+        "severity": "compatible",
+        "location": "POST /orders › request.note"
+    }
+]

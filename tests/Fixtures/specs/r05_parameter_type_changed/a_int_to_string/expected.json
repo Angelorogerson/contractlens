@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R05",
+        "rule": "parameter_type_changed",
+        "severity": "breaking",
+        "location": "GET /orders › param.query.limit"
+    }
+]

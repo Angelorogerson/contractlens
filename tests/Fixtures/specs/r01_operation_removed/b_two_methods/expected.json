@@ -1,0 +1,14 @@
+[
+    {
+        "code": "R01",
+        "rule": "operation_removed",
+        "severity": "breaking",
+        "location": "DELETE /orders/{}"
+    },
+    {
+        "code": "R01",
+        "rule": "operation_removed",
+        "severity": "breaking",
+        "location": "GET /orders/{}"
+    }
+]

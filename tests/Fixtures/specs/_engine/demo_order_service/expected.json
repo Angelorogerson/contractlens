@@ -1,0 +1,38 @@
+[
+    {
+        "code": "R03",
+        "rule": "required_parameter_added",
+        "severity": "breaking",
+        "location": "GET /orders/{} › param.header.x-tenant"
+    },
+    {
+        "code": "R08",
+        "rule": "response_field_type_changed",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200.items[].price"
+    },
+    {
+        "code": "R07",
+        "rule": "response_field_removed",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200.note"
+    },
+    {
+        "code": "R11",
+        "rule": "response_enum_value_added",
+        "severity": "potential",
+        "location": "GET /orders › response.200[].status"
+    },
+    {
+        "code": "R12",
+        "rule": "response_status_removed",
+        "severity": "potential",
+        "location": "GET /orders/{} › response.404"
+    },
+    {
+        "code": "R05",
+        "rule": "parameter_type_changed",
+        "severity": "compatible",
+        "location": "GET /orders › param.query.limit"
+    }
+]

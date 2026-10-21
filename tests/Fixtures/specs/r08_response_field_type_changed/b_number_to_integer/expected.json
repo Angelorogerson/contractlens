@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R08",
+        "rule": "response_field_type_changed",
+        "severity": "compatible",
+        "location": "GET /orders/{} › response.200.price"
+    }
+]

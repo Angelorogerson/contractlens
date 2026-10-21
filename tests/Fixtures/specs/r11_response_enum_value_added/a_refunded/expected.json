@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R11",
+        "rule": "response_enum_value_added",
+        "severity": "potential",
+        "location": "GET /orders/{} › response.200.status"
+    }
+]

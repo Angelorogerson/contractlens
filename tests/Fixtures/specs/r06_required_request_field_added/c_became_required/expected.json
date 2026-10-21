@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R06",
+        "rule": "required_request_field_added",
+        "severity": "breaking",
+        "location": "POST /orders › request.email"
+    }
+]

@@ -10,7 +10,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-02 | done | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2) |
 | S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
 | S-04 | done | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10) |
-| S-05 | done | 2026-10-21 07:25 | 07:45 | (dieser Commit) | |
+| S-05 | done | 2026-10-21 07:25 | 07:45 | 8922cce | |
+| S-06 | done | 2026-10-21 07:45 | 08:10 | (dieser Commit) | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -95,6 +96,39 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung des Agenten (zur Prüfung an HP-2/HP-3): `Fingerprint::toLine` schreibt bei `type = null` die Art (`operation` bzw. `response` bei Responses ohne Inhalt), passend zum Beispiel `GET /orders/{}: operation` aus 8.4.2; `, required` entfällt nur bei `operation`.
 - Festlegung: `Location::normalizeInput` akzeptiert als Abschnitt `param`, `param.<in>`, `param.<in>.<name>`, `request…`, `response`, `response.<status>…` (virtuelle Gruppen aus 10.4.7 eingeschlossen).
 
+### S-06 – 2026-10-21 08:10
+- 36 Regel-Fixtures + 3 Engine-Fixtures: `find tests/Fixtures/specs -mindepth 2 -maxdepth 2 -type d | wc -l` → 39
+- Alle 117 Fixture-Dateien parsen ohne Exception (`Yaml::parseFile` bzw. `json_decode` mit `JSON_THROW_ON_ERROR`)
+- Demo-Kopien byte-gleich (SHA-256): v1 `83507b59…53b60d2`, v2 `3cfb885a…41ddec` je in `database/seeders/demo/` und `_engine/demo_order_service/`
+- Strikt (`CONTRACTLENS_FIXTURES_STRICT=true` aus der Shell): `Tests: 39, errors=39` („not implemented“) → Shell-Variable wird von `phpunit.xml` (ohne `force`) **nicht** überschrieben ([NV] geprüft)
+- Nicht-strikt: 39 incomplete
+- `composer test` → Pint OK, PHPStan 0 Fehler, PHPUnit grün (39 incomplete)
+- Hinweis Stubs: PHPStan (Level 7) meldet ungenutzte Konstruktorparameter bzw. Properties. Die Stubs halten die Werte deshalb vorübergehend als `public readonly`; die Implementierungsschritte stellen auf `private readonly` um.
+- Die Fixtures wurden mit einem einmaligen Generator-Skript (außerhalb des Repos) aus den Tabellen in 8.6 erzeugt. Gemeinsame Zusätze: Operationen unter `/orders/{id}` erhalten in R02/b und R07–R12 einen Pfadparameter `id` auf Pfadebene (alt und neu gleich, erzeugt keine Änderung); R06-Fixtures haben `requestBody.required: true` (alt und neu gleich).
+
+## Haltepunkt HP-2 – 2026-10-21 08:10
+Erledigte Schritte: S-05, S-06
+Prüfergebnisse:
+- `php artisan test --filter=DiffEngineFixtureTest` (strikt) → 39 errors (rot, wie verlangt)
+- `php artisan test --filter=DiffEngineFixtureTest` → 39 incomplete
+- `composer test` → grün
+Abweichungen vom Playbook: keine (zusätzlich zu AB-1 … AB-4)
+Offene Punkte / Fragen an dich: Prüfe jede `expected.json` gegen die Regeldefinition in 8.6. Liste aller Fixtures (Ordner `tests/Fixtures/specs/`):
+- r01_operation_removed: a_single `[R01 GET /orders/{}]` · b_two_methods `[R01 DELETE /orders/{}, R01 GET /orders/{}]` · c_placeholder_renamed `[]`
+- r02_method_removed: a_post_removed `[R02 POST /orders]` · b_put_to_patch `[R02 PUT /orders/{}]` · c_method_added `[]`
+- r03_required_parameter_added: a_query `[R03 GET /orders › param.query.tenant]` · b_optional_query `[]` · c_header_case `[R03 GET /orders › param.header.x-request-id]`
+- r04_parameter_became_required: a_explicit `[R04 GET /orders › param.query.status]` · b_relaxed `[]` · c_default_false `[R04 GET /orders › param.query.status]`
+- r05_parameter_type_changed: a_int_to_string `[R05 breaking GET /orders › param.query.limit]` · b_int_to_number `[R05 compatible …limit]` · c_body_nullable_31 `[R05 compatible POST /orders › request.note]`
+- r06_required_request_field_added: a_new_required `[R06 POST /orders › request.customerId]` · b_new_optional_object `[]` · c_became_required `[R06 POST /orders › request.email]`
+- r07_response_field_removed: a_nested_price `[R07 GET /orders/{} › response.200.items[].price]` · b_object_removed `[R07 …response.200.customer]` · c_allof_refactor `[]`
+- r08_response_field_type_changed: a_number_to_string `[R08 breaking …response.200.price]` · b_number_to_integer `[R08 compatible …price]` · c_nullable_added_30 `[R08 breaking …response.200.note]`
+- r09_response_field_no_longer_required: a_price `[R09 …response.200.price]` · b_became_required `[]` · c_required_list_removed `[R09 …response.200.id, R09 …response.200.price]`
+- r10_request_enum_value_removed: a_query `[R10 GET /orders › param.query.status, after.removed=["shipped"]]` · b_value_added `[]` · c_enum_dropped `[]`
+- r11_response_enum_value_added: a_refunded `[R11 potential GET /orders/{} › response.200.status]` · b_value_removed `[]` · c_request_only `[]`
+- r12_response_status_removed: a_200_to_201 `[R12 breaking GET /orders/{} › response.200]` · b_404_removed `[R12 potential GET /orders/{} › response.404]` · c_status_added `[]`
+- _engine: identical `[]` · json_vs_yaml `[]` · demo_order_service (6 Einträge wie 12.5: R03, R08, R07, R11, R12, R05)
+Was du jetzt prüfen sollst: alle `expected.json`; Korrekturen übernimmt der Agent als `S-06: test(red): Fixture-Korrekturen nach HP-2`.
+
 ## Haltepunkt HP-1 – 2026-10-21 07:25
 Erledigte Schritte: S-00 … S-04
 Prüfergebnisse:
@@ -108,6 +142,7 @@ Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remo
 Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
 
 ## Offene Punkte
+- [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
 - [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)
 - [x] OP-2 (S-00): Docker Desktop gestartet (vom Agenten per Start der App am 2026-10-21)

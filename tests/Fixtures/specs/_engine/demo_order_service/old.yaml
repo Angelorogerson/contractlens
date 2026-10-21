@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info: { title: Order Service, version: "1.0.0" }
+paths:
+  /orders:
+    get:
+      parameters:
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/OrderSummary' } }
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewOrder' }
+      responses:
+        "201": { description: Angelegt }
+  /orders/{orderId}:
+    get:
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Bestellung
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        "404": { description: Nicht gefunden }
+components:
+  schemas:
+    OrderSummary:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [open, paid] }
+    NewOrder:
+      type: object
+      required: [sku]
+      properties:
+        sku: { type: string }
+        quantity: { type: integer }
+    Order:
+      type: object
+      required: [id, items]
+      properties:
+        id: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [sku, price]
+            properties:
+              sku: { type: string }
+              price: { type: number }
+        note: { type: string }

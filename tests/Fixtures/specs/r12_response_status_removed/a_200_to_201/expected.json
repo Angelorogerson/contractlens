@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R12",
+        "rule": "response_status_removed",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200"
+    }
+]

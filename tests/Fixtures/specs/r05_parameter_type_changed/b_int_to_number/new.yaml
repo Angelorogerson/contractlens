@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Fixture
+  version: '1'
+paths:
+  /orders:
+    get:
+      parameters:
+        -
+          name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        200:
+          description: ok

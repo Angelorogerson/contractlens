@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Fixture
+  version: '1'
+paths:
+  '/orders/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      responses:
+        200:
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - price
+                properties:
+                  id:
+                    type: string
+                  price:
+                    type: number

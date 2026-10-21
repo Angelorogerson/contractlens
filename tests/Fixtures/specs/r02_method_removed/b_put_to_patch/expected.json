@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R02",
+        "rule": "method_removed",
+        "severity": "breaking",
+        "location": "PUT /orders/{}"
+    }
+]

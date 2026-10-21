@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R03",
+        "rule": "required_parameter_added",
+        "severity": "breaking",
+        "location": "GET /orders › param.query.tenant"
+    }
+]

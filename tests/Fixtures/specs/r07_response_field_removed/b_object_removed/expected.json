@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R07",
+        "rule": "response_field_removed",
+        "severity": "breaking",
+        "location": "GET /orders/{} › response.200.customer"
+    }
+]
