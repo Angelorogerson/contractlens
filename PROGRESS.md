@@ -1,30 +1,32 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-15 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-16 · Letzter Haltepunkt: –
 
 ## Schrittstatus
-| Schritt | Status | Beginn | Ende | Commit | Bemerkung |
-|---|---|---|---|---|---|
-| S-00 | done | 2026-10-21 06:20 | 06:25 | – | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M) |
-| S-01 | done | 2026-10-21 06:28 | 06:45 | 530e525 | |
-| S-02 | done | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2) |
-| S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
-| S-04 | done | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10) |
-| S-05 | done | 2026-10-21 07:25 | 07:45 | 8922cce | |
-| S-06 | done | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
-| S-07 | done | 2026-10-21 08:10 | 08:35 | fe8765e | |
-| S-08 | done | 2026-10-21 08:35 | 08:50 | 6c80469 | |
-| S-09 | done | 2026-10-21 08:50 | 09:05 | 7f1cef0 | |
-| S-10 | done | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
-| S-11 | done | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3) |
-| S-12 | done | 2026-10-21 09:55 | 10:10 | 1082244 |  |
-| S-13 | done | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün |
-| S-14 | done | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht |
-| S-15 | done | 2026-10-21 10:40 | 11:05 | (dieser Commit) | AB-5, AB-6 |
+
+| Schritt | Status | Beginn           | Ende  | Commit  | Bemerkung                                                                                    |
+| ------- | ------ | ---------------- | ----- | ------- | -------------------------------------------------------------------------------------------- |
+| S-00    | done   | 2026-10-21 06:20 | 06:25 | –       | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
+| S-01    | done   | 2026-10-21 06:28 | 06:45 | 530e525 |                                                                                              |
+| S-02    | done   | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2)                                                                             |
+| S-03    | done   | 2026-10-21 07:05 | 07:20 | 93972c9 |                                                                                              |
+| S-04    | done   | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
+| S-05    | done   | 2026-10-21 07:25 | 07:45 | 8922cce |                                                                                              |
+| S-06    | done   | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07    | done   | 2026-10-21 08:10 | 08:35 | fe8765e |                                                                                              |
+| S-08    | done   | 2026-10-21 08:35 | 08:50 | 6c80469 |                                                                                              |
+| S-09    | done   | 2026-10-21 08:50 | 09:05 | 7f1cef0 |                                                                                              |
+| S-10    | done   | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
+| S-11    | done   | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
+| S-12    | done   | 2026-10-21 09:55 | 10:10 | 1082244 |                                                                                              |
+| S-13    | done   | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün                                                                            |
+| S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht                                                                                 |
+| S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8 | AB-5, AB-6                                                                                   |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
 ## Entscheidungen des Menschen (Chat, 2026-10-21)
+
 - Haltepunkte HP-1 … HP-8: **durchlaufen**. Berichte werden hier geschrieben; Aufgaben, die nur der Mensch erledigen kann, bleiben als offene Punkte stehen.
 - DB-Port: **3307** (lokaler scoop-MySQL belegt 3306; Alternative laut S-00).
 - F-08: **alle optionalen Schritte O-01 … O-07** werden gebaut.
@@ -32,7 +34,9 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - F-11: **C** – Playwright lokal unter Windows 10 versuchen; maßgeblich bleibt CI.
 
 ## Prüfprotokoll
+
 ### S-00 – 2026-10-21 06:25
+
 - `php -v` → PHP 8.5.11 (cli, ZTS, scoop)
 - `php -m` → ctype, curl, fileinfo, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip vorhanden
 - `upload_max_filesize post_max_size` → `2M 8M` (**Abweichung**: verlangt ≥ 4M; Änderung durch den Menschen in `C:\Users\roger\scoop\apps\php\current\cli\php.ini`)
@@ -44,6 +48,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `laravel --version` → nicht installiert (wird in S-01 installiert); `gh` nicht installiert
 
 ### S-01 – 2026-10-21 06:40
+
 - `laravel --version` → Laravel Installer 5.32.0
 - `laravel new --help` → Optionen `--react`, `--phpunit`, `--npm`, `--no-boost` vorhanden ([NV]-Prüfung bestanden)
 - `laravel new ContractLens --react --phpunit --npm --no-boost --database=sqlite --no-interaction` → success
@@ -54,6 +59,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `npm run build` (`vp build`) → Exit-Code 0 (U-02 geklärt)
 
 **Kit-Struktur (U-08):**
+
 - Seiten: `pages/welcome.tsx`, `pages/dashboard.tsx`, `pages/auth/{confirm-password,forgot-password,login,register,reset-password,two-factor-challenge,verify-email}.tsx`, `pages/settings/{appearance,profile,security}.tsx`
 - Layouts: `layouts/app-layout.tsx`, `layouts/app/{app-header-layout,app-sidebar-layout}.tsx`, `layouts/auth-layout.tsx`, `layouts/auth/{auth-card-layout,auth-simple-layout,auth-split-layout}.tsx`, `layouts/settings/layout.tsx`
 - Sidebar/Navigation: `components/app-sidebar.tsx`, `components/nav-main.tsx`, `components/nav-footer.tsx`, `components/breadcrumbs.tsx`
@@ -69,6 +75,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Wayfinder-Ausgaben (`resources/js/actions`, `routes`, `wayfinder`) sind im Kit gitignored und werden beim Build erzeugt
 
 ### S-02 – 2026-10-21 07:05
+
 - `docker compose up -d --wait` → Container `contractlens-mariadb` Healthy (Compose liest `${DB_PASSWORD}` aus `.env`, kein `docker/.env.compose` nötig)
 - `docker compose ps` → `Up (healthy)`, `127.0.0.1:3307->3306/tcp`
 - `SHOW DATABASES` → contractlens, contractlens_e2e, contractlens_test (Init-Skript-Annahme [NV] bestätigt)
@@ -79,6 +86,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `php artisan test` → 40 passed (noch SQLite)
 
 ### S-03 – 2026-10-21 07:20
+
 - `composer require symfony/yaml:^8.1` → `composer show symfony/yaml`: versions * v8.1.9
 - `php artisan lang:publish` → [NV]-Befehl vorhanden, `lang/en/*` veröffentlicht; `lang/de/{validation,auth,passwords,pagination,spec}.php` angelegt
 - `.env`/`.env.example`: `APP_LOCALE=de`, `APP_FALLBACK_LOCALE=en`, `QUEUE_CONNECTION=database` (Kit-Standard), `CONTRACTLENS_DEMO_LOGIN=false`, `CONTRACTLENS_AI_DRIVER=fake`; zusätzlich `APP_NAME=ContractLens` (Anzeigename statt „Laravel“)
@@ -87,9 +95,10 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `php artisan test --filter=ConfigTest` → 4 passed
 - `composer test` → Pint passed, PHPStan 0 Fehler, PHPUnit 44 passed (143 assertions) gegen MariaDB `contractlens_test`
 - `composer run dev` (U-09) → Ausgabe zeigt `[server] php artisan serve`, `[queue] php artisan queue:listen --tries=1 --timeout=0`, `[vite] npm run dev`; Server „running on http://127.0.0.1:8000“, Vite+ v0.3.0. Nach 25 s beendet.
-  - Vorfall: Beim Aufräumen hat der Agent versehentlich den Prozessbaum eines anderen Projekts (`Desktop\claude\Workcheck`, `composer run dev` seit 16.10.) beendet. Dem Menschen gemeldet.
+    - Vorfall: Beim Aufräumen hat der Agent versehentlich den Prozessbaum eines anderen Projekts (`Desktop\claude\Workcheck`, `composer run dev` seit 16.10.) beendet. Dem Menschen gemeldet.
 
 ### S-04 – 2026-10-21 07:25
+
 - `.gitignore` ergänzt: `.env.*` mit Ausnahmen `!.env.example`, `!.env.e2e.example`; `docker/.env.compose`, `/playwright-report`, `/test-results`, `/blob-report`
 - `storage/app/private/.gitignore` → `*` und `!.gitignore` (Kit, passt)
 - `git check-ignore -v .env` → `.gitignore:15:.env	.env`
@@ -98,6 +107,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `.github/workflows/ci.yml` nach 12.7 angelegt; Kit-Workflow `tests.yml` entfernt (AB-4)
 
 ### S-05 – 2026-10-21 07:45
+
 - Rot-Lauf vor der Implementierung: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 Tests, 25 errors + 1 failure, Meldung „Class "App\Domain\Spec\Model\Location" not found“ u. ä.
 - Grün: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 passed (51 assertions); `LocationTest` 20 Fälle, `FingerprintsTest` 6 Fälle
 - `composer test` → Pint OK, PHPStan 0 Fehler, 70 passed
@@ -106,6 +116,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung: `Location::normalizeInput` akzeptiert als Abschnitt `param`, `param.<in>`, `param.<in>.<name>`, `request…`, `response`, `response.<status>…` (virtuelle Gruppen aus 10.4.7 eingeschlossen).
 
 ### S-06 – 2026-10-21 08:10
+
 - 36 Regel-Fixtures + 3 Engine-Fixtures: `find tests/Fixtures/specs -mindepth 2 -maxdepth 2 -type d | wc -l` → 39
 - Alle 117 Fixture-Dateien parsen ohne Exception (`Yaml::parseFile` bzw. `json_decode` mit `JSON_THROW_ON_ERROR`)
 - Demo-Kopien byte-gleich (SHA-256): v1 `83507b59…53b60d2`, v2 `3cfb885a…41ddec` je in `database/seeders/demo/` und `_engine/demo_order_service/`
@@ -116,6 +127,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Die Fixtures wurden mit einem einmaligen Generator-Skript (außerhalb des Repos) aus den Tabellen in 8.6 erzeugt. Gemeinsame Zusätze: Operationen unter `/orders/{id}` erhalten in R02/b und R07–R12 einen Pfadparameter `id` auf Pfadebene (alt und neu gleich, erzeugt keine Änderung); R06-Fixtures haben `requestBody.required: true` (alt und neu gleich).
 
 ### S-07 – 2026-10-21 08:35
+
 - Symfony-Meldungstexte geprüft (`vendor/symfony/yaml/ParserState.php`): „Maximum nesting depth of %d exceeded.“, „Maximum number of collection aliases (%d) exceeded. …“ → Regex aus 12.3.3 passt
 - Probe: `broken.yaml` → `ParseException`, `getParsedLine()` = 4 ✓; `billion_laughs.yaml` parst ohne Symfony-Fehler (80 Aliase < 128) → greift `SpecLimits` (Schlüssel `spec.limit.nodes`)
 - Rot: `php artisan test --filter="SpecParserTest|SpecLimitsTest"` → 17 Tests, 16 errors („Class … not found“)
@@ -127,6 +139,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Zusätzliche Tests über das Minimum hinaus: YAML-Tiefe > 64, JSON-Syntaxfehler ohne Zeile (E-13)
 
 ### S-08 – 2026-10-21 08:50
+
 - Ungültige Fixtures angelegt: `swagger2.yaml`, `openapi32.yaml`, `external_ref.yaml`, `empty_paths.yaml`, `missing_ref.yaml`
 - Rot: `php artisan test --filter=SpecValidatorTest` → 15 Tests, 14 errors („not implemented“), 1 failure (Übersetzung fehlt)
 - Grün: 15 passed (105 assertions): V01–V11 je ein Fall, `test_stops_after_20_issues`, `test_issue_path_format`, `test_all_issue_keys_have_translations`, gültige 3.1-Spec
@@ -134,6 +147,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegungen: Der V08/V09-Pfad ist der Pfad des Objekts, das `$ref` enthält (wie im Beispiel 12.3.3); `#` allein gilt als V09. V11 nutzt bis S-09 eine private Kopie der Pfadregel im Validator (die Kopie in `Location` ist privat).
 
 ### S-09 – 2026-10-21 09:05
+
 - Rot: `php artisan test --filter="PathNormalizerTest|RefResolverTest"` → 13 errors („Class … not found“)
 - Grün: `php artisan test --filter="PathNormalizerTest|RefResolverTest|LocationTest|SpecValidatorTest"` → 48 passed
 - Kette mit 51 Gliedern → `spec.limit.ref_depth`; 50 Glieder erlaubt. Zyklus → `CycleMarker`, Test < 1 s
@@ -142,6 +156,7 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung: Gliederzählung = Anzahl aufgelöster `$ref`-Werte inklusive Startreferenz; `resolve()` wirft, wenn `depth + 1 > 50`. Der Cache greift erst nach Zyklus- und Tiefenprüfung.
 
 ### S-10 – 2026-10-21 09:40
+
 - 12 Normalizer-Fixtures (24 Dateien) unter `tests/Fixtures/normalizer/`
 - Rot: `NormalizerTest` → errors „not implemented“; Grün: `php artisan test tests/Unit/Domain/Spec/Normalization/NormalizerTest.php` → 17 passed (12 Fixtures + allOf, oneOf, Rundreise, Fingerprint-Limit, Laufzeit)
 - `DiffEngineFixtureTest` → `_engine/identical` und `_engine/json_vs_yaml` grün, 37 incomplete
@@ -149,14 +164,15 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `composer test` → Pint OK, PHPStan 0 Fehler, 171 passed (37 incomplete)
 - [NV] Header-Ausnahmen (5.4): OpenAPI 3.0.3/3.1.x, Parameter Object → `in`: „If in is "header" and the name field is "Accept", "Content-Type" or "Authorization", the parameter definition SHALL be ignored.“ → Ausnahme bleibt (Quelle Q25; aus der Spezifikation bekannt, nicht online erneut abgerufen)
 - **Vom Agenten ergänzte Erwartungszeilen** (Kernzeilen aus 12.3.2 vorgegeben, Rest nach 8.4 hergeleitet; Prüfung an HP-3):
-  - jeweils die Operationszeile `METHOD /pfad: operation` und die Statuszeile `… › response.<S>: <typ>, required` in n02–n12
-  - n03: `…response.200.name: string` (Reihenfolge child vor name, alphabetisch)
-  - n08: Request-Wurzel `POST /users › request: object, required` (requestBody.required: true), `response.201: object, required`
-  - n09/n10: Responses ohne Inhalt als `GET /orders › response.200: response, required` bzw. `POST /x › response.204: response, required` (Typ null → Art, siehe S-05)
-  - n11: `…response.200[].id: string`
+    - jeweils die Operationszeile `METHOD /pfad: operation` und die Statuszeile `… › response.<S>: <typ>, required` in n02–n12
+    - n03: `…response.200.name: string` (Reihenfolge child vor name, alphabetisch)
+    - n08: Request-Wurzel `POST /users › request: object, required` (requestBody.required: true), `response.201: object, required`
+    - n09/n10: Responses ohne Inhalt als `GET /orders › response.200: response, required` bzw. `POST /x › response.204: response, required` (Typ null → Art, siehe S-05)
+    - n11: `…response.200[].id: string`
 - Festlegungen: Bei JSON-Medientyp ohne `schema` erhält Body bzw. Response den Typ `any`; vorhandener Inhalt ohne JSON-Medientyp → `unknown` + `non_json` auch bei Responses („Medienwahl wie in 3.“). Schema-Tiefenlimit greift, wenn die Location mehr als 32 Segmente hat. Typkonflikt im allOf-Merge → `unknown (composite)` ohne Kinder. Doppelte Statusschlüssel nach Großschreibung (`2xx`/`2XX`): der erste gilt.
 
 ### S-11 – 2026-10-21 09:55
+
 - `RuleHelpers` (`displayLocation`, `opKeysOfPath` u. a.), R01–R04, `DefaultRules`, `DiffEngine::compare` (Sortierung Schweregrad → Location byteweise per `strcmp` → Code); Kaskadenfilter noch Durchreicher
 - `AppServiceProvider`: `Limits` und `DiffEngine` als Singleton
 - `php artisan test --filter=DiffEngineFixtureTest` → 39 Tests: 14 grün (r01–r04 je 3 + 2 Engine-Fälle), 25 incomplete, 0 failed; `r01/b` liefert DELETE vor GET
@@ -164,13 +180,15 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung `displayLocation`: Anzeige der Operation und der Pfadparameter aus der neuen Version, solange die Operation dort existiert, sonst aus der alten (8.5 „Originalpfad der neuen Version, bei entfernten Elementen den der alten“; passt zu 12.5, z. B. `GET /orders/{id} › response.200.note`)
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
+
 Erledigte Schritte: S-05, S-06
 Prüfergebnisse:
+
 - `php artisan test --filter=DiffEngineFixtureTest` (strikt) → 39 errors (rot, wie verlangt)
 - `php artisan test --filter=DiffEngineFixtureTest` → 39 incomplete
 - `composer test` → grün
-Abweichungen vom Playbook: keine (zusätzlich zu AB-1 … AB-4)
-Offene Punkte / Fragen an dich: Prüfe jede `expected.json` gegen die Regeldefinition in 8.6. Liste aller Fixtures (Ordner `tests/Fixtures/specs/`):
+  Abweichungen vom Playbook: keine (zusätzlich zu AB-1 … AB-4)
+  Offene Punkte / Fragen an dich: Prüfe jede `expected.json` gegen die Regeldefinition in 8.6. Liste aller Fixtures (Ordner `tests/Fixtures/specs/`):
 - r01_operation_removed: a_single `[R01 GET /orders/{}]` · b_two_methods `[R01 DELETE /orders/{}, R01 GET /orders/{}]` · c_placeholder_renamed `[]`
 - r02_method_removed: a_post_removed `[R02 POST /orders]` · b_put_to_patch `[R02 PUT /orders/{}]` · c_method_added `[]`
 - r03_required_parameter_added: a_query `[R03 GET /orders › param.query.tenant]` · b_optional_query `[]` · c_header_case `[R03 GET /orders › param.header.x-request-id]`
@@ -184,27 +202,31 @@ Offene Punkte / Fragen an dich: Prüfe jede `expected.json` gegen die Regeldefin
 - r11_response_enum_value_added: a_refunded `[R11 potential GET /orders/{} › response.200.status]` · b_value_removed `[]` · c_request_only `[]`
 - r12_response_status_removed: a_200_to_201 `[R12 breaking GET /orders/{} › response.200]` · b_404_removed `[R12 potential GET /orders/{} › response.404]` · c_status_added `[]`
 - _engine: identical `[]` · json_vs_yaml `[]` · demo_order_service (6 Einträge wie 12.5: R03, R08, R07, R11, R12, R05)
-Was du jetzt prüfen sollst: alle `expected.json`; Korrekturen übernimmt der Agent als `S-06: test(red): Fixture-Korrekturen nach HP-2`.
+  Was du jetzt prüfen sollst: alle `expected.json`; Korrekturen übernimmt der Agent als `S-06: test(red): Fixture-Korrekturen nach HP-2`.
 
 ## Haltepunkt HP-1 – 2026-10-21 07:25
+
 Erledigte Schritte: S-00 … S-04
 Prüfergebnisse:
+
 - `php artisan --version` → Laravel Framework 13.38.0
 - `docker compose ps` → contractlens-mariadb healthy (127.0.0.1:3307)
 - `composer test` → Pint OK, PHPStan 0 Fehler, 44 Tests passed gegen MariaDB
 - `npm run build` → Exit-Code 0
 - `git check-ignore` → `.env` und `.env.e2e` ignoriert
-Abweichungen vom Playbook: AB-1 (OneDrive-Ordner), AB-2 (Port 3307), AB-3 (HP ohne Stopp), AB-4 (Kit-Workflow `tests.yml` ersetzt)
-Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remote add origin <URL>` und `git push -u origin main` (dein Login). Der CI-Lauf (8.4 + 8.5, MariaDB-Health-Check [NV]) ist erst danach prüfbar. Hinweis: Der Schritt `npx vitest run` im CI wird erst ab S-24 (Vitest-Installation) grün.
-Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
+  Abweichungen vom Playbook: AB-1 (OneDrive-Ordner), AB-2 (Port 3307), AB-3 (HP ohne Stopp), AB-4 (Kit-Workflow `tests.yml` ersetzt)
+  Offene Punkte / Fragen an dich: GitHub-Repository anlegen (F-10), dann `git remote add origin <URL>` und `git push -u origin main` (dein Login). Der CI-Lauf (8.4 + 8.5, MariaDB-Health-Check [NV]) ist erst danach prüfbar. Hinweis: Der Schritt `npx vitest run` im CI wird erst ab S-24 (Vitest-Installation) grün.
+  Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Versionen ansehen.
 
 ### S-12 – 2026-10-21 10:10
+
 - Rot: `php artisan test --filter=TypeCoverageTest` → 5 errors („Class … not found“)
 - `TypeCoverage::covers/comparable`, R05–R08 implementiert und in `DefaultRules` eingetragen
 - `php artisan test --filter="TypeCoverageTest|DiffEngineFixtureTest"` → 44 Tests: TypeCoverage 5 grün; Fixtures r01–r08 (24) + 2 Engine-Fälle grün, 13 incomplete, 0 failed
 - `composer test` → grün (176 passed, 13 incomplete)
 
 ### S-13 – 2026-10-21 10:25
+
 - Rot: `php artisan test --filter=CascadeFilterTest` → 5 errors („Class … not found“)
 - `CascadeFilter` (Ursachen R01, R02, R05, R06, R07, R08, R12; echter Segment-Präfix) in `DiffEngine` eingesetzt; R09–R12 implementiert und registriert
 - `phpunit.xml`: `CONTRACTLENS_FIXTURES_STRICT=true`
@@ -215,6 +237,7 @@ Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Ve
 - Zeit seit S-11 (Beginn 09:40): ca. 45 min für alle 12 Regeln (Kürzungsregel 8/12 nicht nötig)
 
 ### S-14 – 2026-10-21 10:40
+
 - Rot: `php artisan test --filter="ImpactCalculatorTest|VerdictCalculatorTest"` → 19 errors („Class … not found“)
 - Grün: 19 passed (I-1 … I-8, Sortierung/Serialisierung; V-1, V-1b … V-8, zusätzlich „potenziell ohne Consumer → review“)
 - V-1b (Demo) → `block`, breakingOpen 3, breakingAffecting 2, breakingConsumerIds [2], potentialOpen 2, affectedConsumerIds [1, 2]
@@ -222,17 +245,20 @@ Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Ve
 - Ergänzung: `VerdictResult` trägt zusätzlich `consumerCount` und liefert `bannerParams()` (`breaking`, `consumers`, `potential` nach 8.7), damit Seiten, Changelog und CI denselben Bannertext erzeugen
 
 ## Haltepunkt HP-3 – 2026-10-21 10:40
+
 Erledigte Schritte: S-07 … S-14
 Prüfergebnisse:
+
 - `php artisan test --filter=DiffEngineFixtureTest` → 39/39 grün im strikten Modus (alle 12 Regeln: R01–R12)
 - `php artisan test --filter="ImpactCalculatorTest|VerdictCalculatorTest"` → 19 passed
 - `composer test` → grün (200 passed)
 - Laufzeiten: Demo-Normalisierung 2,35 ms; gesamte Unit-Suite < 2 s; Etappe D (S-11 … S-14) ca. 60 min
-Abweichungen vom Playbook: keine neuen
-Offene Punkte / Fragen an dich: Kürzung nicht nötig (12/12 grün). Bitte prüfe die vom Agenten ergänzten Normalizer-Erwartungen (Liste unter S-10) und die Festlegung „Typ null → Art in `toLine`“ (S-05).
-Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu weiterhin HP-2 (`expected.json`).
+  Abweichungen vom Playbook: keine neuen
+  Offene Punkte / Fragen an dich: Kürzung nicht nötig (12/12 grün). Bitte prüfe die vom Agenten ergänzten Normalizer-Erwartungen (Liste unter S-10) und die Festlegung „Typ null → Art in `toLine`“ (S-05).
+  Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu weiterhin HP-2 (`expected.json`).
 
 ### S-15 – 2026-10-21 11:05
+
 - `php artisan make:migration` in der Reihenfolge apis, api_versions, comparisons, changes, consumers, consumer_usages
 - `php artisan migrate` → 6× DONE; `migrate:rollback --step=6` → 6× DONE; erneut `migrate` → DONE
 - Enums `VersionStatus`, `ComparisonStatus`; Models mit Fillable, Casts, Relationen; `User::apis()`; Slug nach E-07 (`random_int` über `[a-z0-9]`, bis zu 5 Wiederholungen, leerer Basis-Slug → `api`)
@@ -240,16 +266,31 @@ Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu we
 - `SHOW CREATE TABLE changes`: `before`/`after` als `longtext … COLLATE utf8mb4_bin … CHECK (json_valid(…))` (INFERENCE aus 7.1 bestätigt), `KEY changes_comparison_id_severity_index (comparison_id, severity)`, FK `ON DELETE CASCADE`, Tabelle `utf8mb4_unicode_ci`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 205 Tests (196 passed, 9 skipped wegen AB-5)
 
+### S-16 – 2026-10-21 11:35
+
+- `ApiPolicy` (`view`, `update` → `Response::denyAsNotFound()`), automatisch per Namenskonvention gefunden ([NV] geprüft: Isolationstests liefern 404, kein `Gate::policy` nötig)
+- Routen aus 9.1 (ohne optionale) in `Route::middleware('auth')->scopeBindings()->group(…)`; `php artisan route:list --path=apis` → 12 Routen mit den Namen aus 9.1
+- Controller-Gerüste (Platzhalterseiten, `abort(501)`, Baum `{"nodes": []}`), Platzhalter-TSX für `apis/create`, `apis/show`, `versions/create`, `comparisons/show`, `comparisons/impact`, `consumers/edit`
+- `php artisan test --filter=ApiIsolationTest` → 26 passed (Gast → 302 `/login` für alle Routen; fremd → 404; Kind-Ressource einer fremden API unter eigener API → 404)
+- Befund: Laravels Middleware-Priorität führt `throttle` vor `can` aus → ohne definierten Limiter `uploads` antwortet `versions.store` mit 500. Der Limiter `uploads` (10/min je Nutzer) ist deshalb schon hier im `AppServiceProvider` eingetragen (vorgezogen aus S-18).
+- Befund: Nach AB-5 erzeugt Wayfinder keine `verification`-Routen mehr; `npm run build` scheiterte an Imports in `pages/settings/profile.tsx` und `pages/auth/verify-email.tsx`. Verifizierungs-Hinweis aus `profile.tsx` entfernt, `auth/verify-email.tsx` gelöscht (Teil von AB-5).
+- Befund: `npm run check` (Kit, `vp check`) formatierte auch YAML-Fixtures und scheiterte an absichtlich ungültigen Dateien → `vite.config.ts` `fmt.ignorePatterns` um `tests/Fixtures/**`, `database/seeders/demo/**`, `docs/BUILD_PLAYBOOK.md` ergänzt (AB-7); `PROGRESS.md` und `docker-compose.yml` vom Formatter umformatiert (`docker compose config --quiet` → ok)
+- `npm run build` → Exit 0; `npm run types:check` → Exit 0; `npm run check` → pass
+- `composer test` → Pint OK, PHPStan 0 Fehler, 231 Tests (222 passed, 9 skipped)
+
 ## Offene Punkte
+
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
 - [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)
 - [x] OP-2 (S-00): Docker Desktop gestartet (vom Agenten per Start der App am 2026-10-21)
 
 ## Abweichungen
+
 - AB-1 (S-01): Projektwurzel ist `C:\Users\roger\OneDrive\Desktop\Pratikum\Testprojekt\ContractLens` statt `C:\dev\contractlens` (E-01) – vom Menschen im Auftrag vorgegeben. Empfehlung aus E-01: OneDrive-Synchronisierung für diesen Ordner pausieren.
 - AB-2 (S-00): MariaDB-Port 3307 statt 3306 (Port belegt) – freigegeben am 2026-10-21.
 - AB-3 (alle HP): Haltepunkte werden laut Anweisung des Menschen nicht als Stopp behandelt, sondern als Bericht protokolliert – freigegeben am 2026-10-21.
 - AB-4 (S-04): Das Kit liefert `.github/workflows/tests.yml` (SQLite, `composer setup`). Er würde nach der MariaDB-Umstellung immer scheitern und doppelt laufen. Ersetzt durch `ci.yml` (gleicher Zweck, Regel 1.6).
 - AB-5 (S-15): Das Kit aktiviert `Features::emailVerification()` und `User implements MustVerifyEmail`. E-04 legt fest, dass die E-Mail-Verifizierung aus bleibt (kein Mailserver; E2E Registrierung → Dashboard). Umgesetzt durch Auskommentieren in `config/fortify.php` (nicht im Schritt genannt) und Entfernen von `MustVerifyEmail` in `app/Models/User.php`. Folge: 9 Kit-Tests zur Verifizierung werden per `skipUnlessFortifyHas` übersprungen.
 - AB-6 (S-15): `consumer_usages.location_prefix` mit Kollation `utf8mb4_bin` statt `utf8mb4_unicode_ci`, weil Locations case-sensitiv sind (`/Orders` ≠ `/orders`, 8.5) und der Unique-Index sonst unterschiedliche Pfade als gleich ansähe.
+- AB-7 (S-16): `vite.config.ts` (Kit) geändert: Formatter ignoriert Fixtures, Demo-Specs und die Playbook-Kopie, damit `npm run check` grün ist und die Dateien byte-genau bleiben.

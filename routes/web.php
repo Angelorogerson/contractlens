@@ -1,11 +1,47 @@
 <?php
 
+use App\Http\Controllers\ApiController;
+use App\Http\Controllers\ApiTreeController;
+use App\Http\Controllers\ComparisonController;
+use App\Http\Controllers\ConsumerController;
+use App\Http\Controllers\ImpactController;
+use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+});
+
+// Alle Routen unter /apis/{api:slug}: Besitzprüfung über ApiPolicy (404 für Fremde, E-08) und
+// gescopte Bindings, damit Kind-Ressourcen nur über ihre API gefunden werden (9.1).
+Route::middleware('auth')->scopeBindings()->group(function () {
+    Route::get('apis/create', [ApiController::class, 'create'])->name('apis.create');
+    Route::post('apis', [ApiController::class, 'store'])->name('apis.store');
+    Route::get('apis/{api:slug}', [ApiController::class, 'show'])->name('apis.show')->middleware('can:view,api');
+
+    Route::get('apis/{api:slug}/versions/create', [VersionController::class, 'create'])
+        ->name('apis.versions.create')->middleware('can:update,api');
+    Route::post('apis/{api:slug}/versions', [VersionController::class, 'store'])
+        ->name('apis.versions.store')->middleware(['can:update,api', 'throttle:uploads']);
+
+    Route::get('apis/{api:slug}/comparisons/{comparison}', [ComparisonController::class, 'show'])
+        ->name('apis.comparisons.show')->middleware('can:view,api');
+    Route::get('apis/{api:slug}/comparisons/{comparison}/impact', [ImpactController::class, 'show'])
+        ->name('apis.comparisons.impact')->middleware('can:view,api');
+
+    Route::post('apis/{api:slug}/consumers', [ConsumerController::class, 'store'])
+        ->name('apis.consumers.store')->middleware('can:update,api');
+    Route::get('apis/{api:slug}/consumers/{consumer}/edit', [ConsumerController::class, 'edit'])
+        ->name('apis.consumers.edit')->middleware('can:update,api');
+    Route::put('apis/{api:slug}/consumers/{consumer}', [ConsumerController::class, 'update'])
+        ->name('apis.consumers.update')->middleware('can:update,api');
+    Route::delete('apis/{api:slug}/consumers/{consumer}', [ConsumerController::class, 'destroy'])
+        ->name('apis.consumers.destroy')->middleware('can:update,api');
+
+    Route::get('apis/{api:slug}/tree', ApiTreeController::class)
+        ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1']);
 });
 
 require __DIR__.'/settings.php';

@@ -6,8 +6,11 @@ use App\Domain\Spec\Diff\DefaultRules;
 use App\Domain\Spec\Diff\DiffEngine;
 use App\Domain\Spec\Limits;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +31,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Rate Limiter aus 9.1 (FACT §12).
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }
 
     /**

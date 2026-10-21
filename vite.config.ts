@@ -68,6 +68,10 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            // Fixtures und Demo-Specs müssen byte-genau bleiben (teils absichtlich ungültig)
+            'tests/Fixtures/**',
+            'database/seeders/demo/**',
+            'docs/BUILD_PLAYBOOK.md',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],
