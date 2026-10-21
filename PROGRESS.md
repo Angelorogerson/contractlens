@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-17 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-18 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -23,7 +23,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-17 · Letzter Haltepunkt: –
 | S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht                                                                                 |
 | S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8 | AB-5, AB-6                                                                                   |
 | S-16 | done | 2026-10-21 11:05 | 11:35 | 7bc744a | Limiter uploads vorgezogen; AB-7 |
-| S-17 | done | 2026-10-21 11:35 | 11:55 | (dieser Commit) |  |
+| S-17 | done | 2026-10-21 11:35 | 11:55 | a0525d4 |  |
+| S-18 | done | 2026-10-21 11:55 | 12:40 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -284,6 +285,17 @@ Prüfergebnisse:
 - `StoreApiRequest`, `ApiController@create/@store` (Flash `toast` per `Inertia::flash`, 303 → `apis.show`), `DashboardController@index` (eager `latestVersion`/`latestComparison` mit `latestOfMany('id')`), Route `dashboard` auf den Controller umgestellt, `lang/de/contractlens.php`
 - `php artisan test --filter="CreateApiTest|DashboardTest"` → 8 passed (CreateApiTest 4, Apis\DashboardTest 2, Kit-DashboardTest 2 – Kit-Test bleibt unverändert grün)
 - `composer test` → 237 Tests (228 passed, 9 skipped)
+
+### S-18 – 2026-10-21 12:40
+- `SpecLog` (Positivliste 6.4.4), `SpecAnalysisService` (`validateOnly`, `analyze`, `messages()` für „Zeile N: …“/„<pfad>: …“), `AnalysisResult`, `UploadedSpec`, `SpecUploadService`, `StoreVersionRequest` (Regeln 9.2 + `after()`), `VersionController@store`, `AnalyzeVersionJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `fail()` bei `SpecException`, `failed()`-Hook überschreibt eine fachliche Meldung nicht), leerer `CompareVersionsJob`
+- [V] `Illuminate\Queue\Attributes\Tries`/`Timeout` existieren in Laravel 13.38 (`vendor/…/Queue/Attributes`)
+- Rate Limiter `uploads` stand bereits seit S-16 im `AppServiceProvider`
+- `php artisan test --filter="UploadVersionTest|AnalyzeVersionJobTest"` → 18 passed (13 Upload-Fälle laut 12.4 ohne `test_create_page_props` (S-28); 4 Job-Fälle + `test_unexpected_error_sets_general_message`)
+- `test_invalid_spec_marks_failed_and_lands_in_failed_jobs`: Queue `database`, `queue:work --once --stop-when-empty` → Status `failed`, 1 Zeile in `failed_jobs`, `exception` enthält `SpecValidationException`
+- Ungültige Uploads: keine Zeile in `api_versions`, `Storage::disk('local')->allFiles('specs')` leer (in jedem Fehlertest geprüft)
+- Manuelle Probe (Entwicklungs-DB): Upload der Demo-v1 über `SpecUploadService` → `pending`; `php artisan queue:work --once --tries=1 --timeout=120` → `AnalyzeVersionJob … DONE`; `tinker … ->status->value` → `parsed`
+- `composer test` → Pint OK, PHPStan 0 Fehler, 255 Tests (246 passed, 9 skipped)
+- Festlegungen: JSON-Syntaxfehler zeigen „Zeile unbekannt: JSON-Syntaxfehler (…)“ (E-13). Kollidiert der Unique-Index trotz Vorprüfung, wird die Datei gelöscht und je nach Ursache `spec.upload.duplicate` bzw. der Label-Fehler gemeldet.
 
 ## Offene Punkte
 

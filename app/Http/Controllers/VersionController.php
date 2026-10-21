@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreVersionRequest;
 use App\Models\Api;
+use App\Services\SpecUploadService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,8 +16,12 @@ class VersionController extends Controller
         return Inertia::render('versions/create');
     }
 
-    public function store(Api $api): never
+    public function store(StoreVersionRequest $request, Api $api, SpecUploadService $uploads): RedirectResponse
     {
-        abort(501);
+        $uploads->store($api, $request->validatedSpec(), (string) $request->validated('label'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.version.uploaded')]);
+
+        return to_route('apis.show', $api, 303);
     }
 }

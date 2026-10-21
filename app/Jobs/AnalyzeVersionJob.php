@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use App\Domain\Spec\Parsing\SpecFormat;
+use App\Domain\Spec\SpecException;
+use App\Enums\ComparisonStatus;
+use App\Enums\VersionStatus;
+use App\Models\ApiVersion;
+use App\Models\Comparison;
+use App\Services\SpecAnalysisService;
+use App\Services\SpecLog;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\Timeout;
+use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Asynchrone Analyse einer hochgeladenen Version (6.3.2). Kein Retry (7.3): bei einem Fehler wird neu hochgeladen.
+ */
+#[Tries(1)]
+#[Timeout(120)]
+class AnalyzeVersionJob implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public ApiVersion $version) {}
+
+    public function handle(SpecAnalysisService $analysis): void
+    {
+        $version = $this->version->refresh();
+
+        if ($version->status !== VersionStatus::Pending) {
+            return;   // idempotent
+        }
+
+        $start = hrtime(true);
+        $raw = Storage::disk('local')->get($version->storage_path);
+
+        if ($raw === null) {
+            throw new \RuntimeException('spec.analysis.file_missing');
+        }
+
+        $format = str_ends_with($version->storage_path, '.json') ? SpecFormat::Json : SpecFormat::Yaml;
+
+        try {
+            $result = $analysis->analyze($raw, $format);
+        } catch (SpecException $e) {
+            $version->update([
+                'status' => VersionStatus::Failed,
+                'error_message' => Str::limit(implode("\n", SpecAnalysisService::messages($e)), 2000, ''),
+            ]);
+            SpecLog::event('version.failed', [
+                'api_id' => $version->api_id,
+                'version_id' => $version->id,
+                'error_key' => $e->getMessageKey(),
+                'outcome' => 'failed',
+            ]);
+
+            // E-47: sichtbar in der UI und in failed_jobs
+            $this->fail($e);
+
+            return;
+        }
+
+        $version->update([
+            'status' => VersionStatus::Parsed,
+            'openapi_version' => $result->openapiVersion,
+            'fingerprints' => $result->fingerprints->toArray(),
+            'operation_count' => $result->operationCount,
+        ]);
+
+        SpecLog::event('version.parsed', [
+            'api_id' => $version->api_id,
+            'version_id' => $version->id,
+            'duration_ms' => (int) round((hrtime(true) - $start) / 1e6),
+            'operation_count' => $result->operationCount,
+            'fingerprint_count' => $result->fingerprints->count(),
+            'outcome' => 'ok',
+        ]);
+
+        // E-48: Basis ist die neueste vorherige geparste Version derselben API
+        $base = ApiVersion::query()
+            ->where('api_id', $version->api_id)
+            ->where('status', VersionStatus::Parsed)
+            ->where('id', '<', $version->id)
+            ->orderByDesc('id')
+            ->first();
+
+        if ($base !== null) {
+            $comparison = Comparison::query()->firstOrCreate(
+                ['base_version_id' => $base->id, 'target_version_id' => $version->id],
+                ['api_id' => $version->api_id, 'status' => ComparisonStatus::Pending],
+            );
+
+            CompareVersionsJob::dispatch($comparison);
+        }
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        $version = $this->version->refresh();
+
+        // Ein Fachfehler hat Status und Meldung bereits gesetzt (E-47); sonst allgemeine Meldung.
+        if ($version->status === VersionStatus::Failed) {
+            return;
+        }
+
+        $version->update([
+            'status' => VersionStatus::Failed,
+            'error_message' => __('spec.analysis.unexpected'),
+        ]);
+        SpecLog::event('version.failed', [
+            'api_id' => $version->api_id,
+            'version_id' => $version->id,
+            'error_key' => 'spec.analysis.unexpected',
+            'outcome' => 'failed',
+        ]);
+    }
+}

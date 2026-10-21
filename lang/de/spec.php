@@ -28,6 +28,17 @@ return [
         'responses' => '`responses` muss ein Objekt sein.',
         'path_duplicate' => 'Pfad ist gleichwertig zu :other (nur Platzhalternamen unterscheiden sich).',
     ],
+    'upload' => [
+        'duplicate' => 'Diese Spezifikation wurde bereits als Version :label hochgeladen.',
+        'binary' => 'Die Datei ist keine Textdatei (UTF-8).',
+        'file_extension' => 'Erlaubt sind .json, .yaml und .yml.',
+        'too_large' => 'Die Datei ist größer als 2 MB.',
+        'line' => 'Zeile :line:',
+        'line_unknown' => 'unbekannt',
+    ],
+    'analysis' => [
+        'unexpected' => 'Die Analyse ist unerwartet fehlgeschlagen. Bitte lade die Datei erneut hoch.',
+    ],
     'location' => [
         'invalid' => 'Ungültiger Pfad. Beispiel: GET /orders/{id} > response.200.items[].price',
     ],
