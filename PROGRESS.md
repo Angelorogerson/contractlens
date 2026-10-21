@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-29 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-30 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -35,7 +35,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-29 · Letzter Haltepunkt: –
 | S-26    | done   | 2026-10-21 16:45 | 17:05 | 567a51d         |                                                                                              |
 | S-27    | done   | 2026-10-21 17:05 | 17:35 | 28f9997         | AB-11                                                                                        |
 | S-28    | done   | 2026-10-21 17:35 | 18:00 | 6871341         |                                                                                              |
-| S-29    | done   | 2026-10-21 18:00 | 18:30 | (dieser Commit) |                                                                                              |
+| S-29    | done   | 2026-10-21 18:00 | 18:30 | b2f69b9         |                                                                                              |
+| S-30    | done   | 2026-10-21 18:30 | 19:20 | (dieser Commit) | OP-5 Performance                                                                             |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -423,7 +424,20 @@ Prüfergebnisse:
 - Manuelle Proben mit Demo-Daten: Banner genau „Blockieren – 2 Breaking Changes betreffen 1 Consumer“; Filter „Mobile-App“ → 2 Einträge (R03, R08); nur „Kompatibel“ → 1 Eintrag (R05); URL `?severity=breaking&consumer=2#change-2` stellt Filter nach Reload wieder her und klappt den Eintrag auf
 - Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün (`change-filter.test.ts`), Gate grün (ComparisonPageTest)
 
+### S-30 – 2026-10-21 19:20
+
+- `resources/js/lib/tree-selection.ts` (`toggle`, `stateOf`, `isLockedByAncestor`) + Test (8 Fälle grün)
+- `components/contractlens/usage-tree.tsx`: `UsageTree` nach APG (role `tree` mit `aria-multiselectable` und `aria-label`, `group`, `treeitem` mit `aria-expanded`/`aria-checked` (true/false/mixed)/`aria-level`/`aria-setsize`/`aria-posinset`, `aria-disabled` bei gesperrten Kindern; roving `tabindex`; ↑/↓, →/←, Pos1/Ende, Leertaste, Enter); Kinder per `fetch` auf die Wayfinder-URL von `apis.tree` mit `Accept: application/json`, Cache je Elternknoten, Skeleton beim Laden, Fehler mit „Erneut versuchen“; `UsageSearch` (ab 2 Zeichen, 250 ms, Taste `/` außer in Eingabefeldern, Treffer mit Pfad und Checkbox nach derselben Logik)
+- `pages/consumers/edit.tsx`: Name, Kontakt, Nutzung (PUT `apis.consumers.update`), „Consumer löschen“ über `ConfirmDialog`, Empty State ohne Version
+- Befund: Treeitems hatten ohne Verknüpfung keinen eindeutigen Namen (verschachtelte Gruppe zählt mit) → `aria-labelledby` auf das Label
+- Tastaturprobe (nur Tastatur, Consumer Web-Shop): Fokus in den Baum, ↓↓→ … bis `GET /orders/{orderId} › Responses › 200 › items › [] › price`, Leertaste → `aria-checked=true`, alle Vorfahren `mixed`, Zähler „3 ausgewählt“; Taste `/` fokussiert die Suche; Suche „price“ → Treffer mit Pfad, angehakt; Speichern → Toast „Consumer gespeichert.“, gespeicherte Präfixe enthalten `GET /orders/{} › response.200.items[].price`
+- Performance-Probe U-06: synthetische Spec mit 2 000 Operationen (`tests/Fixtures/generated/large-2000.yaml`, 663 KB, gitignored, `.gitignore` ergänzt); Analyse 1,9 s; `GET apis.tree` (erste Ebene, 2 000 Knoten) 596 ms; komplette Seite `consumers/edit` über `php artisan serve`: Antwort nach 1,8 s, DOM fertig nach 2,8 s → **Zielwert < 1 s für die Seite nicht erreicht** (OP-5, Optimierung nur nach Freigabe laut S-20/R-7)
+- Danach `php artisan db:seed` (setzt die Demo zurück und entfernt die Probe-API samt Datei)
+- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, Gate grün (ConsumerTest)
+
 ## Offene Punkte
+
+- [ ] OP-5 (S-30, U-06): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
 - [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)

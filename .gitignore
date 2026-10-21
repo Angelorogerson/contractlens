@@ -49,3 +49,6 @@ docker/.env.compose
 /playwright-report
 /test-results
 /blob-report
+
+# S-30: synthetische Performance-Specs
+/tests/Fixtures/generated/
