@@ -1,0 +1,4 @@
+GET /tree: operation
+GET /tree › response.200: object, required
+GET /tree › response.200.child: object (cycle)
+GET /tree › response.200.name: string

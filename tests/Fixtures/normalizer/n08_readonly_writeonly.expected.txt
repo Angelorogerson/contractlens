@@ -1,0 +1,7 @@
+POST /users: operation
+POST /users › request: object, required
+POST /users › request.name: string
+POST /users › request.password: string
+POST /users › response.201: object, required
+POST /users › response.201.id: string
+POST /users › response.201.name: string

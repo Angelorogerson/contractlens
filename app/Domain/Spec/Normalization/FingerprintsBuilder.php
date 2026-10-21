@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Spec\Normalization;
+
+use App\Domain\Spec\Model\Fingerprint;
+use App\Domain\Spec\Model\Fingerprints;
+use App\Domain\Spec\Parsing\SpecLimitException;
+
+/**
+ * Sammelt Fingerprints in Erzeugungsreihenfolge.
+ */
+final class FingerprintsBuilder
+{
+    /** @var array<string, Fingerprint> */
+    private array $entries = [];
+
+    public function __construct(private readonly int $maxFingerprints) {}
+
+    public function add(string $location, Fingerprint $fp): void
+    {
+        if (isset($this->entries[$location])) {
+            throw new \LogicException('duplicate fingerprint location');
+        }
+
+        if (count($this->entries) >= $this->maxFingerprints) {
+            throw new \LogicException('fingerprint limit exceeded');
+        }
+
+        $this->entries[$location] = $fp;
+    }
+
+    public function has(string $location): bool
+    {
+        return isset($this->entries[$location]);
+    }
+
+    /**
+     * Vor jedem Hinzufügen aufzurufen: Fachfehler statt Programmierfehler (8.4.3 Punkt 3).
+     */
+    public function assertCapacity(): void
+    {
+        if (count($this->entries) >= $this->maxFingerprints) {
+            throw new SpecLimitException('spec.limit.fingerprints');
+        }
+    }
+
+    public function build(string $openapi): Fingerprints
+    {
+        return new Fingerprints($this->entries, $openapi);
+    }
+}

@@ -1,0 +1,4 @@
+GET /odd: operation
+GET /odd › response.200: object, required
+GET /odd › response.200.a~1b: string
+GET /odd › response.200.c~2d~3: string

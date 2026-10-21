@@ -14,7 +14,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-06 | done | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
 | S-07 | done | 2026-10-21 08:10 | 08:35 | fe8765e | |
 | S-08 | done | 2026-10-21 08:35 | 08:50 | 6c80469 | |
-| S-09 | done | 2026-10-21 08:50 | 09:05 | (dieser Commit) | |
+| S-09 | done | 2026-10-21 08:50 | 09:05 | 7f1cef0 | |
+| S-10 | done | 2026-10-21 09:05 | 09:40 | (dieser Commit) | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -134,6 +135,21 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `Location::normalizeInput` und `SpecValidator` (V11) nutzen jetzt `PathNormalizer`; beide privaten Kopien entfernt
 - `composer test` → Pint OK, PHPStan 0 Fehler, 154 passed (39 incomplete)
 - Festlegung: Gliederzählung = Anzahl aufgelöster `$ref`-Werte inklusive Startreferenz; `resolve()` wirft, wenn `depth + 1 > 50`. Der Cache greift erst nach Zyklus- und Tiefenprüfung.
+
+### S-10 – 2026-10-21 09:40
+- 12 Normalizer-Fixtures (24 Dateien) unter `tests/Fixtures/normalizer/`
+- Rot: `NormalizerTest` → errors „not implemented“; Grün: `php artisan test tests/Unit/Domain/Spec/Normalization/NormalizerTest.php` → 17 passed (12 Fixtures + allOf, oneOf, Rundreise, Fingerprint-Limit, Laufzeit)
+- `DiffEngineFixtureTest` → `_engine/identical` und `_engine/json_vs_yaml` grün, 37 incomplete
+- Laufzeit: Demo-Spec v2 normalisiert in 2,35 ms je Durchlauf (21 Fingerprints), Ziel < 200 ms
+- `composer test` → Pint OK, PHPStan 0 Fehler, 171 passed (37 incomplete)
+- [NV] Header-Ausnahmen (5.4): OpenAPI 3.0.3/3.1.x, Parameter Object → `in`: „If in is "header" and the name field is "Accept", "Content-Type" or "Authorization", the parameter definition SHALL be ignored.“ → Ausnahme bleibt (Quelle Q25; aus der Spezifikation bekannt, nicht online erneut abgerufen)
+- **Vom Agenten ergänzte Erwartungszeilen** (Kernzeilen aus 12.3.2 vorgegeben, Rest nach 8.4 hergeleitet; Prüfung an HP-3):
+  - jeweils die Operationszeile `METHOD /pfad: operation` und die Statuszeile `… › response.<S>: <typ>, required` in n02–n12
+  - n03: `…response.200.name: string` (Reihenfolge child vor name, alphabetisch)
+  - n08: Request-Wurzel `POST /users › request: object, required` (requestBody.required: true), `response.201: object, required`
+  - n09/n10: Responses ohne Inhalt als `GET /orders › response.200: response, required` bzw. `POST /x › response.204: response, required` (Typ null → Art, siehe S-05)
+  - n11: `…response.200[].id: string`
+- Festlegungen: Bei JSON-Medientyp ohne `schema` erhält Body bzw. Response den Typ `any`; vorhandener Inhalt ohne JSON-Medientyp → `unknown` + `non_json` auch bei Responses („Medienwahl wie in 3.“). Schema-Tiefenlimit greift, wenn die Location mehr als 32 Segmente hat. Typkonflikt im allOf-Merge → `unknown (composite)` ohne Kinder. Doppelte Statusschlüssel nach Großschreibung (`2xx`/`2XX`): der erste gilt.
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
 Erledigte Schritte: S-05, S-06

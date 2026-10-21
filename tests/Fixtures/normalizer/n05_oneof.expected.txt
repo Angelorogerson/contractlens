@@ -1,0 +1,3 @@
+GET /pet: operation
+GET /pet › response.200: object, required
+GET /pet › response.200.pet: unknown (composite)

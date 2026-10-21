@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info: { title: Normalizer, version: "1" }
+paths:
+  /orders/{orderId}:
+    get:
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - { name: expand, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: object, required: [price], properties: { price: { type: number } } } }
+                  status: { type: string, enum: [paid, open] }

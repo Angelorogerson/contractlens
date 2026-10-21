@@ -1,0 +1,4 @@
+GET /items: operation
+GET /items › response.200: array, required
+GET /items › response.200[]: object, required
+GET /items › response.200[].id: string

@@ -1,0 +1,8 @@
+GET /orders/{}: operation
+GET /orders/{} › param.path.#1: string, required
+GET /orders/{} › param.query.expand: boolean
+GET /orders/{} › response.200: object, required
+GET /orders/{} › response.200.items: array, required
+GET /orders/{} › response.200.items[]: object, required
+GET /orders/{} › response.200.items[].price: number, required
+GET /orders/{} › response.200.status: string, enum="open"|"paid"

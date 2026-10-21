@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info: { title: Normalizer, version: "1" }
+paths:
+  /users:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/User' }
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string, readOnly: true }
+        password: { type: string, writeOnly: true }
+        name: { type: string }

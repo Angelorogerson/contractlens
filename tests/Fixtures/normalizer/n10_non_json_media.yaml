@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info: { title: Normalizer, version: "1" }
+paths:
+  /x:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema: { type: object }
+      responses:
+        "204": { description: no content }

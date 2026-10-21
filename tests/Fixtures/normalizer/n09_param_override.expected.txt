@@ -1,0 +1,3 @@
+GET /orders: operation
+GET /orders › param.query.limit: string
+GET /orders › response.200: response, required

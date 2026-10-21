@@ -1,0 +1,3 @@
+GET /a: operation
+GET /a › response.200: object, required
+GET /a › response.200.id: string

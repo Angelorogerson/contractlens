@@ -1,0 +1,4 @@
+GET /order: operation
+GET /order › response.200: object, required
+GET /order › response.200.id: string, required
+GET /order › response.200.total: number, required

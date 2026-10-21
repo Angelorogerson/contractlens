@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info: { title: Normalizer, version: "1" }
+paths:
+  /orders:
+    parameters:
+      - { name: limit, in: query, schema: { type: integer } }
+    get:
+      parameters:
+        - { name: limit, in: query, schema: { type: string } }
+      responses:
+        "200": { description: ok }

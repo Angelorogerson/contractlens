@@ -1,0 +1,4 @@
+GET /notes: operation
+GET /notes › response.200: object, required
+GET /notes › response.200.note: string|null
+GET /notes › response.200.x: string

@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: { title: Normalizer, version: "1" }
+paths:
+  /odd:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  a.b: { type: string }
+                  "c[d]": { type: string }
