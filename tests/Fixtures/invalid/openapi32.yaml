@@ -1,0 +1,7 @@
+openapi: 3.2.0
+info: { title: New, version: "1" }
+paths:
+  /x:
+    get:
+      responses:
+        "200": { description: ok }

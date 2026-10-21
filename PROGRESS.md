@@ -11,8 +11,9 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
 | S-04 | done | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10) |
 | S-05 | done | 2026-10-21 07:25 | 07:45 | 8922cce | |
-| S-07 | done | 2026-10-21 08:10 | 08:35 | (dieser Commit) | |
 | S-06 | done | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07 | done | 2026-10-21 08:10 | 08:35 | fe8765e | |
+| S-08 | done | 2026-10-21 08:35 | 08:50 | (dieser Commit) | |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -117,6 +118,13 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Festlegung: `json_decode` erhält `depth = maxDepth + 1`, weil PHP für 64 Verschachtelungsebenen `depth = 65` verlangt (gemessen). So gilt für JSON und YAML dieselbe Grenze (64 ok, 65 → `spec.limit.depth`); ein JSON-Tiefenfehler wird als Limit statt als Syntaxfehler gemeldet.
 - `ValidationIssue` und `SpecValidationException` sind schon hier vollständig angelegt (S-07 braucht das Issue `root_not_object`); S-08 nutzt sie unverändert.
 - Zusätzliche Tests über das Minimum hinaus: YAML-Tiefe > 64, JSON-Syntaxfehler ohne Zeile (E-13)
+
+### S-08 – 2026-10-21 08:50
+- Ungültige Fixtures angelegt: `swagger2.yaml`, `openapi32.yaml`, `external_ref.yaml`, `empty_paths.yaml`, `missing_ref.yaml`
+- Rot: `php artisan test --filter=SpecValidatorTest` → 15 Tests, 14 errors („not implemented“), 1 failure (Übersetzung fehlt)
+- Grün: 15 passed (105 assertions): V01–V11 je ein Fall, `test_stops_after_20_issues`, `test_issue_path_format`, `test_all_issue_keys_have_translations`, gültige 3.1-Spec
+- `composer test` → Pint OK, PHPStan 0 Fehler, 141 passed (39 incomplete)
+- Festlegungen: Der V08/V09-Pfad ist der Pfad des Objekts, das `$ref` enthält (wie im Beispiel 12.3.3); `#` allein gilt als V09. V11 nutzt bis S-09 eine private Kopie der Pfadregel im Validator (die Kopie in `Location` ist privat).
 
 ## Haltepunkt HP-2 – 2026-10-21 08:10
 Erledigte Schritte: S-05, S-06
