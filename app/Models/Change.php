@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use App\Domain\Spec\Diff\Severity;
+use Database\Factories\ChangeFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Gespeicherte Änderung. Heißt wie das Domain-VO App\Domain\Spec\Diff\Change (6.4.1).
+ *
+ * @property int $id
+ * @property int $comparison_id
+ * @property string $rule
+ * @property string $code
+ * @property Severity $severity
+ * @property string $location
+ * @property string $display_location
+ * @property array<string, mixed>|null $before
+ * @property array<string, mixed>|null $after
+ * @property Carbon|null $accepted_at
+ * @property string|null $accepted_reason
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['rule', 'code', 'severity', 'location', 'display_location', 'before', 'after', 'accepted_at', 'accepted_reason'])]
+class Change extends Model
+{
+    /** @use HasFactory<ChangeFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'severity' => Severity::class,
+            'before' => 'array',
+            'after' => 'array',
+            'accepted_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Comparison, $this>
+     */
+    public function comparison(): BelongsTo
+    {
+        return $this->belongsTo(Comparison::class);
+    }
+}

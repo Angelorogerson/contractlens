@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-14 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-15 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 | Schritt | Status | Beginn | Ende | Commit | Bemerkung |
@@ -19,7 +19,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-14 · Letzter Haltepunkt: –
 | S-11 | done | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3) |
 | S-12 | done | 2026-10-21 09:55 | 10:10 | 1082244 |  |
 | S-13 | done | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün |
-| S-14 | done | 2026-10-21 10:25 | 10:40 | (dieser Commit) | HP-3-Bericht |
+| S-14 | done | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht |
+| S-15 | done | 2026-10-21 10:40 | 11:05 | (dieser Commit) | AB-5, AB-6 |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -231,6 +232,14 @@ Abweichungen vom Playbook: keine neuen
 Offene Punkte / Fragen an dich: Kürzung nicht nötig (12/12 grün). Bitte prüfe die vom Agenten ergänzten Normalizer-Erwartungen (Liste unter S-10) und die Festlegung „Typ null → Art in `toLine`“ (S-05).
 Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu weiterhin HP-2 (`expected.json`).
 
+### S-15 – 2026-10-21 11:05
+- `php artisan make:migration` in der Reihenfolge apis, api_versions, comparisons, changes, consumers, consumer_usages
+- `php artisan migrate` → 6× DONE; `migrate:rollback --step=6` → 6× DONE; erneut `migrate` → DONE
+- Enums `VersionStatus`, `ComparisonStatus`; Models mit Fillable, Casts, Relationen; `User::apis()`; Slug nach E-07 (`random_int` über `[a-z0-9]`, bis zu 5 Wiederholungen, leerer Basis-Slug → `api`)
+- `php artisan test --filter=ModelRelationsTest` → 5 passed (4 Pflichtmethoden + Relationen)
+- `SHOW CREATE TABLE changes`: `before`/`after` als `longtext … COLLATE utf8mb4_bin … CHECK (json_valid(…))` (INFERENCE aus 7.1 bestätigt), `KEY changes_comparison_id_severity_index (comparison_id, severity)`, FK `ON DELETE CASCADE`, Tabelle `utf8mb4_unicode_ci`
+- `composer test` → Pint OK, PHPStan 0 Fehler, 205 Tests (196 passed, 9 skipped wegen AB-5)
+
 ## Offene Punkte
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
 - [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
@@ -242,3 +251,5 @@ Was du jetzt prüfen sollst: `tests/Fixtures/normalizer/*.expected.txt`, dazu we
 - AB-2 (S-00): MariaDB-Port 3307 statt 3306 (Port belegt) – freigegeben am 2026-10-21.
 - AB-3 (alle HP): Haltepunkte werden laut Anweisung des Menschen nicht als Stopp behandelt, sondern als Bericht protokolliert – freigegeben am 2026-10-21.
 - AB-4 (S-04): Das Kit liefert `.github/workflows/tests.yml` (SQLite, `composer setup`). Er würde nach der MariaDB-Umstellung immer scheitern und doppelt laufen. Ersetzt durch `ci.yml` (gleicher Zweck, Regel 1.6).
+- AB-5 (S-15): Das Kit aktiviert `Features::emailVerification()` und `User implements MustVerifyEmail`. E-04 legt fest, dass die E-Mail-Verifizierung aus bleibt (kein Mailserver; E2E Registrierung → Dashboard). Umgesetzt durch Auskommentieren in `config/fortify.php` (nicht im Schritt genannt) und Entfernen von `MustVerifyEmail` in `app/Models/User.php`. Folge: 9 Kit-Tests zur Verifizierung werden per `skipUnlessFortifyHas` übersprungen.
+- AB-6 (S-15): `consumer_usages.location_prefix` mit Kollation `utf8mb4_bin` statt `utf8mb4_unicode_ci`, weil Locations case-sensitiv sind (`/Orders` ≠ `/orders`, 8.5) und der Unique-Index sonst unterschiedliche Pfade als gleich ansähe.

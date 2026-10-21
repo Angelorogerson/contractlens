@@ -163,7 +163,7 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        Features::emailVerification(),
+        // Features::emailVerification(),  // E-04: E-Mail-Verifizierung bleibt aus (lokal kein Mailserver)
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
