@@ -1,12 +1,13 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-01 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 | Schritt | Status | Beginn | Ende | Commit | Bemerkung |
 |---|---|---|---|---|---|
 | S-00 | done | 2026-10-21 06:20 | 06:25 | – | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M) |
-| S-01 | done | 2026-10-21 06:28 | 06:45 | (dieser Commit) | |
+| S-01 | done | 2026-10-21 06:28 | 06:45 | 530e525 | |
+| S-02 | done | 2026-10-21 06:50 | 07:05 | (dieser Commit) | Port 3307 (AB-2) |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -54,9 +55,19 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - Kit liefert `.github/workflows/tests.yml` und `.github/dependabot.yml`
 - Wayfinder-Ausgaben (`resources/js/actions`, `routes`, `wayfinder`) sind im Kit gitignored und werden beim Build erzeugt
 
+### S-02 – 2026-10-21 07:05
+- `docker compose up -d --wait` → Container `contractlens-mariadb` Healthy (Compose liest `${DB_PASSWORD}` aus `.env`, kein `docker/.env.compose` nötig)
+- `docker compose ps` → `Up (healthy)`, `127.0.0.1:3307->3306/tcp`
+- `SHOW DATABASES` → contractlens, contractlens_e2e, contractlens_test (Init-Skript-Annahme [NV] bestätigt)
+- `php artisan migrate` → 5 Kit-Migrationen DONE; `migrate:status` → 5× Ran
+- `php artisan db:show` → MariaDB 11.8.9, Verbindung mariadb, Port 3307 ([NV] Befehl existiert)
+- `config/database.php` mariadb: charset utf8mb4, collation utf8mb4_unicode_ci
+- `.env.example` enthält keine Passwörter (DB_PASSWORD= / DB_ROOT_PASSWORD= leer)
+- `php artisan test` → 40 passed (noch SQLite)
+
 ## Offene Punkte
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)
-- [ ] OP-2 (S-00): Docker Desktop starten (Mensch), Voraussetzung für S-02
+- [x] OP-2 (S-00): Docker Desktop gestartet (vom Agenten per Start der App am 2026-10-21)
 
 ## Abweichungen
 - AB-1 (S-01): Projektwurzel ist `C:\Users\roger\OneDrive\Desktop\Pratikum\Testprojekt\ContractLens` statt `C:\dev\contractlens` (E-01) – vom Menschen im Auftrag vorgegeben. Empfehlung aus E-01: OneDrive-Synchronisierung für diesen Ordner pausieren.

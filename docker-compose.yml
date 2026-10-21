@@ -1,0 +1,23 @@
+services:
+  mariadb:
+    image: mariadb:11.8                    # E-05, Tag explizit (Q23)
+    container_name: contractlens-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: contractlens
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"  # nur lokal erreichbar
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro   # [NV] Init-Skripte, Prüfung per SHOW DATABASES
+    healthcheck:                            # [V] Q23
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+volumes:
+  mariadb-data:
