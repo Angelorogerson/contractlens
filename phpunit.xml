@@ -32,6 +32,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
-        <env name="CONTRACTLENS_FIXTURES_STRICT" value="false"/>
+        <env name="CONTRACTLENS_FIXTURES_STRICT" value="true"/>
     </php>
 </phpunit>

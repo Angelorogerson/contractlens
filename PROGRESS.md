@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-12 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-13 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 | Schritt | Status | Beginn | Ende | Commit | Bemerkung |
@@ -17,7 +17,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-12 · Letzter Haltepunkt: –
 | S-09 | done | 2026-10-21 08:50 | 09:05 | 7f1cef0 | |
 | S-10 | done | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3 |
 | S-11 | done | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3) |
-| S-12 | done | 2026-10-21 09:55 | 10:10 | (dieser Commit) |  |
+| S-12 | done | 2026-10-21 09:55 | 10:10 | 1082244 |  |
+| S-13 | done | 2026-10-21 10:10 | 10:25 | (dieser Commit) | 39/39 strikt grün |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -200,6 +201,16 @@ Was du jetzt prüfen sollst: Repo anlegen und pushen; Actions-Lauf beider PHP-Ve
 - `TypeCoverage::covers/comparable`, R05–R08 implementiert und in `DefaultRules` eingetragen
 - `php artisan test --filter="TypeCoverageTest|DiffEngineFixtureTest"` → 44 Tests: TypeCoverage 5 grün; Fixtures r01–r08 (24) + 2 Engine-Fälle grün, 13 incomplete, 0 failed
 - `composer test` → grün (176 passed, 13 incomplete)
+
+### S-13 – 2026-10-21 10:25
+- Rot: `php artisan test --filter=CascadeFilterTest` → 5 errors („Class … not found“)
+- `CascadeFilter` (Ursachen R01, R02, R05, R06, R07, R08, R12; echter Segment-Präfix) in `DiffEngine` eingesetzt; R09–R12 implementiert und registriert
+- `phpunit.xml`: `CONTRACTLENS_FIXTURES_STRICT=true`
+- `php artisan test --filter="CascadeFilterTest|DiffEngineFixtureTest"` → 44 passed: **39/39 Fixtures im strikten Modus grün** (DoD-3) + 5 CascadeFilter-Fälle
+- `_engine/demo_order_service` → exakt die 6 Änderungen aus 12.5, auch die Display-Locations stimmen (`GET /orders/{id} › param.header.x-tenant`, `…items[].price`, `…note`, `GET /orders › response.200[].status`, `GET /orders/{id} › response.404`, `GET /orders › param.query.limit`)
+- `grep -rlF 'Illuminate\' app/Domain/Spec` → keine Treffer (Domain framework-frei)
+- `composer test` → Pint OK, PHPStan 0 Fehler, 181 passed
+- Zeit seit S-11 (Beginn 09:40): ca. 45 min für alle 12 Regeln (Kürzungsregel 8/12 nicht nötig)
 
 ## Offene Punkte
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)

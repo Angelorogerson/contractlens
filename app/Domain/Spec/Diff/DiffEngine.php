@@ -35,8 +35,7 @@ final class DiffEngine
             }
         }
 
-        // Kaskadenfilter folgt in S-13; bis dahin Durchreicher.
-        return self::sort($changes);
+        return self::sort((new CascadeFilter)->filter($changes));
     }
 
     /**

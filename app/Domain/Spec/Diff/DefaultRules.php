@@ -12,6 +12,10 @@ use App\Domain\Spec\Diff\Rules\R05ParameterTypeChanged;
 use App\Domain\Spec\Diff\Rules\R06RequiredRequestFieldAdded;
 use App\Domain\Spec\Diff\Rules\R07ResponseFieldRemoved;
 use App\Domain\Spec\Diff\Rules\R08ResponseFieldTypeChanged;
+use App\Domain\Spec\Diff\Rules\R09ResponseFieldNoLongerRequired;
+use App\Domain\Spec\Diff\Rules\R10RequestEnumValueRemoved;
+use App\Domain\Spec\Diff\Rules\R11ResponseEnumValueAdded;
+use App\Domain\Spec\Diff\Rules\R12ResponseStatusRemoved;
 
 final class DefaultRules
 {
@@ -31,6 +35,10 @@ final class DefaultRules
             new R06RequiredRequestFieldAdded,
             new R07ResponseFieldRemoved,
             new R08ResponseFieldTypeChanged,
+            new R09ResponseFieldNoLongerRequired,
+            new R10RequestEnumValueRemoved,
+            new R11ResponseEnumValueAdded,
+            new R12ResponseStatusRemoved,
         ];
     }
 }
