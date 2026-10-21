@@ -393,7 +393,7 @@ Prüfergebnisse:
 - `pages/dashboard.tsx`: Kopf mit Summe „Offene Breaking Changes gesamt“, Button „API anlegen“, Empty State, Kartenraster 1/2/3 Spalten; Karte = Link mit API-Name, `VerdictBadge`, Label der letzten Version, Status „wartet/läuft“, „:count offene Breaking Changes“
 - `pages/apis/create.tsx` mit `useForm` und `post(store.url())` (Wayfinder), Feldfehler über `InputError`
 - Sichtprüfung: Demo-Karte „Order Service“ mit „Blockieren“ (Icon + Text) und „3 offene Breaking Changes“; Name „x“ → „Name muss mindestens 2 Zeichen lang sein.“ am Feld
-- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün, `composer test` grün (DashboardTest, CreateApiTest unverändert grün)
+- Prüfungen: build 0, types 0, `npm run check` pass, Vitest grün. **Befund:** Der Commit 5cf7f5e wurde versehentlich mit einem roten Test erstellt (`DemoLoginTest::test_disabled_by_default_returns_404` las `CONTRACTLENS_DEMO_LOGIN=true` aus der lokalen `.env`). Korrektur im Folge-Commit: `phpunit.xml` setzt `CONTRACTLENS_DEMO_LOGIN=false`; danach `composer test` → 294 Tests (285 passed, 9 skipped).
 
 ## Offene Punkte
 

@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="CONTRACTLENS_FIXTURES_STRICT" value="true"/>
+        <env name="CONTRACTLENS_DEMO_LOGIN" value="false"/>
     </php>
 </phpunit>
