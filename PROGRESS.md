@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-21 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-22 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -27,7 +27,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-21 · Letzter Haltepunkt: –
 | S-18 | done | 2026-10-21 11:55 | 12:40 | 40531fe |  |
 | S-19 | done | 2026-10-21 12:40 | 13:15 | c9d2b1a |  |
 | S-20 | done | 2026-10-21 13:15 | 13:50 | 7f132a8 |  |
-| S-21 | done | 2026-10-21 13:50 | 14:10 | (dieser Commit) |  |
+| S-21 | done | 2026-10-21 13:50 | 14:10 | 335c452 |  |
+| S-22 | done | 2026-10-21 14:10 | 14:40 | (dieser Commit) | AB-8 |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -320,6 +321,17 @@ Prüfergebnisse:
 - `composer test` → 280 Tests (271 passed, 9 skipped)
 - Festlegung: Der Fehlschlag der Transaktion wird im Test über ein `User::deleting`-Ereignis ausgelöst, das eine Ausnahme wirft (statt eines DB-Mocks, der `RefreshDatabase` stören würde).
 
+### S-22 – 2026-10-21 14:40
+- Fixtures `tests/Fixtures/invalid/marker.yaml` (Marker in `info.description`, Pfad, Response-Beschreibung, Feldname) und `marker_broken.yaml` (Syntaxfehler in der Zeile mit Marker)
+- `php artisan test --filter="SpecLoggingTest|RateLimitTest|PrivateStorageTest|LoginThrottleTest|CsrfTest"` → 6 passed
+  - SpecLoggingTest: Queue `database`, Worker `queue:work --stop-when-empty`; Analyse v1, Vergleich v1→v2 (Änderung an der Marker-Location), kaputte Datei im Job → `failed`; Logs enthalten `version.parsed`, `comparison.done`, `version.failed`, aber nie `CLMARKER-7f3a`; `failed_jobs.exception` ohne Marker
+  - RateLimitTest: 10 Uploads → 302, der 11. → 429; Limit gilt je Nutzer
+  - LoginThrottleTest: 5 Fehlversuche → Feldfehler, der 6. → **429** (Kit-Verhalten: Fortify-Middleware `throttle:login`, 5/min je E-Mail+IP)
+  - CsrfTest: [NV] geklärt – Laravel 13 nutzt `Illuminate\Foundation\Http\Middleware\PreventRequestForgery`, die Prüfung entfällt nur bei `env === testing`. Weg 2 (Umgebung im Test auf `local` setzen) → POST ohne Token → 419
+  - PrivateStorageTest: Datei unter `storage/app/private/specs/<uuid>.yaml`, `GET /storage/specs/<name>` → 404
+- Befund (Lücke im Scope von 11.10): Das Kit setzt für die Disk `local` `'serve' => true`, wodurch Laravel `GET/PUT /storage/{path}` für private Dateien registriert. In `config/filesystems.php` auf `false` gesetzt (AB-8); `route:list --path=storage` → keine Routen
+- `composer test` → 286 Tests (277 passed, 9 skipped); `npm run build` → Exit 0
+
 ## Offene Punkte
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
@@ -336,3 +348,4 @@ Prüfergebnisse:
 - AB-5 (S-15): Das Kit aktiviert `Features::emailVerification()` und `User implements MustVerifyEmail`. E-04 legt fest, dass die E-Mail-Verifizierung aus bleibt (kein Mailserver; E2E Registrierung → Dashboard). Umgesetzt durch Auskommentieren in `config/fortify.php` (nicht im Schritt genannt) und Entfernen von `MustVerifyEmail` in `app/Models/User.php`. Folge: 9 Kit-Tests zur Verifizierung werden per `skipUnlessFortifyHas` übersprungen.
 - AB-6 (S-15): `consumer_usages.location_prefix` mit Kollation `utf8mb4_bin` statt `utf8mb4_unicode_ci`, weil Locations case-sensitiv sind (`/Orders` ≠ `/orders`, 8.5) und der Unique-Index sonst unterschiedliche Pfade als gleich ansähe.
 - AB-7 (S-16): `vite.config.ts` (Kit) geändert: Formatter ignoriert Fixtures, Demo-Specs und die Playbook-Kopie, damit `npm run check` grün ist und die Dateien byte-genau bleiben.
+- AB-8 (S-22): `config/filesystems.php` (Kit) geändert: `disks.local.serve = false`. Das Kit lieferte private Dateien über `/storage/{path}` aus (signierte URLs, auch PUT-Upload); 11.10 verlangt „kein Download-Link auf Rohdateien“.

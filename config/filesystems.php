@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,   // 11.10: keine Auslieferung privater Spezifikationen über /storage/{path}
             'throw' => false,
             'report' => false,
         ],

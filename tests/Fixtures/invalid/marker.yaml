@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: Marker
+  version: "1"
+  description: CLMARKER-7f3a
+paths:
+  /CLMARKER-7f3a:
+    get:
+      responses:
+        "200":
+          description: CLMARKER-7f3a
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  CLMARKER-7f3a: { type: string }
+  /orders:
+    get:
+      responses:
+        "200": { description: ok }
