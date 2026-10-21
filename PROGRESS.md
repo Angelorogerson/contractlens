@@ -9,7 +9,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 | S-01 | done | 2026-10-21 06:28 | 06:45 | 530e525 | |
 | S-02 | done | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2) |
 | S-03 | done | 2026-10-21 07:05 | 07:20 | 93972c9 | |
-| S-04 | done | 2026-10-21 07:20 | 07:25 | (dieser Commit) | HP-1-Bericht geschrieben; Push offen (F-10) |
+| S-04 | done | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10) |
+| S-05 | done | 2026-10-21 07:25 | 07:45 | (dieser Commit) | |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -85,6 +86,14 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `git check-ignore -v .env.e2e` → `.gitignore:45:.env.*	.env.e2e`
 - `git status --short` → keine `.env`-Datei
 - `.github/workflows/ci.yml` nach 12.7 angelegt; Kit-Workflow `tests.yml` entfernt (AB-4)
+
+### S-05 – 2026-10-21 07:45
+- Rot-Lauf vor der Implementierung: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 Tests, 25 errors + 1 failure, Meldung „Class "App\Domain\Spec\Model\Location" not found“ u. ä.
+- Grün: `php artisan test --filter="LocationTest|FingerprintsTest"` → 26 passed (51 assertions); `LocationTest` 20 Fälle, `FingerprintsTest` 6 Fälle
+- `composer test` → Pint OK, PHPStan 0 Fehler, 70 passed
+- `grep -rlF 'Illuminate\' app/Domain` → keine Treffer
+- Festlegung des Agenten (zur Prüfung an HP-2/HP-3): `Fingerprint::toLine` schreibt bei `type = null` die Art (`operation` bzw. `response` bei Responses ohne Inhalt), passend zum Beispiel `GET /orders/{}: operation` aus 8.4.2; `, required` entfällt nur bei `operation`.
+- Festlegung: `Location::normalizeInput` akzeptiert als Abschnitt `param`, `param.<in>`, `param.<in>.<name>`, `request…`, `response`, `response.<status>…` (virtuelle Gruppen aus 10.4.7 eingeschlossen).
 
 ## Haltepunkt HP-1 – 2026-10-21 07:25
 Erledigte Schritte: S-00 … S-04
