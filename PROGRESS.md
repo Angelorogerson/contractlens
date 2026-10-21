@@ -1,6 +1,6 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-20 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-21 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
@@ -26,7 +26,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-20 · Letzter Haltepunkt: –
 | S-17 | done | 2026-10-21 11:35 | 11:55 | a0525d4 |  |
 | S-18 | done | 2026-10-21 11:55 | 12:40 | 40531fe |  |
 | S-19 | done | 2026-10-21 12:40 | 13:15 | c9d2b1a |  |
-| S-20 | done | 2026-10-21 13:15 | 13:50 | (dieser Commit) |  |
+| S-20 | done | 2026-10-21 13:15 | 13:50 | 7f132a8 |  |
+| S-21 | done | 2026-10-21 13:50 | 14:10 | (dieser Commit) |  |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -312,6 +313,12 @@ Prüfergebnisse:
 - `php artisan test --filter="ConsumerTest|ApiTreeTest"` → 10 passed: CRUD, Minimierung, Demo-Urteil `review` → `block` nach Speichern des Mobile-Präfixes, ungültiger Präfix → Fehler `prefixes.1`, 501 Präfixe → Fehler, Namen eindeutig je API; Baum: Wurzeln = Operationen, virtuelle Gruppen, Suche max. 50 + `truncated`, keine geparste Version → `{"version": null, "nodes": []}`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 275 Tests (266 passed, 9 skipped)
 - Festlegungen: Auch das Anlegen eines Consumers löst die Neuberechnung aus (die Consumer-Anzahl fließt nach E-30 ins Urteil ein). Parameter-Knoten tragen den Originalnamen als Label. Suchtreffer enthalten keine virtuellen Gruppen. `q` mit weniger als 2 Zeichen → 422.
+
+### S-21 – 2026-10-21 14:10
+- `AccountExportService` (Struktur aus S-21, `spec_raw` = Dateiinhalt bzw. `null`), `AccountExportController` (`streamDownload`, `contractlens-export-<YYYY-MM-DD>.json`), Route `settings.export` (`auth`, `throttle:5,1`) in `routes/settings.php`, `AccountDeletionService` (Pfade sammeln → Transaktion → Dateien löschen), Kit-`ProfileController@destroy` ruft den Service auf (Logout/Session wie im Kit)
+- `php artisan test --filter="AccountExportTest|AccountDeletionTest|ProfileUpdateTest"` → 10 passed (Export nur eigene Daten, ohne `password`/`token_hash`/2FA/Passkeys/Fingerprints; `spec_raw` vorhanden, fehlende Datei → `null`; Löschen entfernt alle Zeilen der Nutzerin und ihre Dateien, fremde bleiben; scheitert die Transaktion, bleiben Daten und Dateien erhalten; Kit-Tests zum Profil-Löschen grün)
+- `composer test` → 280 Tests (271 passed, 9 skipped)
+- Festlegung: Der Fehlschlag der Transaktion wird im Test über ein `User::deleting`-Ereignis ausgelöst, das eine Ausnahme wirft (statt eines DB-Mocks, der `RefreshDatabase` stören würde).
 
 ## Offene Punkte
 

@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\Api;
+use App\Models\ApiVersion;
+use App\Models\Change;
+use App\Models\Comparison;
+use App\Models\Consumer;
+use App\Models\User;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Konto-Export (E-43): Metadaten und Rohtext der eigenen Spezifikationen,
+ * ohne Passwörter, Tokens, 2FA-/Passkey-Daten und Hashes von Geheimnissen.
+ */
+final class AccountExportService
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function export(User $user): array
+    {
+        $apis = $user->apis()
+            ->with(['versions' => fn ($q) => $q->orderBy('id'), 'consumers.usages', 'comparisons' => fn ($q) => $q->orderBy('id'), 'comparisons.base', 'comparisons.target', 'comparisons.changes'])
+            ->orderBy('id')
+            ->get();
+
+        return [
+            'exported_at' => now()->toIso8601String(),
+            'user' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'created_at' => $user->created_at?->toIso8601String(),
+            ],
+            'apis' => $apis->map(fn (Api $api): array => [
+                'name' => $api->name,
+                'slug' => $api->slug,
+                'description' => $api->description,
+                'created_at' => $api->created_at?->toIso8601String(),
+                'versions' => $api->versions->map(fn (ApiVersion $v): array => [
+                    'label' => $v->label,
+                    'status' => $v->status->value,
+                    'openapi_version' => $v->openapi_version,
+                    'spec_hash' => $v->spec_hash,
+                    'created_at' => $v->created_at?->toIso8601String(),
+                    'spec_raw' => Storage::disk('local')->exists($v->storage_path) ? Storage::disk('local')->get($v->storage_path) : null,
+                ])->values()->all(),
+                'consumers' => $api->consumers->map(fn (Consumer $c): array => [
+                    'name' => $c->name,
+                    'contact_note' => $c->contact_note,
+                    'usages' => $c->usages->pluck('location_prefix')->values()->all(),
+                ])->values()->all(),
+                'comparisons' => $api->comparisons->map(fn (Comparison $c): array => [
+                    'base_label' => $c->base->label,
+                    'target_label' => $c->target->label,
+                    'status' => $c->status->value,
+                    'verdict' => $c->verdict?->value,
+                    'breaking_count' => $c->breaking_count,
+                    'potential_count' => $c->potential_count,
+                    'changes' => $c->changes->sortBy('id')->map(fn (Change $ch): array => [
+                        'code' => $ch->code,
+                        'rule' => $ch->rule,
+                        'severity' => $ch->severity->value,
+                        'location' => $ch->location,
+                        'display_location' => $ch->display_location,
+                        'before' => $ch->before,
+                        'after' => $ch->after,
+                        'accepted_at' => $ch->accepted_at?->toIso8601String(),
+                        'accepted_reason' => $ch->accepted_reason,
+                    ])->values()->all(),
+                ])->values()->all(),
+            ])->values()->all(),
+        ];
+    }
+}
