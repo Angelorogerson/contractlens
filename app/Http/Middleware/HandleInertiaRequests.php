@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Api;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +45,24 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // UI-1: eigene APIs in der Sidebar, max. 20, danach „Alle anzeigen“ → Dashboard
+            'sidebarApis' => fn (): array => $this->sidebarApis($request)->take(20)->values()->all(),
+            'sidebarApisMore' => fn (): bool => $this->sidebarApis($request)->count() > 20,
         ];
+    }
+
+    /**
+     * @return Collection<int, array{name: string, slug: string}>
+     */
+    private function sidebarApis(Request $request): Collection
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            return collect();
+        }
+
+        return $user->apis()->orderBy('name')->limit(21)->get(['name', 'slug'])
+            ->map(fn (Api $api): array => ['name' => $api->name, 'slug' => $api->slug]);
     }
 }

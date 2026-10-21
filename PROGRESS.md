@@ -1,35 +1,36 @@
 # PROGRESS – ContractLens
 
-Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-23 · Letzter Haltepunkt: –
+Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-24 · Letzter Haltepunkt: –
 
 ## Schrittstatus
 
-| Schritt | Status | Beginn           | Ende  | Commit  | Bemerkung                                                                                    |
-| ------- | ------ | ---------------- | ----- | ------- | -------------------------------------------------------------------------------------------- |
-| S-00    | done   | 2026-10-21 06:20 | 06:25 | –       | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
-| S-01    | done   | 2026-10-21 06:28 | 06:45 | 530e525 |                                                                                              |
-| S-02    | done   | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2)                                                                             |
-| S-03    | done   | 2026-10-21 07:05 | 07:20 | 93972c9 |                                                                                              |
-| S-04    | done   | 2026-10-21 07:20 | 07:25 | ff06602 | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
-| S-05    | done   | 2026-10-21 07:25 | 07:45 | 8922cce |                                                                                              |
-| S-06    | done   | 2026-10-21 07:45 | 08:10 | 570799b | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
-| S-07    | done   | 2026-10-21 08:10 | 08:35 | fe8765e |                                                                                              |
-| S-08    | done   | 2026-10-21 08:35 | 08:50 | 6c80469 |                                                                                              |
-| S-09    | done   | 2026-10-21 08:50 | 09:05 | 7f1cef0 |                                                                                              |
-| S-10    | done   | 2026-10-21 09:05 | 09:40 | 0fa7738 | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
-| S-11    | done   | 2026-10-21 09:40 | 09:55 | 08b2139 | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
-| S-12    | done   | 2026-10-21 09:55 | 10:10 | 1082244 |                                                                                              |
-| S-13    | done   | 2026-10-21 10:10 | 10:25 | 933dbed | 39/39 strikt grün                                                                            |
-| S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675 | HP-3-Bericht                                                                                 |
-| S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8 | AB-5, AB-6                                                                                   |
-| S-16 | done | 2026-10-21 11:05 | 11:35 | 7bc744a | Limiter uploads vorgezogen; AB-7 |
-| S-17 | done | 2026-10-21 11:35 | 11:55 | a0525d4 |  |
-| S-18 | done | 2026-10-21 11:55 | 12:40 | 40531fe |  |
-| S-19 | done | 2026-10-21 12:40 | 13:15 | c9d2b1a |  |
-| S-20 | done | 2026-10-21 13:15 | 13:50 | 7f132a8 |  |
-| S-21 | done | 2026-10-21 13:50 | 14:10 | 335c452 |  |
-| S-22 | done | 2026-10-21 14:10 | 14:40 | 89b36e6 | AB-8 |
-| S-23 | done | 2026-10-21 14:40 | 15:05 | (dieser Commit) | HP-4-Bericht; AB-9 |
+| Schritt | Status | Beginn           | Ende  | Commit          | Bemerkung                                                                                    |
+| ------- | ------ | ---------------- | ----- | --------------- | -------------------------------------------------------------------------------------------- |
+| S-00    | done   | 2026-10-21 06:20 | 06:25 | –               | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M)                 |
+| S-01    | done   | 2026-10-21 06:28 | 06:45 | 530e525         |                                                                                              |
+| S-02    | done   | 2026-10-21 06:50 | 07:05 | b6f83ba         | Port 3307 (AB-2)                                                                             |
+| S-03    | done   | 2026-10-21 07:05 | 07:20 | 93972c9         |                                                                                              |
+| S-04    | done   | 2026-10-21 07:20 | 07:25 | ff06602         | HP-1-Bericht geschrieben; Push offen (F-10)                                                  |
+| S-05    | done   | 2026-10-21 07:25 | 07:45 | 8922cce         |                                                                                              |
+| S-06    | done   | 2026-10-21 07:45 | 08:10 | 570799b         | roter Commit `test(red)`; HP-2-Bericht, Prüfung der `expected.json` durch den Menschen offen |
+| S-07    | done   | 2026-10-21 08:10 | 08:35 | fe8765e         |                                                                                              |
+| S-08    | done   | 2026-10-21 08:35 | 08:50 | 6c80469         |                                                                                              |
+| S-09    | done   | 2026-10-21 08:50 | 09:05 | 7f1cef0         |                                                                                              |
+| S-10    | done   | 2026-10-21 09:05 | 09:40 | 0fa7738         | vom Agenten ergänzte Normalizer-Zeilen zur Prüfung an HP-3                                   |
+| S-11    | done   | 2026-10-21 09:40 | 09:55 | 08b2139         | Beginn Etappe D (Zeitmessung für HP-3)                                                       |
+| S-12    | done   | 2026-10-21 09:55 | 10:10 | 1082244         |                                                                                              |
+| S-13    | done   | 2026-10-21 10:10 | 10:25 | 933dbed         | 39/39 strikt grün                                                                            |
+| S-14    | done   | 2026-10-21 10:25 | 10:40 | c571675         | HP-3-Bericht                                                                                 |
+| S-15    | done   | 2026-10-21 10:40 | 11:05 | 9c466d8         | AB-5, AB-6                                                                                   |
+| S-16    | done   | 2026-10-21 11:05 | 11:35 | 7bc744a         | Limiter uploads vorgezogen; AB-7                                                             |
+| S-17    | done   | 2026-10-21 11:35 | 11:55 | a0525d4         |                                                                                              |
+| S-18    | done   | 2026-10-21 11:55 | 12:40 | 40531fe         |                                                                                              |
+| S-19    | done   | 2026-10-21 12:40 | 13:15 | c9d2b1a         |                                                                                              |
+| S-20    | done   | 2026-10-21 13:15 | 13:50 | 7f132a8         |                                                                                              |
+| S-21    | done   | 2026-10-21 13:50 | 14:10 | 335c452         |                                                                                              |
+| S-22    | done   | 2026-10-21 14:10 | 14:40 | 89b36e6         | AB-8                                                                                         |
+| S-23    | done   | 2026-10-21 14:40 | 15:05 | e143ca5         | HP-4-Bericht; AB-9                                                                           |
+| S-24    | done   | 2026-10-21 15:05 | 15:55 | (dieser Commit) | AB-10                                                                                        |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -287,11 +288,13 @@ Prüfergebnisse:
 - `composer test` → Pint OK, PHPStan 0 Fehler, 231 Tests (222 passed, 9 skipped)
 
 ### S-17 – 2026-10-21 11:55
+
 - `StoreApiRequest`, `ApiController@create/@store` (Flash `toast` per `Inertia::flash`, 303 → `apis.show`), `DashboardController@index` (eager `latestVersion`/`latestComparison` mit `latestOfMany('id')`), Route `dashboard` auf den Controller umgestellt, `lang/de/contractlens.php`
 - `php artisan test --filter="CreateApiTest|DashboardTest"` → 8 passed (CreateApiTest 4, Apis\DashboardTest 2, Kit-DashboardTest 2 – Kit-Test bleibt unverändert grün)
 - `composer test` → 237 Tests (228 passed, 9 skipped)
 
 ### S-18 – 2026-10-21 12:40
+
 - `SpecLog` (Positivliste 6.4.4), `SpecAnalysisService` (`validateOnly`, `analyze`, `messages()` für „Zeile N: …“/„<pfad>: …“), `AnalysisResult`, `UploadedSpec`, `SpecUploadService`, `StoreVersionRequest` (Regeln 9.2 + `after()`), `VersionController@store`, `AnalyzeVersionJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `fail()` bei `SpecException`, `failed()`-Hook überschreibt eine fachliche Meldung nicht), leerer `CompareVersionsJob`
 - [V] `Illuminate\Queue\Attributes\Tries`/`Timeout` existieren in Laravel 13.38 (`vendor/…/Queue/Attributes`)
 - Rate Limiter `uploads` stand bereits seit S-16 im `AppServiceProvider`
@@ -303,6 +306,7 @@ Prüfergebnisse:
 - Festlegungen: JSON-Syntaxfehler zeigen „Zeile unbekannt: JSON-Syntaxfehler (…)“ (E-13). Kollidiert der Unique-Index trotz Vorprüfung, wird die Datei gelöscht und je nach Ursache `spec.upload.duplicate` bzw. der Label-Fehler gemeldet.
 
 ### S-19 – 2026-10-21 13:15
+
 - `ComparisonService::run` (Domain-Change → Model-Change in einer Transaktion), `ComparisonVerdictService` (`refresh`, `refreshApi` für E-34, `evaluate` ohne Speichern, `impactFor`), `CompareVersionsJob` (`#[Tries(1)]`, `#[Timeout(120)]`, `failed()`), Props für `apis/show`, `comparisons/show`, `comparisons/impact`; `config('contractlens.features.*')` (alle false); Text `contractlens.comparison.unexpected`
 - Test-Helfer `tests/Feature/Concerns/CreatesDemoData.php` (Demo-API, Upload über `SpecUploadService`, Demo-Consumer)
 - `php artisan test --filter="CompareVersionsJobTest|ComparisonPageTest|ApiShowTest"` → 10 passed: Demo ergibt 6 Changes (R03, R08, R07, R11, R12, R05), `verdict=block`, `breaking_count=3`, `potential_count=2`; Matrix Mobile-App → R03, R08, Web-Shop → R11, R05; Banner `{breaking: 2, consumers: 1, potential: 2}`; `pendingSince` nach `travel(31)` gesetzt; kein `fingerprints` im Seiten-JSON
@@ -311,29 +315,33 @@ Prüfergebnisse:
 - Festlegungen: `banner` ist `null`, solange der Vergleich nicht `done` ist; `matrix` wird als JSON-Objekt Consumer-ID → Change-IDs geliefert (auch Consumer ohne Treffer mit `[]`); die Konfigurationsschlüssel heißen `features.accept|changelog|ai_notes|ci`, die Prop `features.aiNotes`.
 
 ### S-20 – 2026-10-21 13:50
+
 - `StoreConsumerRequest`/`UpdateConsumerRequest` (Präfixe über `Location::normalizeInput`, Fehler am Feld `prefixes.<i>`, max. 500), `ConsumerUsageService::sync/minimize`, `ConsumerController` (store/edit/update/destroy, jeweils `refreshApi` nach E-34), `ApiTreeService` (`roots`, `children`, `search`, `parentOf` mit virtuellen Gruppen), `ApiTreeController`
 - `php artisan test --filter="ConsumerTest|ApiTreeTest"` → 10 passed: CRUD, Minimierung, Demo-Urteil `review` → `block` nach Speichern des Mobile-Präfixes, ungültiger Präfix → Fehler `prefixes.1`, 501 Präfixe → Fehler, Namen eindeutig je API; Baum: Wurzeln = Operationen, virtuelle Gruppen, Suche max. 50 + `truncated`, keine geparste Version → `{"version": null, "nodes": []}`
 - `composer test` → Pint OK, PHPStan 0 Fehler, 275 Tests (266 passed, 9 skipped)
 - Festlegungen: Auch das Anlegen eines Consumers löst die Neuberechnung aus (die Consumer-Anzahl fließt nach E-30 ins Urteil ein). Parameter-Knoten tragen den Originalnamen als Label. Suchtreffer enthalten keine virtuellen Gruppen. `q` mit weniger als 2 Zeichen → 422.
 
 ### S-21 – 2026-10-21 14:10
+
 - `AccountExportService` (Struktur aus S-21, `spec_raw` = Dateiinhalt bzw. `null`), `AccountExportController` (`streamDownload`, `contractlens-export-<YYYY-MM-DD>.json`), Route `settings.export` (`auth`, `throttle:5,1`) in `routes/settings.php`, `AccountDeletionService` (Pfade sammeln → Transaktion → Dateien löschen), Kit-`ProfileController@destroy` ruft den Service auf (Logout/Session wie im Kit)
 - `php artisan test --filter="AccountExportTest|AccountDeletionTest|ProfileUpdateTest"` → 10 passed (Export nur eigene Daten, ohne `password`/`token_hash`/2FA/Passkeys/Fingerprints; `spec_raw` vorhanden, fehlende Datei → `null`; Löschen entfernt alle Zeilen der Nutzerin und ihre Dateien, fremde bleiben; scheitert die Transaktion, bleiben Daten und Dateien erhalten; Kit-Tests zum Profil-Löschen grün)
 - `composer test` → 280 Tests (271 passed, 9 skipped)
 - Festlegung: Der Fehlschlag der Transaktion wird im Test über ein `User::deleting`-Ereignis ausgelöst, das eine Ausnahme wirft (statt eines DB-Mocks, der `RefreshDatabase` stören würde).
 
 ### S-22 – 2026-10-21 14:40
+
 - Fixtures `tests/Fixtures/invalid/marker.yaml` (Marker in `info.description`, Pfad, Response-Beschreibung, Feldname) und `marker_broken.yaml` (Syntaxfehler in der Zeile mit Marker)
 - `php artisan test --filter="SpecLoggingTest|RateLimitTest|PrivateStorageTest|LoginThrottleTest|CsrfTest"` → 6 passed
-  - SpecLoggingTest: Queue `database`, Worker `queue:work --stop-when-empty`; Analyse v1, Vergleich v1→v2 (Änderung an der Marker-Location), kaputte Datei im Job → `failed`; Logs enthalten `version.parsed`, `comparison.done`, `version.failed`, aber nie `CLMARKER-7f3a`; `failed_jobs.exception` ohne Marker
-  - RateLimitTest: 10 Uploads → 302, der 11. → 429; Limit gilt je Nutzer
-  - LoginThrottleTest: 5 Fehlversuche → Feldfehler, der 6. → **429** (Kit-Verhalten: Fortify-Middleware `throttle:login`, 5/min je E-Mail+IP)
-  - CsrfTest: [NV] geklärt – Laravel 13 nutzt `Illuminate\Foundation\Http\Middleware\PreventRequestForgery`, die Prüfung entfällt nur bei `env === testing`. Weg 2 (Umgebung im Test auf `local` setzen) → POST ohne Token → 419
-  - PrivateStorageTest: Datei unter `storage/app/private/specs/<uuid>.yaml`, `GET /storage/specs/<name>` → 404
+    - SpecLoggingTest: Queue `database`, Worker `queue:work --stop-when-empty`; Analyse v1, Vergleich v1→v2 (Änderung an der Marker-Location), kaputte Datei im Job → `failed`; Logs enthalten `version.parsed`, `comparison.done`, `version.failed`, aber nie `CLMARKER-7f3a`; `failed_jobs.exception` ohne Marker
+    - RateLimitTest: 10 Uploads → 302, der 11. → 429; Limit gilt je Nutzer
+    - LoginThrottleTest: 5 Fehlversuche → Feldfehler, der 6. → **429** (Kit-Verhalten: Fortify-Middleware `throttle:login`, 5/min je E-Mail+IP)
+    - CsrfTest: [NV] geklärt – Laravel 13 nutzt `Illuminate\Foundation\Http\Middleware\PreventRequestForgery`, die Prüfung entfällt nur bei `env === testing`. Weg 2 (Umgebung im Test auf `local` setzen) → POST ohne Token → 419
+    - PrivateStorageTest: Datei unter `storage/app/private/specs/<uuid>.yaml`, `GET /storage/specs/<name>` → 404
 - Befund (Lücke im Scope von 11.10): Das Kit setzt für die Disk `local` `'serve' => true`, wodurch Laravel `GET/PUT /storage/{path}` für private Dateien registriert. In `config/filesystems.php` auf `false` gesetzt (AB-8); `route:list --path=storage` → keine Routen
 - `composer test` → 286 Tests (277 passed, 9 skipped); `npm run build` → Exit 0
 
 ### S-23 – 2026-10-21 15:05
+
 - `DemoSeeder` (Queue lokal auf `sync`, idempotent über `AccountDeletionService`, Upload über `SpecUploadService`, Consumer über `ConsumerUsageService`), `DatabaseSeeder` ruft nur noch `DemoSeeder` auf, `DemoLoginController` (E-39) und Route `POST /demo-login` (`guest`, `throttle:10,1`)
 - Befund: Der Kit-`DatabaseSeeder` nutzte `WithoutModelEvents` (unterdrückt das `creating`-Ereignis für den Slug) und legte `test@example.com` mit dem Passwort `password` an (widerspricht E-39). Ersetzt (AB-9).
 - `php artisan test --filter="DemoSeederTest|DemoLoginTest"` → 6 passed (Seeder zweimal, `block`, 6 Changes, Mobile-App → R03/R08, Kopien byte-gleich; Demo-Login ohne Flag 404, mit Flag + `local` → 303 `/dashboard`, mit Flag in `production` → 404, ohne Demo-Nutzer → 404)
@@ -342,15 +350,30 @@ Prüfergebnisse:
 - `composer test` → 292 Tests (283 passed, 9 skipped)
 
 ## Haltepunkt HP-4 – 2026-10-21 15:05
+
 Erledigte Schritte: S-15 … S-23
 Prüfergebnisse:
+
 - `composer test` → Pint OK, PHPStan 0 Fehler, 292 Tests (283 passed, 9 skipped wegen AB-5)
 - `php artisan migrate:fresh --seed` → Urteil `block`
 - Upload → Analyse → Vergleich per Queue mit Worker: S-18/S-19-Proben (`parsed`, `done/block`), Fehlschlag sichtbar in UI-Daten und `queue:failed`
 - Isolation: `ApiIsolationTest` (26 Fälle) grün
-Abweichungen vom Playbook: AB-5 … AB-9 (siehe unten)
-Offene Punkte / Fragen an dich: keine Entscheidung nötig. Hinweis: In der Entwicklungs-DB steht nach der Probe eine Version „kaputt“ an der Demo-API; `php artisan migrate:fresh --seed` stellt die saubere Demo wieder her.
-Was du jetzt prüfen sollst: 1. `composer test` im eigenen Terminal. 2. `php artisan migrate:fresh --seed`. 3. Optional die Queue-Probe mit laufendem `php artisan queue:work`. 4. Bericht und Testliste lesen.
+  Abweichungen vom Playbook: AB-5 … AB-9 (siehe unten)
+  Offene Punkte / Fragen an dich: keine Entscheidung nötig. Hinweis: In der Entwicklungs-DB steht nach der Probe eine Version „kaputt“ an der Demo-API; `php artisan migrate:fresh --seed` stellt die saubere Demo wieder her.
+  Was du jetzt prüfen sollst: 1. `composer test` im eigenen Terminal. 2. `php artisan migrate:fresh --seed`. 3. Optional die Queue-Probe mit laufendem `php artisan queue:work`. 4. Bericht und Testliste lesen.
+
+### S-24 – 2026-10-21 15:55
+
+- `npm install -D vitest` scheiterte (ERESOLVE): `vite-plus@0.3.0` (Kit) bringt `@vitest/browser-preview@4.1.11` mit Peer `vitest@4.1.11`; Vitest 5 lässt sich daneben nicht auflösen → `vitest@4.1.11` installiert (AB-10); `vitest.config.ts` mit Alias `@` und `environment: 'node'`; Skript `test:js`
+- Rot `location.test.ts` (Implementierung kurz ausgeblendet) → „Cannot find module './location'“; danach grün
+- `resources/js/lib/{location,severity,change-filter}.ts` + Tests, `resources/js/i18n/{de,index}.ts` + `i18n.test.ts`, `resources/js/types/contractlens.d.ts`, 13 Komponenten unter `components/contractlens/` (Severity/Verdict-Badge, VerdictBanner, EmptyState, StatusStepper, SkeletonList, CodeBlock, Dropzone, FilterChips, ConfirmDialog, CopyButton, WorkerHint, `breadcrumbsCl`)
+- Tokens in `resources/css/app.css` nach 10.2 (Primär Indigo, Ring, Schweregrade hell/dunkel, `@theme inline`, `prefers-reduced-motion`); Kit-Variablen hießen wie erwartet (`--primary`, `--ring`, `--font-sans` in `@theme`)
+- Web-Font entfernt: `bunny('Instrument Sans')` aus `vite.config.ts` und `@fonts` aus `app.blade.php` (Bunny Fonts = Fremdhost, UI-5)
+- Sidebar: Dashboard, eigene APIs (`sidebarApis`, max. 20, danach „Alle anzeigen“ über `sidebarApisMore`), Einstellungen; Kit-Fußlinks (GitHub, Laravel-Doku) entfernt
+- Toast: Kit liefert `sonner` + `use-flash-toast` (liest `flash.toast`) – keine eigene Komponente nötig
+- [NV] `@theme inline`: Build enthält `--color-severity-breaking:var(--severity-breaking)` → funktioniert; `--color-indigo-600` wird ausgegeben
+- Prüfungen: `npm run build` → 0; `npm run types:check` → 0; `npm run check` → pass (Format + Lint); `npx vitest run` → 4 Dateien, 29 Tests; Font-Prüfung im Build-CSS → keine Treffer für `fonts.`/`bunny`; `composer test` → 293 Tests (284 passed, 9 skipped) inkl. `DashboardTest::test_sidebar_apis_are_shared`
+- Festlegung: `breadcrumbsCl()` ist eine Funktion, die die Breadcrumb-Liste für die Kit-Komponente baut (Inertia 3 erlaubt `Page.layout = (props) => ({ breadcrumbs })`).
 
 ## Offene Punkte
 
@@ -370,3 +393,4 @@ Was du jetzt prüfen sollst: 1. `composer test` im eigenen Terminal. 2. `php art
 - AB-7 (S-16): `vite.config.ts` (Kit) geändert: Formatter ignoriert Fixtures, Demo-Specs und die Playbook-Kopie, damit `npm run check` grün ist und die Dateien byte-genau bleiben.
 - AB-8 (S-22): `config/filesystems.php` (Kit) geändert: `disks.local.serve = false`. Das Kit lieferte private Dateien über `/storage/{path}` aus (signierte URLs, auch PUT-Upload); 11.10 verlangt „kein Download-Link auf Rohdateien“.
 - AB-9 (S-23): Kit-`DatabaseSeeder` ersetzt: ohne `WithoutModelEvents` (sonst fehlt der Slug) und ohne den Kit-Testnutzer `test@example.com`/`password` (E-39: keine Zugangsdaten im Repository).
+- AB-10 (S-24): `vitest@4.1.11` statt Vitest 5.x (5.1/5.3), weil `vite-plus@0.3.0` (Kit) `vitest@4.1.11` als Peer festlegt. Außerdem `vite.config.ts` (Font-Plugin entfernt) und `resources/js/components/nav-main.tsx` (Gruppenlabel) geändert.

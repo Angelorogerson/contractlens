@@ -8,10 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    /* UI-5: Systemschrift, keine Web-Fonts */
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono:
+        ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -68,8 +68,8 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
+    --primary: var(--color-indigo-600);
+    --primary-foreground: var(--color-white);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
@@ -80,7 +80,7 @@
     --destructive-foreground: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
+    --ring: var(--color-indigo-500);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
@@ -95,6 +95,12 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+    --severity-breaking: var(--color-red-700);
+    --severity-breaking-bg: var(--color-red-50);
+    --severity-potential: var(--color-amber-800);
+    --severity-potential-bg: var(--color-amber-50);
+    --severity-compatible: var(--color-green-700);
+    --severity-compatible-bg: var(--color-green-50);
 }
 
 .dark {
@@ -104,8 +110,8 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.145 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --primary: var(--color-indigo-400);
+    --primary-foreground: var(--color-gray-950);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -116,7 +122,7 @@
     --destructive-foreground: oklch(0.637 0.237 25.331);
     --border: oklch(0.269 0 0);
     --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
+    --ring: var(--color-indigo-400);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
@@ -130,6 +136,43 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
+    --severity-breaking: var(--color-red-300);
+    --severity-breaking-bg: color-mix(
+        in oklch,
+        var(--color-red-900) 40%,
+        transparent
+    );
+    --severity-potential: var(--color-amber-300);
+    --severity-potential-bg: color-mix(
+        in oklch,
+        var(--color-amber-900) 40%,
+        transparent
+    );
+    --severity-compatible: var(--color-green-300);
+    --severity-compatible-bg: color-mix(
+        in oklch,
+        var(--color-green-900) 40%,
+        transparent
+    );
+}
+
+@theme inline {
+    --color-severity-breaking: var(--severity-breaking);
+    --color-severity-breaking-bg: var(--severity-breaking-bg);
+    --color-severity-potential: var(--severity-potential);
+    --color-severity-potential-bg: var(--severity-potential-bg);
+    --color-severity-compatible: var(--severity-compatible);
+    --color-severity-compatible-bg: var(--severity-compatible-bg);
+}
+
+/* UI-11: Animation nur beim Auf- und Zuklappen; ohne Bewegung bei prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+    }
 }
 
 @layer base {

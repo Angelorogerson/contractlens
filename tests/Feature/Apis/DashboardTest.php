@@ -41,6 +41,22 @@ class DashboardTest extends TestCase
                 ->has('apis.0.latestVersion.created_at'));
     }
 
+    public function test_sidebar_apis_are_shared(): void
+    {
+        $user = User::factory()->create();
+        Api::factory()->for($user)->count(21)->create();
+        Api::factory()->create(['name' => 'Fremde API']);
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $p) => $p
+                ->has('sidebarApis', 20)
+                ->has('sidebarApis.0', fn (Assert $api) => $api->hasAll(['name', 'slug'])->etc())
+                ->where('sidebarApisMore', true)
+                ->where('sidebarApis', fn ($apis): bool => collect($apis)->every(
+                    fn (array $api): bool => $api['name'] !== 'Fremde API' && array_keys($api) === ['name', 'slug'],
+                )));
+    }
+
     public function test_empty_state_props(): void
     {
         $this->actingAs(User::factory()->create())->get(route('dashboard'))
