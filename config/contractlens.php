@@ -1,0 +1,24 @@
+<?php
+
+return [
+    'limits' => [
+        'max_bytes' => 2 * 1024 * 1024,
+        'max_depth' => 64,
+        'max_nodes' => 200_000,
+        'max_ref_depth' => 50,
+        'max_fingerprints' => 20_000,
+        'max_schema_depth' => 32,
+        'yaml_max_aliases' => 128,
+        'max_issues' => 20,
+    ],
+    'verdict' => ['block_min_affecting' => 1, 'review_min_potential' => 1],
+    'consumer' => ['max_prefixes' => 500],
+    'tree' => ['search_limit' => 50],
+    'worker_hint_seconds' => 30,
+    'demo' => ['login_enabled' => env('CONTRACTLENS_DEMO_LOGIN', false), 'email' => 'demo@contractlens.test'],
+    'ai' => [
+        'driver' => env('CONTRACTLENS_AI_DRIVER', 'fake'),     // fake | ollama (O-06)
+        'max_changes' => 30, 'daily_limit' => 20,
+        'ollama' => ['base_url' => env('OLLAMA_BASE_URL', 'http://localhost:11434'), 'model' => env('OLLAMA_MODEL'), 'timeout' => 60],
+    ],
+];

@@ -7,7 +7,8 @@ Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-03 · Letzter Haltepunkt: –
 |---|---|---|---|---|---|
 | S-00 | done | 2026-10-21 06:20 | 06:25 | – | Abweichungen gemeldet (Docker aus, Port 3306 belegt, upload_max_filesize 2M) |
 | S-01 | done | 2026-10-21 06:28 | 06:45 | 530e525 | |
-| S-02 | done | 2026-10-21 06:50 | 07:05 | (dieser Commit) | Port 3307 (AB-2) |
+| S-02 | done | 2026-10-21 06:50 | 07:05 | b6f83ba | Port 3307 (AB-2) |
+| S-03 | done | 2026-10-21 07:05 | 07:20 | (dieser Commit) | |
 
 Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe)
 
@@ -64,6 +65,17 @@ Status-Werte: todo · in_progress · done · blocked · skipped(nur mit Freigabe
 - `config/database.php` mariadb: charset utf8mb4, collation utf8mb4_unicode_ci
 - `.env.example` enthält keine Passwörter (DB_PASSWORD= / DB_ROOT_PASSWORD= leer)
 - `php artisan test` → 40 passed (noch SQLite)
+
+### S-03 – 2026-10-21 07:20
+- `composer require symfony/yaml:^8.1` → `composer show symfony/yaml`: versions * v8.1.9
+- `php artisan lang:publish` → [NV]-Befehl vorhanden, `lang/en/*` veröffentlicht; `lang/de/{validation,auth,passwords,pagination,spec}.php` angelegt
+- `.env`/`.env.example`: `APP_LOCALE=de`, `APP_FALLBACK_LOCALE=en`, `QUEUE_CONNECTION=database` (Kit-Standard), `CONTRACTLENS_DEMO_LOGIN=false`, `CONTRACTLENS_AI_DRIVER=fake`; zusätzlich `APP_NAME=ContractLens` (Anzeigename statt „Laravel“)
+- `config/app.php` → `timezone` = `UTC` (6.4.5 erfüllt)
+- `phpunit.xml` → `DB_CONNECTION=mariadb`, `DB_DATABASE=contractlens_test` (force), SQLite-Einträge entfernt; `tests/TestCase.php` mit E-52-Sicherung
+- `php artisan test --filter=ConfigTest` → 4 passed
+- `composer test` → Pint passed, PHPStan 0 Fehler, PHPUnit 44 passed (143 assertions) gegen MariaDB `contractlens_test`
+- `composer run dev` (U-09) → Ausgabe zeigt `[server] php artisan serve`, `[queue] php artisan queue:listen --tries=1 --timeout=0`, `[vite] npm run dev`; Server „running on http://127.0.0.1:8000“, Vite+ v0.3.0. Nach 25 s beendet.
+  - Vorfall: Beim Aufräumen hat der Agent versehentlich den Prozessbaum eines anderen Projekts (`Desktop\claude\Workcheck`, `composer run dev` seit 16.10.) beendet. Dem Menschen gemeldet.
 
 ## Offene Punkte
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)

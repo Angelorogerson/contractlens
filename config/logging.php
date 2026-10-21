@@ -58,6 +58,8 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        'spec' => ['driver' => 'daily', 'path' => storage_path('logs/spec.log'), 'level' => env('LOG_LEVEL', 'debug'), 'days' => 14],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
