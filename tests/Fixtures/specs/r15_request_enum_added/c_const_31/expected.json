@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R15",
+        "rule": "request_enum_added",
+        "severity": "breaking",
+        "location": "POST /orders › request.version"
+    }
+]

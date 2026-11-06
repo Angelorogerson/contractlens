@@ -1,0 +1,14 @@
+[
+    {
+        "code": "R14",
+        "rule": "request_constraint_tightened",
+        "severity": "potential",
+        "location": "POST /orders › param.query.ref"
+    },
+    {
+        "code": "R14",
+        "rule": "request_constraint_tightened",
+        "severity": "potential",
+        "location": "POST /orders › request.name"
+    }
+]

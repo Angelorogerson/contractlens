@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R13",
+        "rule": "security_tightened",
+        "severity": "breaking",
+        "location": "GET /orders"
+    }
+]

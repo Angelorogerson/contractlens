@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: Fixture, version: '1' }
+paths:
+  /orders:
+    get:
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, paid] } }
+      responses:
+        '200': { description: ok }

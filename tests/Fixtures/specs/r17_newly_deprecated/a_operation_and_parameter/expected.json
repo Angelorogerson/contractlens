@@ -1,0 +1,14 @@
+[
+    {
+        "code": "R17",
+        "rule": "newly_deprecated",
+        "severity": "compatible",
+        "location": "GET /orders"
+    },
+    {
+        "code": "R17",
+        "rule": "newly_deprecated",
+        "severity": "compatible",
+        "location": "GET /orders › param.query.limit"
+    }
+]

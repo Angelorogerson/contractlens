@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info: { title: Fixture, version: '1' }
+paths:
+  /orders:
+    post:
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 100 }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, maxLength: 5, pattern: '^[0-9]+$' }

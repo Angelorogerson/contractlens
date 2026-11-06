@@ -1,0 +1,11 @@
+[
+    {
+        "code": "R18",
+        "rule": "composite_variant_changed",
+        "severity": "potential",
+        "location": "POST /pets › request.owner",
+        "after": {
+            "removed": []
+        }
+    }
+]

@@ -1,0 +1,13 @@
+[
+    {
+        "code": "R16",
+        "rule": "json_media_type_removed",
+        "severity": "breaking",
+        "location": "POST /orders › request",
+        "after": {
+            "removed": [
+                "application/json"
+            ]
+        }
+    }
+]
