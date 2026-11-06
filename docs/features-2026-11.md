@@ -163,6 +163,7 @@ Ein unabhängiger, nur lesender Review-Agent hat den gesamten Diff geprüft (kei
 
 ¹ Ein Lauf meldete 1 Fehlschlag – verursacht durch eine parallel geänderte Fehlermeldung dieser Runde, kein Bestandsfehler.
 ² Docker Desktop stürzte während des ersten Laufs ab; danach blockierte ein verwaister Testserver aus einer abgebrochenen Sitzung Port 8011.
+³ Letzter Gesamtlauf: 3 von 4 grün (Hauptablauf inkl. neuem Schritt „Suche und Regelfilter“, Screenshots, axe hell); axe dunkel scheiterte an derselben Upload-Wartezeit und war im Lauf davor grün.
 
 Neue Tests: `tests/Feature/Features/FeatureRoundTest.php` (16 Fälle: Retry inkl. Fremdzugriff, Reaper inkl. Zeitplan, lazy Changelog, Feature-Schalter, verwaiste Präfixe, CI-URL ohne Token, öffentliche Regel-Seite, Consumer-Zahl inkl. Nachberechnung und Migration up/down), `resources/js/lib/change-filter.test.ts` (+3), `resources/js/lib/consumer-brief.test.ts` (3).
 
