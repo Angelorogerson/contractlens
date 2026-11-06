@@ -66,9 +66,13 @@ export default function ApiShow({
     pendingSince,
     features,
 }: Props) {
-    // Liegt schon ein fertiges Ergebnis vor, öffnet die Seite direkt dort
+    // Ist der neueste Vergleich fertig und gehört er zur neuesten Version, öffnet die Seite direkt dort.
+    // Direkt nach einem Upload bleibt sie bei den Versionen, damit der Fortschritt sichtbar ist.
     const [tab, setTab] = useState<Tab>(
-        latestComparison?.status === 'done' ? 'latest' : 'versions',
+        latestComparison?.status === 'done' &&
+            versions[0]?.comparison?.id === latestComparison.id
+            ? 'latest'
+            : 'versions',
     );
     const [showConsumerForm, setShowConsumerForm] = useState(false);
 

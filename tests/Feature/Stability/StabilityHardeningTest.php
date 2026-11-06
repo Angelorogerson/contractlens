@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Stability;
 
+use App\Domain\Spec\Parsing\SpecFormat;
 use App\Enums\ComparisonStatus;
 use App\Enums\VersionStatus;
 use App\Jobs\AnalyzeVersionJob;
@@ -12,10 +13,13 @@ use App\Models\Comparison;
 use App\Models\User;
 use App\Services\MigrationNoteService;
 use App\Services\SpecAnalysisService;
+use App\Services\SpecUploadService;
+use App\Services\UploadedSpec;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
 use Tests\Feature\Concerns\CreatesDemoData;
 use Tests\TestCase;
@@ -50,6 +54,30 @@ class StabilityHardeningTest extends TestCase
         $comparison = Comparison::query()->sole();
         $this->assertSame([$v1->id, $v2->id], [$comparison->base_version_id, $comparison->target_version_id]);
         $this->assertSame(ComparisonStatus::Done, $comparison->status);
+    }
+
+    public function test_timeline_shows_newest_comparison_per_version_after_catch_up(): void
+    {
+        $user = User::factory()->create();
+        $api = $this->demoApi($user);
+        Queue::fake([AnalyzeVersionJob::class]);
+        $v1 = $this->uploadDemoVersion($api, 1);
+        $v2 = $this->uploadDemoVersion($api, 2);
+        $raw = str_replace('version: "1.0.0"', 'version: "3.0.0"', (string) file_get_contents(base_path('database/seeders/demo/order-service-v1.yaml')));
+        $v3 = app(SpecUploadService::class)->store($api, new UploadedSpec($raw, SpecFormat::Yaml, hash('sha256', $raw)), 'v3');
+
+        $analysis = app(SpecAnalysisService::class);
+        (new AnalyzeVersionJob($v1))->handle($analysis);
+        (new AnalyzeVersionJob($v3))->handle($analysis);   // v3 vor v2 fertig: v1 → v3
+        (new AnalyzeVersionJob($v2))->handle($analysis);   // holt v2 → v3 nach
+
+        $newest = Comparison::query()->where('target_version_id', $v3->id)->orderByDesc('id')->firstOrFail();
+        $this->assertSame($v2->id, $newest->base_version_id);
+
+        $this->actingAs($user)->get(route('apis.show', $api))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('versions.0.comparison.id', $newest->id)
+                ->where('latestComparison.id', $newest->id));
     }
 
     public function test_reanalysing_does_not_dispatch_duplicate_comparisons(): void

@@ -69,7 +69,11 @@ export default function ConsumerEdit({
                         }
                         description={t('pages.consumer.delete_confirm')}
                         confirmLabel={t('pages.consumer.delete')}
-                        onConfirm={() => router.delete(destroy.url(params))}
+                        onConfirm={(done) =>
+                            router.delete(destroy.url(params), {
+                                onFinish: done,
+                            })
+                        }
                     />
                 </div>
 

@@ -25,7 +25,8 @@ export function ConfirmDialog({
     title?: string;
     description: string;
     confirmLabel: string;
-    onConfirm: () => void;
+    /** `done` gibt den Bestätigen-Button wieder frei (z. B. in `onFinish`, falls der Request scheitert). */
+    onConfirm: (done: () => void) => void;
     processing?: boolean;
 }) {
     // Nach dem ersten Klick gesperrt, damit ein Doppelklick nicht zweimal löscht; Schließen gibt wieder frei.
@@ -51,7 +52,7 @@ export function ConfirmDialog({
                         disabled={processing || confirmed}
                         onClick={() => {
                             setConfirmed(true);
-                            onConfirm();
+                            onConfirm(() => setConfirmed(false));
                         }}
                     >
                         {confirmLabel}

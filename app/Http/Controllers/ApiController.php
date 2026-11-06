@@ -49,7 +49,8 @@ class ApiController extends Controller
     public function show(Api $api): Response
     {
         $comparisons = $api->comparisons()->with(['base', 'target'])->orderByDesc('id')->get();
-        $byTarget = $comparisons->keyBy('target_version_id');
+        // Neuester Vergleich je Zielversion (nach einem nachgeholten Vergleich kann es zwei geben)
+        $byTarget = $comparisons->unique('target_version_id')->keyBy('target_version_id');
         $latest = $comparisons->first();
 
         return Inertia::render('apis/show', [

@@ -208,13 +208,14 @@ export default function Tokens({ tokens, apis }: Props) {
                                                     confirmLabel={t(
                                                         'settings.tokens.revoke',
                                                     )}
-                                                    onConfirm={() =>
+                                                    onConfirm={(done) =>
                                                         router.delete(
                                                             destroy.url(
                                                                 token.id,
                                                             ),
                                                             {
                                                                 preserveScroll: true,
+                                                                onFinish: done,
                                                             },
                                                         )
                                                     }
