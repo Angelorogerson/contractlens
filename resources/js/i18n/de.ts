@@ -10,6 +10,7 @@ export const de = {
         delete: 'Löschen',
         copy: 'Kopieren',
         copied: 'Kopiert',
+        copy_failed: 'Kopieren nicht möglich – bitte manuell markieren',
         retry: 'Erneut versuchen',
         close: 'Schließen',
         none: '—',
@@ -38,6 +39,11 @@ export const de = {
             block: 'Blockieren – :breaking Breaking Changes betreffen :consumers Consumer',
             review: 'Prüfen – :breaking Breaking Changes ohne registrierten Betroffenen, :potential potenzielle Änderungen',
             pass: 'Freigeben – keine offenen brechenden Änderungen für registrierte Consumer',
+        },
+        explain: {
+            block: 'Nicht ausrollen, bevor die betroffenen Consumer angepasst sind – oder die Änderung mit Begründung akzeptieren.',
+            review: 'Kein registrierter Consumer ist sicher betroffen. Prüfe, ob die Nutzung vollständig erfasst ist.',
+            pass: 'Aus Sicht der registrierten Consumer kann diese Version ausgerollt werden.',
         },
     },
     rules: {
@@ -130,6 +136,16 @@ export const de = {
         },
     },
     components: {
+        ui: {
+            breadcrumb: 'Brotkrümelnavigation',
+            more: 'Mehr',
+            close: 'Schließen',
+            sidebar: 'Navigation',
+            sidebar_description:
+                'Zeigt die Navigation auf kleinen Bildschirmen.',
+            toggle_sidebar: 'Seitenleiste ein- oder ausblenden',
+            loading: 'Wird geladen',
+        },
         dropzone: {
             label: 'Datei auswählen',
             hint: 'Datei hierher ziehen oder auswählen (.json, .yaml, .yml, max. 2 MB)',
@@ -148,7 +164,13 @@ export const de = {
         welcome: {
             hero: {
                 title: 'Ein Feld ändert sich – wer bricht?',
-                lead: 'ContractLens vergleicht OpenAPI-Versionen und zeigt, welche Consumer von brechenden Änderungen betroffen sind.',
+                lead: 'ContractLens vergleicht OpenAPI-Versionen, zeigt, welche Consumer von brechenden Änderungen betroffen sind, und liefert ein Release-Urteil – auch für die CI-Pipeline.',
+            },
+            steps: {
+                heading: 'So funktioniert es',
+                one: 'API anlegen und die aktuelle OpenAPI-Datei (v1) hochladen',
+                two: 'Neue Version (v2) hochladen – der Vergleich startet automatisch',
+                three: 'Consumer und ihre genutzten Felder markieren – das Urteil zeigt, wer bricht',
             },
             cards: {
                 engine: {
@@ -182,7 +204,7 @@ export const de = {
             empty: {
                 title: 'Noch keine API angelegt',
                 description:
-                    'Lege eine API an und lade ihre OpenAPI-Spezifikation hoch.',
+                    'In drei Schritten zum Release-Urteil: API anlegen und v1 hochladen, v2 hochladen, Consumer und ihre Nutzung markieren. Ein Beispiel (Order Service) kannst du beim Hochladen direkt einfügen.',
                 action: 'Erste API anlegen',
             },
         },
@@ -209,14 +231,19 @@ export const de = {
             uploaded_at: 'hochgeladen am :date',
             operations: ':count Operationen',
             openapi: 'OpenAPI :version',
+            open_comparison_for: 'Vergleich zu :label öffnen',
             worker_hint:
                 'Die Analyse wartet seit über 30 Sekunden. Läuft der Queue-Worker? (`php artisan queue:work`)',
             empty: {
                 versions: 'Noch keine Version – lade v1 hoch.',
                 second_version:
                     'Noch keine zweite Version – lade v2 hoch, um zu vergleichen',
+                second_version_hint:
+                    'ContractLens vergleicht jede neue Version automatisch mit der vorherigen und zeigt, was bricht.',
                 consumers:
                     'Noch keine Consumer – lege fest, wer diese API nutzt.',
+                consumers_hint:
+                    'Ein Consumer ist ein Team, eine App oder ein Dienst, der diese API aufruft. Markierst du, welche Operationen und Felder er nutzt, zeigt ContractLens genau, wen eine Änderung trifft.',
                 latest: 'Noch kein Vergleich vorhanden.',
             },
             consumer_table: {
@@ -249,6 +276,11 @@ export const de = {
             submitting: 'Wird geprüft …',
             errors: 'Fehler in der Spezifikation',
             too_large: 'Die Datei ist größer als 2 MB.',
+            example: 'Keine eigene Datei zur Hand?',
+            example_v1: 'Beispiel v1 einfügen',
+            example_v2: 'Beispiel v2 einfügen',
+            mode_hint:
+                'Keine eigene Datei? Wähle „Text einfügen“ und lade das Beispiel „Order Service“ (v1, danach v2).',
         },
         comparison: {
             title: 'Vergleich',
@@ -292,7 +324,12 @@ export const de = {
                 title: 'Migrationshinweis für :name',
                 pending: 'Wird erzeugt …',
                 fallback: 'KI-Hinweis nicht verfügbar – Standardtexte',
-                origin: 'Herkunft: :model',
+                ready: 'Migrationshinweis für :name ist fertig.',
+                ai_badge:
+                    'KI-Vorschlag – ungeprüft. Maßgeblich sind die Änderungen aus der Diff-Engine.',
+                origin: 'Herkunft: Sprachmodell :model',
+                origin_templates:
+                    'Herkunft: regelbasierte Standardtexte (ohne Sprachmodell)',
             },
         },
         consumer: {
@@ -307,6 +344,10 @@ export const de = {
             search_results: 'Suchtreffer',
             search_truncated: 'Es gibt mehr Treffer – bitte genauer suchen.',
             search_none: 'Keine Treffer',
+            to_impact: 'Zur Impact-Matrix',
+            unsaved: 'Ungespeicherte Änderungen',
+            search_error:
+                'Die Suche ist gerade nicht möglich. Bitte versuche es gleich noch einmal.',
             selected: ':count ausgewählt',
             save: 'Speichern',
             delete: 'Consumer löschen',
@@ -319,6 +360,12 @@ export const de = {
                     'Lade zuerst eine Version hoch, um die Nutzung auszuwählen.',
             },
         },
+    },
+    poll: {
+        stalled:
+            'Das dauert ungewöhnlich lange. Läuft der Queue-Worker (`php artisan queue:work`)? Die automatische Aktualisierung ist pausiert.',
+        error: 'Der aktuelle Stand konnte nicht abgerufen werden. Die automatische Aktualisierung ist pausiert.',
+        retry: 'Erneut prüfen',
     },
     errors: {
         generic: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.',

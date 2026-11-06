@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ComparisonStatus;
 use App\Http\Requests\StoreConsumerRequest;
 use App\Http\Requests\UpdateConsumerRequest;
 use App\Models\Api;
@@ -36,6 +37,8 @@ class ConsumerController extends Controller
             'prefixes' => $consumer->usages()->orderBy('id')->pluck('location_prefix')->values()->all(),
             'version' => $version === null ? null : ['id' => $version->id, 'label' => $version->label],
             'roots' => $version === null ? [] : $tree->roots($version),
+            // Rückweg zum Ergebnis: die Nutzung wird gepflegt, um die Impact-Matrix zu füllen
+            'latestComparisonId' => $api->comparisons()->where('status', ComparisonStatus::Done)->max('id'),
         ]);
     }
 

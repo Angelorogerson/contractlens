@@ -1,14 +1,16 @@
-import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { EmptyState } from '@/components/contractlens/empty-state';
 import { ImpactTable } from '@/components/contractlens/impact-table';
 import { MigrationNotePanel } from '@/components/contractlens/migration-note-panel';
+import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { SkeletonList } from '@/components/contractlens/skeleton-list';
 import { VerdictBanner } from '@/components/contractlens/verdict-banner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { useStatusPoll } from '@/hooks/use-status-poll';
 import { t } from '@/i18n';
 import { show as apiShow } from '@/routes/apis';
 import { show as comparisonShow } from '@/routes/apis/comparisons';
@@ -39,22 +41,8 @@ export default function ComparisonImpact({
     const notesEnabled =
         features.aiNotes && aiOptIn && comparison.status === 'done';
     const waiting = requested.some((id) => !notes[id]);
-    const { start: startNotes, stop: stopNotes } = usePoll(
-        2000,
-        { only: ['notes'] },
-        { autoStart: false },
-    );
-
     // Polling, bis jede angeforderte Note vorhanden ist (Job im Worker)
-    useEffect(() => {
-        if (waiting) {
-            startNotes();
-        } else {
-            stopNotes();
-        }
-
-        return () => stopNotes();
-    }, [waiting, startNotes, stopNotes]);
+    const notesPoll = useStatusPoll(waiting, ['notes'], { maxMs: 150_000 });
 
     const requestNote = (consumerId: number) =>
         router.post(
@@ -79,21 +67,12 @@ export default function ComparisonImpact({
     );
     const busy =
         comparison.status === 'pending' || comparison.status === 'running';
-    const { start, stop } = usePoll(
-        2000,
-        { only: ['comparison', 'changes', 'banner', 'matrix'] },
-        { autoStart: false },
-    );
-
-    useEffect(() => {
-        if (busy) {
-            start();
-        } else {
-            stop();
-        }
-
-        return () => stop();
-    }, [busy, start, stop]);
+    const poll = useStatusPoll(busy, [
+        'comparison',
+        'changes',
+        'banner',
+        'matrix',
+    ]);
 
     const rows = onlyAffected
         ? changes.filter((c) => c.affected_consumer_ids.length > 0)
@@ -121,6 +100,7 @@ export default function ComparisonImpact({
                     </Button>
                 </div>
 
+                <PollStatusHint state={poll.state} onRetry={poll.retry} />
                 {busy && <SkeletonList rows={4} />}
 
                 {comparison.status === 'failed' && (
@@ -214,6 +194,10 @@ export default function ComparisonImpact({
                                 <h2 className="text-lg font-semibold">
                                     {t('pages.impact.note.heading')}
                                 </h2>
+                                <PollStatusHint
+                                    state={notesPoll.state}
+                                    onRetry={notesPoll.retry}
+                                />
                                 {shownNotes.map((consumer) => (
                                     <MigrationNotePanel
                                         key={consumer.id}

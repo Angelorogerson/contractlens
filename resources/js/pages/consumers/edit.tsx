@@ -1,5 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Trash2 } from 'lucide-react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Grid3x3, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { ConfirmDialog } from '@/components/contractlens/confirm-dialog';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
+import { impact } from '@/routes/apis/comparisons';
 import { destroy, update } from '@/routes/apis/consumers';
 import { create as versionCreate } from '@/routes/apis/versions';
 import type { TreeNode } from '@/types/contractlens';
@@ -20,6 +21,7 @@ type Props = {
     prefixes: string[];
     version: { id: number; label: string } | null;
     roots: TreeNode[];
+    latestComparisonId: number | null;
 };
 
 /** Consumer bearbeiten: Name, Kontakt und Nutzung per Baum (10.4.7). */
@@ -29,6 +31,7 @@ export default function ConsumerEdit({
     prefixes,
     version,
     roots,
+    latestComparisonId,
 }: Props) {
     const params = { api: api.slug, consumer: consumer.id };
     const form = useForm({
@@ -39,7 +42,10 @@ export default function ConsumerEdit({
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        form.put(update.url(params), { preserveScroll: true });
+        form.put(update.url(params), {
+            preserveScroll: true,
+            onSuccess: () => form.setDefaults(),
+        });
     };
 
     const prefixErrors = Object.entries(form.errors)
@@ -145,17 +151,35 @@ export default function ConsumerEdit({
                                 />
                             </>
                         )}
-                        {prefixErrors.map((message) => (
+                        {[...new Set(prefixErrors)].map((message) => (
                             <InputError key={message} message={message} />
                         ))}
                     </section>
 
-                    <div>
+                    <div className="flex flex-wrap items-center gap-3">
                         <Button type="submit" disabled={form.processing}>
                             {form.processing
                                 ? t('common.saving')
                                 : t('pages.consumer.save')}
                         </Button>
+                        {latestComparisonId !== null && (
+                            <Button asChild variant="outline">
+                                <Link
+                                    href={impact({
+                                        api: api.slug,
+                                        comparison: latestComparisonId,
+                                    })}
+                                >
+                                    <Grid3x3 aria-hidden="true" />
+                                    {t('pages.consumer.to_impact')}
+                                </Link>
+                            </Button>
+                        )}
+                        {form.isDirty && (
+                            <span className="text-sm text-muted-foreground">
+                                {t('pages.consumer.unsaved')}
+                            </span>
+                        )}
                     </div>
                 </form>
             </div>

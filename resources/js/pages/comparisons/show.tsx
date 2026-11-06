@@ -1,4 +1,4 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ChevronDown, Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -10,11 +10,13 @@ import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { CodeBlock } from '@/components/contractlens/code-block';
 import { EmptyState } from '@/components/contractlens/empty-state';
 import { FilterChips } from '@/components/contractlens/filter-chips';
+import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { SeverityBadge } from '@/components/contractlens/severity-badge';
 import { SkeletonList } from '@/components/contractlens/skeleton-list';
 import { VerdictBanner } from '@/components/contractlens/verdict-banner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { useStatusPoll } from '@/hooks/use-status-poll';
 import { t } from '@/i18n';
 import { filterChanges, filterToQuery, parseFilter } from '@/lib/change-filter';
 import type { ChangeFilter } from '@/lib/change-filter';
@@ -55,24 +57,18 @@ export default function ComparisonShow({
     banner,
     features,
 }: ComparisonPageProps) {
-    const [filter, setFilter] = useState<ChangeFilter>(initialFilter);
+    // Ein Consumer-Filter aus der URL zählt nur, wenn es den Consumer (noch) gibt
+    const [filter, setFilter] = useState<ChangeFilter>(() => {
+        const parsed = initialFilter();
+
+        return parsed.consumerId !== null &&
+            !consumers.some((c) => c.id === parsed.consumerId)
+            ? { ...parsed, consumerId: null }
+            : parsed;
+    });
     const busy =
         comparison.status === 'pending' || comparison.status === 'running';
-    const { start, stop } = usePoll(
-        2000,
-        { only: ['comparison', 'changes', 'banner'] },
-        { autoStart: false },
-    );
-
-    useEffect(() => {
-        if (busy) {
-            start();
-        } else {
-            stop();
-        }
-
-        return () => stop();
-    }, [busy, start, stop]);
+    const poll = useStatusPoll(busy, ['comparison', 'changes', 'banner']);
 
     // Filterzustand in der URL, damit Links teilbar sind (Rückfall history.replaceState)
     useEffect(() => {
@@ -140,6 +136,7 @@ export default function ComparisonShow({
                     </div>
                 </div>
 
+                <PollStatusHint state={poll.state} onRetry={poll.retry} />
                 {busy && <SkeletonList rows={4} />}
 
                 {comparison.status === 'failed' && (

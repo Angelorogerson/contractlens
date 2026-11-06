@@ -4,12 +4,19 @@ import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 
 export function CopyButton({ value }: { value: string }) {
-    const [copied, setCopied] = useState(false);
+    const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const copied = state === 'copied';
 
+    // Zwischenablage fehlt über http oder wird verweigert: dann sichtbar melden statt still scheitern
     const copy = async () => {
-        await navigator.clipboard.writeText(value);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
+        try {
+            await navigator.clipboard.writeText(value);
+            setState('copied');
+        } catch {
+            setState('failed');
+        }
+
+        window.setTimeout(() => setState('idle'), 2500);
     };
 
     return (
@@ -25,7 +32,11 @@ export function CopyButton({ value }: { value: string }) {
                 <Copy className="size-4" aria-hidden="true" />
             )}
             <span aria-live="polite">
-                {copied ? t('common.copied') : t('common.copy')}
+                {state === 'copied'
+                    ? t('common.copied')
+                    : state === 'failed'
+                      ? t('common.copy_failed')
+                      : t('common.copy')}
             </span>
         </Button>
     );

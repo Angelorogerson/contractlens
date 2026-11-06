@@ -116,6 +116,8 @@ TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, 
 - Logging ohne Inhalte aus Spezifikationen (Positivliste), Spezifikationen privat unter `storage/app/private`
 - CI-Tokens nur als sha256 gespeichert, Klartext einmalig angezeigt
 - keine Web-Fonts, keine CDNs
+- Sicherheits-Header (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS bei HTTPS) für alle Antworten
+- Feature-Schalter werden serverseitig durchgesetzt: abgeschaltete Zusatzmodule antworten mit 404
 - **Bei jeder öffentlichen Demo `APP_DEBUG=false` setzen.**
 
 ## CI-Nutzung
@@ -133,7 +135,7 @@ Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Sche
 
 ## KI-Hinweis
 
-Migrationshinweise sind pro API abschaltbar (Opt-in, Standard aus). Verarbeitet werden nur die strukturierten Änderungen (Regel, Ort, vorher/nachher), keine Consumer-Namen und keine Spezifikation. Standard ist ein lokaler Fake-Generator ohne Netzwerk. Optional kann ein lokales Ollama-Modell genutzt werden (`CONTRACTLENS_AI_DRIVER=ollama`, `OLLAMA_MODEL`). Jede Ausgabe wird gegen ein Schema und die Änderungs-IDs geprüft, sonst greifen Standardtexte.
+Migrationshinweise sind pro API abschaltbar (Opt-in, Standard aus). Verarbeitet werden nur die strukturierten Änderungen (Regel, Ort, vorher/nachher), keine Consumer-Namen und nicht die Spezifikation selbst. Standard ist ein lokaler Fake-Generator ohne Netzwerk. Optional kann ein lokales Ollama-Modell genutzt werden (`CONTRACTLENS_AI_DRIVER=ollama`, `OLLAMA_MODEL`). Jede Ausgabe wird gegen ein Schema und die Änderungs-IDs geprüft (keine doppelten IDs, keine Steuer- oder Bidi-Zeichen), sonst greifen Standardtexte – auch wenn der Job abbricht oder das Modell nicht antwortet (Timeout 30 s je Versuch). In der Oberfläche ist jede Ausgabe gekennzeichnet: „KI-Vorschlag – ungeprüft“ bei einem Sprachmodell, „regelbasierte Standardtexte“ beim Fake-Treiber oder Rückfall. Hinweis zur Datensparsamkeit: Pfade, Feldnamen und Enum-Werte der Änderungen sind Teil der Eingabe.
 
 ## Entstehung und KI-Unterstützung
 

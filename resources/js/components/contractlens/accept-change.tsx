@@ -59,7 +59,18 @@ export function AcceptChangeDialog({ target }: { target: Target }) {
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                setOpen(next);
+
+                // Abbrechen verwirft Text und alte Fehler
+                if (!next) {
+                    form.reset();
+                    form.clearErrors();
+                }
+            }}
+        >
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                     {t('pages.comparison.accept')}

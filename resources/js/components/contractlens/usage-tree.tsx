@@ -125,7 +125,11 @@ export function UsageTree({
             return next;
         });
 
-        if (open && !children.has(node.location)) {
+        if (
+            open &&
+            !children.has(node.location) &&
+            !loading.has(node.location)
+        ) {
             void load(node.location);
         }
     };
@@ -156,6 +160,14 @@ export function UsageTree({
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+        // Eigene Buttons im Baum (z. B. „Erneut versuchen“) behalten ihre normale Tastaturbedienung
+        if (
+            event.target !== event.currentTarget &&
+            (event.target as HTMLElement).closest('button')
+        ) {
+            return;
+        }
+
         const index = rows.findIndex((r) => r.node.location === focused);
         const row = rows[index];
 
@@ -333,7 +345,7 @@ export function UsageTree({
                             {failed.has(node.location) && (
                                 <li
                                     role="none"
-                                    className="flex items-center gap-2 py-1 text-sm text-destructive"
+                                    className="flex items-center gap-2 py-1 text-sm text-red-600 dark:text-red-400"
                                     style={{
                                         paddingLeft: `${level * 1.25}rem`,
                                     }}
@@ -342,7 +354,7 @@ export function UsageTree({
                                     <button
                                         type="button"
                                         onClick={() => void load(node.location)}
-                                        className="underline underline-offset-4"
+                                        className="rounded-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                     >
                                         {t('common.retry')}
                                     </button>
@@ -385,6 +397,7 @@ export function UsageSearch({
     const [result, setResult] = useState<{
         nodes: TreeNode[];
         truncated: boolean;
+        failed?: boolean;
     } | null>(null);
     const input = useRef<HTMLInputElement>(null);
 
@@ -417,18 +430,33 @@ export function UsageSearch({
             return;
         }
 
+        // Nur die Antwort zur aktuellen Eingabe zählt: ältere, langsamere Antworten werden verworfen
+        let current = true;
         const timer = window.setTimeout(() => {
             fetchTree(apiSlug, { q: q.trim() })
-                .then((r) =>
-                    setResult({
-                        nodes: r.nodes,
-                        truncated: r.truncated ?? false,
-                    }),
-                )
-                .catch(() => setResult({ nodes: [], truncated: false }));
+                .then((r) => {
+                    if (current) {
+                        setResult({
+                            nodes: r.nodes,
+                            truncated: r.truncated ?? false,
+                        });
+                    }
+                })
+                .catch(() => {
+                    if (current) {
+                        setResult({
+                            nodes: [],
+                            truncated: false,
+                            failed: true,
+                        });
+                    }
+                });
         }, 250);
 
-        return () => window.clearTimeout(timer);
+        return () => {
+            current = false;
+            window.clearTimeout(timer);
+        };
     }, [apiSlug, q]);
 
     return (
@@ -443,11 +471,16 @@ export function UsageSearch({
                 className="rounded-md border border-input bg-transparent px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
             {result && (
-                <div aria-live="polite" className="flex flex-col gap-1">
-                    <p className="text-xs text-muted-foreground">
-                        {result.nodes.length === 0
-                            ? t('pages.consumer.search_none')
-                            : t('pages.consumer.search_results')}
+                <div className="flex flex-col gap-1">
+                    <p
+                        aria-live="polite"
+                        className="text-xs text-muted-foreground"
+                    >
+                        {result.failed
+                            ? t('pages.consumer.search_error')
+                            : result.nodes.length === 0
+                              ? t('pages.consumer.search_none')
+                              : t('pages.consumer.search_results')}
                     </p>
                     <ul className="flex flex-col gap-1">
                         {result.nodes.map((node) => {

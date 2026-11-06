@@ -1,9 +1,10 @@
-import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Plus, Upload } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { EmptyState } from '@/components/contractlens/empty-state';
+import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { StatusStepper } from '@/components/contractlens/status-stepper';
 import { Tabs } from '@/components/contractlens/tabs';
 import { VerdictBadge } from '@/components/contractlens/verdict-badge';
@@ -13,6 +14,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useStatusPoll } from '@/hooks/use-status-poll';
 import { t } from '@/i18n';
 import { aiOptIn as aiOptInRoute } from '@/routes/apis';
 import { show as comparisonShow, impact } from '@/routes/apis/comparisons';
@@ -64,7 +66,10 @@ export default function ApiShow({
     pendingSince,
     features,
 }: Props) {
-    const [tab, setTab] = useState<Tab>('versions');
+    // Liegt schon ein fertiges Ergebnis vor, öffnet die Seite direkt dort
+    const [tab, setTab] = useState<Tab>(
+        latestComparison?.status === 'done' ? 'latest' : 'versions',
+    );
     const [showConsumerForm, setShowConsumerForm] = useState(false);
 
     const busy = versions.some(
@@ -73,22 +78,12 @@ export default function ApiShow({
             v.comparison?.status === 'pending' ||
             v.comparison?.status === 'running',
     );
-    const { start, stop } = usePoll(
-        2000,
-        { only: ['versions', 'latestComparison', 'pendingSince'] },
-        { autoStart: false },
-    );
-
     // Polling nur, solange eine Version oder ein Vergleich in Arbeit ist
-    useEffect(() => {
-        if (busy) {
-            start();
-        } else {
-            stop();
-        }
-
-        return () => stop();
-    }, [busy, start, stop]);
+    const poll = useStatusPoll(busy, [
+        'versions',
+        'latestComparison',
+        'pendingSince',
+    ]);
 
     return (
         <>
@@ -127,6 +122,7 @@ export default function ApiShow({
                 {features.aiNotes && <AiOptIn api={api} />}
 
                 <WorkerHint pendingSince={pendingSince} />
+                <PollStatusHint state={poll.state} onRetry={poll.retry} />
 
                 <Tabs<Tab>
                     label={t('pages.api.tabs.label')}
@@ -148,7 +144,11 @@ export default function ApiShow({
                         <Timeline api={api} versions={versions} />
                     )}
                     {tab === 'consumers' && (
-                        <ConsumerTable api={api} consumers={consumers} />
+                        <ConsumerTable
+                            api={api}
+                            consumers={consumers}
+                            onAdd={() => setShowConsumerForm(true)}
+                        />
                     )}
                     {tab === 'latest' && (
                         <LatestComparison
@@ -178,9 +178,14 @@ function Timeline({ api, versions }: { api: Api; versions: VersionItem[] }) {
     return (
         <div className="flex flex-col gap-4">
             {versions.length === 1 && (
-                <p className="text-sm text-muted-foreground">
-                    {t('pages.api.empty.second_version')}
-                </p>
+                <EmptyState
+                    title={t('pages.api.empty.second_version')}
+                    description={t('pages.api.empty.second_version_hint')}
+                    action={{
+                        label: t('pages.api.upload'),
+                        href: versionCreate(api.slug),
+                    }}
+                />
             )}
             <ol
                 aria-label={t('pages.api.timeline')}
@@ -224,6 +229,12 @@ function Timeline({ api, versions }: { api: Api; versions: VersionItem[] }) {
                                     <VerdictBadge
                                         verdict={version.comparison.verdict}
                                     />
+                                    <span className="sr-only">
+                                        {' '}
+                                        {t('pages.api.open_comparison_for', {
+                                            label: version.label,
+                                        })}
+                                    </span>
                                 </Link>
                             ) : (
                                 version.comparison && (
@@ -256,12 +267,24 @@ function Timeline({ api, versions }: { api: Api; versions: VersionItem[] }) {
 function ConsumerTable({
     api,
     consumers,
+    onAdd,
 }: {
     api: Api;
     consumers: ConsumerItem[];
+    onAdd: () => void;
 }) {
     if (consumers.length === 0) {
-        return <EmptyState title={t('pages.api.empty.consumers')} />;
+        return (
+            <EmptyState
+                title={t('pages.api.empty.consumers')}
+                description={t('pages.api.empty.consumers_hint')}
+            >
+                <Button type="button" onClick={onAdd}>
+                    <Plus aria-hidden="true" />
+                    {t('pages.api.add_consumer')}
+                </Button>
+            </EmptyState>
+        );
     }
 
     return (
@@ -309,7 +332,7 @@ function ConsumerTable({
                                         api: api.slug,
                                         consumer: consumer.id,
                                     })}
-                                    className="text-primary underline-offset-4 hover:underline"
+                                    className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     {t('pages.api.consumer_table.edit')}
                                     <span className="sr-only">
@@ -334,7 +357,16 @@ function LatestComparison({
     comparison: Props['latestComparison'];
 }) {
     if (comparison === null) {
-        return <EmptyState title={t('pages.api.empty.latest')} />;
+        return (
+            <EmptyState
+                title={t('pages.api.empty.latest')}
+                description={t('pages.api.empty.second_version_hint')}
+                action={{
+                    label: t('pages.api.upload'),
+                    href: versionCreate(api.slug),
+                }}
+            />
+        );
     }
 
     const params = { api: api.slug, comparison: comparison.id };

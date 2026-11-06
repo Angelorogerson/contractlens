@@ -81,6 +81,35 @@ export default function Welcome({
                         )}
                     </section>
 
+                    <section aria-labelledby="steps-heading">
+                        <h2
+                            id="steps-heading"
+                            className="mb-4 text-lg font-semibold"
+                        >
+                            {t('pages.welcome.steps.heading')}
+                        </h2>
+                        <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                            {(['one', 'two', 'three'] as const).map(
+                                (step, i) => (
+                                    <li
+                                        key={step}
+                                        className="flex items-start gap-3 rounded-lg bg-muted/50 p-4 text-sm"
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+                                        >
+                                            {i + 1}
+                                        </span>
+                                        <span className="pt-1">
+                                            {t(`pages.welcome.steps.${step}`)}
+                                        </span>
+                                    </li>
+                                ),
+                            )}
+                        </ol>
+                    </section>
+
                     <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         {cards.map(({ key, icon: Icon }) => (
                             <article

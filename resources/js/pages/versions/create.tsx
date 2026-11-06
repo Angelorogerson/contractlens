@@ -18,6 +18,14 @@ type Props = {
 
 type Mode = 'file' | 'text';
 
+// Beispiel-Spezifikationen der Demo (eine Quelle mit dem Seeder), erst bei Bedarf geladen
+const examples = {
+    v1: () =>
+        import('../../../../database/seeders/demo/order-service-v1.yaml?raw'),
+    v2: () =>
+        import('../../../../database/seeders/demo/order-service-v2.yaml?raw'),
+};
+
 /** Version hochladen: Datei per Drag & Drop/Auswahl oder Text einfügen (10.4.5). */
 export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
     const [mode, setMode] = useState<Mode>('file');
@@ -34,10 +42,20 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
     const specErrors = clientError
         ? [clientError]
         : [
-              form.errors.spec_file,
-              form.errors.spec_text,
-              ...(pageErrors.spec?.split('\n') ?? []),
-          ].filter((m): m is string => Boolean(m));
+              ...new Set(
+                  [
+                      form.errors.spec_file,
+                      form.errors.spec_text,
+                      ...(pageErrors.spec?.split('\n') ?? []),
+                  ].filter((m): m is string => Boolean(m)),
+              ),
+          ];
+
+    const insertExample = async (which: keyof typeof examples) => {
+        const { default: raw } = await examples[which]();
+        setClientError(null);
+        form.setData('spec_text', raw);
+    };
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -94,7 +112,7 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
                         <legend className="mb-2 text-sm font-medium">
                             {t('pages.upload.mode')}
                         </legend>
-                        <div role="radiogroup" className="flex gap-4 text-sm">
+                        <div className="flex gap-4 text-sm">
                             {(['file', 'text'] as const).map((value) => (
                                 <label
                                     key={value}
@@ -105,7 +123,10 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
                                         name="mode"
                                         value={value}
                                         checked={mode === value}
-                                        onChange={() => setMode(value)}
+                                        onChange={() => {
+                                            setMode(value);
+                                            setClientError(null);
+                                        }}
                                         className="accent-primary"
                                     />
                                     {t(
@@ -122,15 +143,46 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
                         <Dropzone
                             id="spec_file"
                             file={form.data.spec_file}
-                            onFile={(file) => form.setData('spec_file', file)}
+                            onFile={(file) => {
+                                setClientError(null);
+                                form.setData('spec_file', file);
+                            }}
                             describedBy="spec-errors"
                             invalid={specErrors.length > 0}
                         />
+                    ) : null}
+                    {mode === 'file' ? (
+                        <p className="text-sm text-muted-foreground">
+                            {t('pages.upload.mode_hint')}
+                        </p>
                     ) : (
                         <div className="grid gap-2">
-                            <Label htmlFor="spec_text">
-                                {t('pages.upload.text')}
-                            </Label>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label htmlFor="spec_text">
+                                    {t('pages.upload.text')}
+                                </Label>
+                                <div className="flex flex-wrap items-center gap-2 text-sm">
+                                    <span className="text-muted-foreground">
+                                        {t('pages.upload.example')}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => void insertExample('v1')}
+                                    >
+                                        {t('pages.upload.example_v1')}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => void insertExample('v2')}
+                                    >
+                                        {t('pages.upload.example_v2')}
+                                    </Button>
+                                </div>
+                            </div>
                             <textarea
                                 id="spec_text"
                                 rows={20}
@@ -151,7 +203,7 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
                     <div id="spec-errors" aria-live="polite">
                         {specErrors.length > 0 && (
                             <div className="flex flex-col gap-1 rounded-md border border-destructive/40 p-3">
-                                <p className="text-sm font-medium text-destructive">
+                                <p className="text-sm font-medium text-red-600 dark:text-red-400">
                                     {t('pages.upload.errors')}
                                 </p>
                                 <ul className="flex flex-col gap-1">

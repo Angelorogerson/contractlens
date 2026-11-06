@@ -23,7 +23,12 @@ export function VerdictBanner({
             )}
         >
             <Icon className="size-6 shrink-0" aria-hidden="true" />
-            <span>{t(`verdict.banner.${verdict}`, banner)}</span>
+            <span className="flex flex-col gap-0.5">
+                <span>{t(`verdict.banner.${verdict}`, banner)}</span>
+                <span className="text-sm font-normal">
+                    {t(`verdict.explain.${verdict}`)}
+                </span>
+            </span>
         </div>
     );
 }
