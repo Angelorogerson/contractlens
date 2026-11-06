@@ -146,13 +146,31 @@ test('Hauptablauf: registrieren, hochladen, Consumer, Vergleich, Impact', async 
     });
 
     await test.step('8. Filter „Potenziell breaking“ abwählen', async () => {
-        await expect(page.getByText('Enum-Wert neu (Response)')).toBeVisible();
+        // nur die Änderungsliste – die Regel-Auswahl im Filter enthält dieselben Titel
+        const list = page.locator('li[id^="change-"]');
+        await expect(list.getByText('Enum-Wert neu (Response)')).toBeVisible();
         await page
             .getByRole('group', { name: 'Schweregrad' })
             .getByRole('button', { name: /Potenziell breaking/ })
             .click();
-        await expect(page.getByText('Enum-Wert neu (Response)')).toBeHidden();
-        await expect(page.getByText('Statuscode entfernt')).toBeHidden();
+        await expect(list.getByText('Enum-Wert neu (Response)')).toBeHidden();
+        await expect(list.getByText('Statuscode entfernt')).toBeHidden();
+    });
+
+    await test.step('8b. Suche und Regelfilter (F3)', async () => {
+        const list = page.locator('li[id^="change-"]');
+        await page
+            .getByRole('searchbox', { name: 'Pfad oder Feld suchen' })
+            .fill('price');
+        await expect(list).toHaveCount(1);
+        await expect(page).toHaveURL(/q=price/);
+        await page
+            .getByRole('searchbox', { name: 'Pfad oder Feld suchen' })
+            .fill('');
+        await page.getByLabel('Regel').selectOption('R03');
+        await expect(list).toHaveCount(1);
+        await expect(list.getByText('Pflicht-Parameter neu')).toBeVisible();
+        await page.getByLabel('Regel').selectOption('');
     });
 
     await test.step('9. Impact-Matrix: items[].price betrifft Mobile-App', async () => {

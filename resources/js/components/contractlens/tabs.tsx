@@ -44,7 +44,7 @@ export function Tabs<T extends string>({
             <div
                 role="tablist"
                 aria-label={label}
-                className="flex gap-1 overflow-x-auto border-b"
+                className="flex gap-1 overflow-x-auto overflow-y-hidden border-b"
             >
                 {tabs.map((tab, index) => {
                     const selected = tab.value === active;

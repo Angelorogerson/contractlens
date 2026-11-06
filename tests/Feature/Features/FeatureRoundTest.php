@@ -212,6 +212,17 @@ class FeatureRoundTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('apis.0.latestComparison.affected_consumer_count', 2));
     }
 
+    public function test_dashboard_backfills_missing_affected_consumer_count_once(): void
+    {
+        $this->comparison->forceFill(['affected_consumer_count' => null])->saveQuietly();
+
+        $this->actingAs($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->where('apis.0.latestComparison.affected_consumer_count', 2));
+
+        $this->assertSame(2, $this->comparison->refresh()->affected_consumer_count);
+    }
+
     public function test_affected_consumer_count_follows_consumer_changes(): void
     {
         [$web, $mobile] = $this->consumers;

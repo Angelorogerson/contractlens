@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ComparisonStatus;
 use App\Models\Api;
 use App\Models\User;
+use App\Services\ComparisonVerdictService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ComparisonVerdictService $verdicts): Response
     {
         /** @var User $user */
         $user = $request->user();
@@ -21,6 +23,15 @@ class DashboardController extends Controller
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->get()
+            // F13: Vergleiche von vor der Spalte einmalig nachbewerten, statt keine Zahl zu zeigen
+            ->each(function (Api $api) use ($verdicts): void {
+                $latest = $api->latestComparison;
+
+                if ($latest !== null && $latest->status === ComparisonStatus::Done && $latest->affected_consumer_count === null) {
+                    // nur die neue Zahl schreiben – gespeichertes Urteil und Zähler bleiben unangetastet
+                    $latest->update(['affected_consumer_count' => count($verdicts->evaluate($latest)['result']->affectedConsumerIds)]);
+                }
+            })
             ->map(fn (Api $api): array => [
                 'name' => $api->name,
                 'slug' => $api->slug,
