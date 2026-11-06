@@ -105,14 +105,16 @@ Ebenfalls **bewusst ausgeschlossen** (Playbook §2.3 und `docs/features-2026-11.
 
 Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der Oberfläche **und** auf dem Server deaktiviert: Die Middleware `feature:*` beantwortet seine Routen mit 404.
 
-| Schlüssel   | Modul                     | Kurzbeschreibung                                                                              |
-| ----------- | ------------------------- | --------------------------------------------------------------------------------------------- |
-| `ci`        | CI-Tokens und CI-Endpunkt | `POST /api/ci/{slug}/check` liefert das Urteil als JSON für Pipelines (Abschnitt 9)           |
-| `changelog` | Markdown-Changelog        | Download und Vorschau mit Kopieren-Knopf                                                      |
-| `accept`    | Akzeptieren               | Änderung mit Begründung (3–500 Zeichen) für **diesen** Vergleich akzeptieren und zurücknehmen |
-| `ai_notes`  | Migrationshinweis         | Hinweis je Consumer, pro API per Opt-in, standardmäßig ohne Netzwerk (Abschnitt 8)            |
+| Schlüssel   | Modul                     | Kurzbeschreibung                                                                                                                                                  |
+| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci`        | CI-Tokens und CI-Endpunkt | `POST /api/ci/{slug}/check` liefert das Urteil als JSON für Pipelines (Abschnitt 9)                                                                               |
+| `changelog` | Markdown-Changelog        | Download und Vorschau mit Kopieren-Knopf                                                                                                                          |
+| `accept`    | Akzeptieren               | Änderung mit Begründung (3–500 Zeichen) für **diesen** Vergleich akzeptieren und zurücknehmen; per Opt-in je API auch in Folgevergleiche und CI übernehmen (UC-4) |
+| `ai_notes`  | Migrationshinweis         | Hinweis je Consumer, pro API per Opt-in, standardmäßig ohne Netzwerk (Abschnitt 8)                                                                                |
 
 > Die Schalter sind fest in der Konfigurationsdatei eingetragen und nicht über `.env` steuerbar.
+
+**Opt-in „Akzeptanzen übernehmen“** (`apis.carry_acceptances`, Standard **aus**) gehört zum Modul `accept`: Ist das Modul abgeschaltet, gibt es keine Übernahme, und die Routen für Schalter und Widerruf antworten mit 404.
 
 ---
 
@@ -171,7 +173,16 @@ Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der
 
 ### UC-4: Änderung bewusst akzeptieren
 
-Bei einer Änderung „Akzeptieren“ wählen → Begründung eingeben → Die Änderung zählt im Urteil dieses Vergleichs nicht mehr und erscheint im Changelog als akzeptiert. „Zurücknehmen“ macht das rückgängig. Akzeptanzen gelten **nur für diesen Vergleich** und nicht im CI-Endpunkt.
+Bei einer Änderung „Akzeptieren“ wählen → Begründung eingeben → Die Änderung zählt im Urteil dieses Vergleichs nicht mehr und erscheint im Changelog als akzeptiert. „Zurücknehmen“ macht das rückgängig. Standardmäßig gelten Akzeptanzen **nur für diesen Vergleich** und nicht im CI-Endpunkt (E-33/E-37).
+
+**Variante mit Opt-in (K16 / Funktion 7):**
+
+1. Auf der API-Seite „Akzeptanzen in Folgevergleiche und CI übernehmen“ einschalten (Erklärtext am Schalter, Standard aus). Einschalten bewertet alle Vergleiche der API neu.
+2. Beim Akzeptieren zusätzlich die Gültigkeit wählen: 30 Tage, **90 Tage** (Standard) oder ohne Ablauf. Es entsteht eine **Signatur-Akzeptanz** der API (Abschnitt 7.6).
+3. Jeder Vergleich der API, der dieselbe Änderung enthält (gleiche Regel, gleicher Ort, gleiches Vorher/Nachher), übernimmt die Akzeptanz bei der nächsten Urteilsberechnung. Die Diff-Ansicht kennzeichnet sie mit „Übernommen“ (Tooltip „übernommen aus früherem Vergleich“ mit Ablaufdatum), der Changelog mit „übernommen aus früherem Vergleich“.
+4. Der CI-Check zählt dieselben Änderungen als akzeptiert (Abschnitt 9) – App und Pipeline urteilen gleich.
+5. Widerrufen: in der Liste „Übernommene Akzeptanzen“ auf der API-Seite (mit Bestätigungsdialog), durch „Zurücknehmen“ der Quelle oder „Übernahme widerrufen“ an einer übernommenen Änderung. Übernommene Akzeptanzen werden dann wieder offen, die direkte Akzeptanz im Ursprungsvergleich bleibt (außer man nimmt sie selbst zurück).
+6. Ausschalten des Opt-ins öffnet alle übernommenen Akzeptanzen wieder; direkte bleiben. **E-33 und E-37 sind nur bei eingeschaltetem Opt-in aufgehoben.**
 
 ### UC-5: Changelog weitergeben
 
@@ -281,6 +292,13 @@ Es zählen nur **offene** (nicht akzeptierte) Änderungen:
 
 Die Schwellen (`verdict.block_min_affecting`, `verdict.review_min_potential`) stehen in der Konfiguration. Die Oberfläche warnt, wenn ein Consumer **ohne Nutzung** das Urteil beeinflusst: Mit Consumern, aber ohne Nutzung, wird aus „blockieren“ ein „prüfen“.
 
+**Akzeptiert** heißt entweder _direkt_ im Vergleich gesetzt oder – nur mit Opt-in der API (`apis.carry_acceptances`) – _übernommen_ aus einer **Signatur-Akzeptanz** (`CarriedAcceptanceService`):
+
+- **Signatur:** `sha256` über kanonisches JSON `{"after", "before", "code", "location"}`; Objektschlüssel rekursiv sortiert, Listen in ihrer Reihenfolge, ohne Schweregrad, Anzeige-Ort und IDs. Gleiche Änderung → gleiche Signatur, auch nach dem Weg durch die JSON-Spalte.
+- **Abgleich:** `ComparisonVerdictService::refresh()` ruft vor jeder Urteilsberechnung `CarriedAcceptanceService::apply()` auf – also bei neuen Vergleichen (`CompareVersionsJob`) und bei jeder Neubewertung. Offene Änderungen mit aktiver (nicht widerrufener, nicht abgelaufener) Signatur erhalten `accepted_at`, `accepted_reason` mit dem Präfix „[übernommen]“ und `carried_acceptance_id`. Übernommene Akzeptanzen ohne aktive Signatur werden wieder offen. **Direkt gesetzte Akzeptanzen werden nie überschrieben.**
+- **Ablauf ohne Scheduler:** API-Seite, Diff-/Impact-Seite und Dashboard bewerten Vergleiche mit abgelaufener übernommener Akzeptanz vor der Anzeige neu (`refreshExpiredCarries`). Der CI-Check prüft den Ablauf ohnehin bei jedem Aufruf.
+- **Ohne Opt-in** gilt die bisherige Regel unverändert: Akzeptanz nur im eigenen Vergleich (E-33).
+
 ---
 
 ## 8. KI-Funktion: Migrationshinweise
@@ -314,9 +332,9 @@ Die Schwellen (`verdict.block_min_affecting`, `verdict.review_min_potential`) st
 
 **Endpunkt:** `POST /api/ci/{slug}/check`, Formularfeld `spec` (Datei, max. 2 MB, `.json`/`.yaml`/`.yml`), Header `Authorization: Bearer <Token>`.
 
-**Ablauf** (`CiCheckService`): Token prüfen → die neueste **geparste** Version der API als Basis nehmen → neue Datei synchron analysieren → Diff, Impact und Urteil berechnen. **Akzeptanzen zählen hier nicht**, alle Änderungen gelten als offen. **Es wird nichts gespeichert.**
+**Ablauf** (`CiCheckService`): Token prüfen → die neueste **geparste** Version der API als Basis nehmen → neue Datei synchron analysieren → Diff, Impact und Urteil berechnen. **Ohne Opt-in zählen Akzeptanzen hier nicht**, alle Änderungen gelten als offen (E-37). **Mit Opt-in** der API gelten Änderungen mit aktiver Signatur-Akzeptanz (Abschnitt 7.6) als akzeptiert: Sie fließen nicht in `verdict`, die offenen Zähler und `affected_consumers` ein. **Es wird nichts gespeichert.**
 
-**Antwort bei Erfolg:** immer HTTP 200, das Urteil steht im Body. Schema: `docs/schemas/ci-check-result.schema.json` mit `verdict`, `api`, `base_version`, `counts`, `changes` (inkl. betroffener Consumer-Namen), `affected_consumers`.
+**Antwort bei Erfolg:** immer HTTP 200, das Urteil steht im Body. Schema: `docs/schemas/ci-check-result.schema.json` mit `verdict`, `api`, `base_version`, `counts`, `changes` (inkl. betroffener Consumer-Namen), `affected_consumers`. Additiv seit K16: `changes[].accepted` (bool) und `counts.accepted` (int, ohne Opt-in immer `false` bzw. 0). `counts.breaking`, `potential`, `compatible` und `breaking_affecting` zählen nur offene Änderungen; `verdict` folgt derselben Logik wie in der App (Abschnitt 7.6).
 
 **Fehler:** 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`.
 
@@ -402,6 +420,8 @@ erDiagram
   apis ||--o{ comparisons : hat
   apis ||--o{ consumers : hat
   apis ||--o{ ci_tokens : hat
+  apis ||--o{ change_acceptances : "akzeptiert (K16)"
+  change_acceptances |o--o{ changes : "übernommen in"
   api_versions ||--o{ comparisons : "Basis / Ziel"
   comparisons ||--o{ changes : enthält
   consumers ||--o{ consumer_usages : nutzt
@@ -409,20 +429,21 @@ erDiagram
   consumers ||--o{ ai_notes : für
 ```
 
-Alle Fremdschlüssel löschen kaskadierend. Wird ein Konto gelöscht, verschwinden damit alle abhängigen Daten.
+Alle Fremdschlüssel löschen kaskadierend. Wird ein Konto gelöscht, verschwinden damit alle abhängigen Daten. Ausnahmen (K16): `changes.carried_acceptance_id` und `change_acceptances.source_change_id` werden beim Löschen des Ziels auf `null` gesetzt.
 
 ### 11.2 Fachtabellen
 
-| Tabelle           | Wichtige Spalten                                                                                                                                                                                                    | Indizes / Regeln                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `apis`            | `user_id`, `name` (100), `slug` (120, eindeutig, mit Zufallsanteil), `description`, `ai_opt_in` (Standard false)                                                                                                    | `slug` unique                                            |
-| `api_versions`    | `api_id`, `label` (50), `spec_hash` (sha256), `storage_path`, `openapi_version`, `status` (pending/parsed/failed), `error_message`, `fingerprints` (JSON), `operation_count`                                        | unique (`api_id`,`label`), unique (`api_id`,`spec_hash`) |
-| `comparisons`     | `api_id`, `base_version_id`, `target_version_id`, `status` (pending/running/done/failed), `verdict` (pass/review/block), `breaking_count`, `potential_count`, `affected_consumer_count` (nullable), `error_message` | unique (`base_version_id`,`target_version_id`)           |
-| `changes`         | `comparison_id`, `rule`, `code` (R01…), `severity`, `location`, `display_location`, `before`/`after` (JSON), `accepted_at`, `accepted_reason` (500)                                                                 | Index (`comparison_id`,`severity`)                       |
-| `consumers`       | `api_id`, `name` (100), `contact_note` (500)                                                                                                                                                                        | unique (`api_id`,`name`)                                 |
-| `consumer_usages` | `consumer_id`, `location_prefix` (512, binäre Kollation)                                                                                                                                                            | unique (`consumer_id`,`location_prefix`)                 |
-| `ci_tokens`       | `api_id`, `name`, `token_hash` (sha256, eindeutig), `last_used_at`, `revoked_at`                                                                                                                                    | `token_hash` unique                                      |
-| `ai_notes`        | `comparison_id`, `consumer_id`, `input_hash`, `content` (JSON), `model`                                                                                                                                             | unique (`comparison_id`,`consumer_id`,`input_hash`)      |
+| Tabelle              | Wichtige Spalten                                                                                                                                                                                                    | Indizes / Regeln                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `apis`               | `user_id`, `name` (100), `slug` (120, eindeutig, mit Zufallsanteil), `description`, `ai_opt_in` (Standard false), `carry_acceptances` (Standard false, K16)                                                         | `slug` unique                                                              |
+| `api_versions`       | `api_id`, `label` (50), `spec_hash` (sha256), `storage_path`, `openapi_version`, `status` (pending/parsed/failed), `error_message`, `fingerprints` (JSON), `operation_count`                                        | unique (`api_id`,`label`), unique (`api_id`,`spec_hash`)                   |
+| `comparisons`        | `api_id`, `base_version_id`, `target_version_id`, `status` (pending/running/done/failed), `verdict` (pass/review/block), `breaking_count`, `potential_count`, `affected_consumer_count` (nullable), `error_message` | unique (`base_version_id`,`target_version_id`)                             |
+| `changes`            | `comparison_id`, `rule`, `code` (R01…), `severity`, `location`, `display_location`, `before`/`after` (JSON), `accepted_at`, `accepted_reason` (500), `carried_acceptance_id` (nullable, K16)                        | Index (`comparison_id`,`severity`)                                         |
+| `change_acceptances` | `api_id`, `signature` (char 64), `code`, `display_location`, `reason` (500), `accepted_at`, `expires_at` (nullable), `revoked_at` (nullable), `source_change_id` (nullable)                                         | unique (`api_id`,`signature`); erneutes Akzeptieren aktualisiert die Zeile |
+| `consumers`          | `api_id`, `name` (100), `contact_note` (500)                                                                                                                                                                        | unique (`api_id`,`name`)                                                   |
+| `consumer_usages`    | `consumer_id`, `location_prefix` (512, binäre Kollation)                                                                                                                                                            | unique (`consumer_id`,`location_prefix`)                                   |
+| `ci_tokens`          | `api_id`, `name`, `token_hash` (sha256, eindeutig), `last_used_at`, `revoked_at`                                                                                                                                    | `token_hash` unique                                                        |
+| `ai_notes`           | `comparison_id`, `consumer_id`, `input_hash`, `content` (JSON), `model`                                                                                                                                             | unique (`comparison_id`,`consumer_id`,`input_hash`)                        |
 
 **Systemtabellen** aus Laravel und Fortify: `users` (inkl. 2FA-Spalten), `passkeys`, `sessions`, `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`.
 
@@ -476,7 +497,7 @@ sequenceDiagram
 
 ### 12.3 Neubewertung nach Consumer-Änderungen
 
-Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurücknehmen lösen `ComparisonVerdictService` aus. Er berechnet Impact und Urteil der betroffenen Vergleiche neu, **synchron** im Request. Grund: Die Daten liegen schon als Fingerprints bzw. Änderungen vor, die Berechnung ist schnell.
+Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurücknehmen lösen `ComparisonVerdictService` aus. Mit Opt-in „Akzeptanzen übernehmen“ (K16) bewerten Akzeptieren, Zurücknehmen, Widerrufen und das Umschalten des Opt-ins **alle** fertigen Vergleiche der API neu, damit übernommene Akzeptanzen überall gleich sind. Er berechnet Impact und Urteil der betroffenen Vergleiche neu, **synchron** im Request. Grund: Die Daten liegen schon als Fingerprints bzw. Änderungen vor, die Berechnung ist schnell.
 
 ### 12.4 Polling im Frontend
 
@@ -511,8 +532,10 @@ Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurückne
 | POST                | `…/consumers/{consumer}/migration-note`                 | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
 | POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                               | `ConsumerController`            | `can:update`                             |
 | GET                 | `/apis/{slug}/tree?parent=…` bzw. `?q=…`                | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
+| PATCH               | `/apis/{slug}/carry-acceptances`                        | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
+| DELETE              | `/apis/{slug}/acceptances/{acceptance}`                 | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
 
-Alle `/apis/{slug}/…`-Routen nutzen **gescopte Route-Bindings**: Ein Vergleich, Consumer oder eine Änderung wird nur innerhalb der eigenen API gefunden.
+Alle `/apis/{slug}/…`-Routen nutzen **gescopte Route-Bindings**: Ein Vergleich, Consumer, eine Änderung oder eine Signatur-Akzeptanz (`Api::acceptances()`) wird nur innerhalb der eigenen API gefunden.
 
 ### 13.2 Einstellungen (`routes/settings.php`)
 
