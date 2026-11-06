@@ -6,7 +6,7 @@ export type ChangeFilter = {
     consumerId: number | null;
     /** Teilstring im Ort (Groß-/Kleinschreibung egal), leer = alle */
     query?: string;
-    /** Regelcode R01–R12, null = alle */
+    /** Regelcode R01–R18, null = alle */
     rule?: string | null;
 };
 
@@ -17,7 +17,7 @@ type Filterable = {
     display_location?: string;
 };
 
-const RULE_CODE = /^R(0[1-9]|1[0-2])$/;
+const RULE_CODE = /^R(0[1-9]|1[0-8])$/;
 
 /**
  * Sichtbar ist eine Änderung, wenn ihr Schweregrad gewählt ist, (alle Consumer oder der

@@ -152,7 +152,8 @@ describe('search and rule filter', () => {
             rule: 'R07',
             query: 'price',
         });
-        expect(parseFilter('?rule=R13').rule).toBeNull();
+        expect(parseFilter('?rule=R18').rule).toBe('R18');
+        expect(parseFilter('?rule=R19').rule).toBeNull();
         expect(parseFilter('?rule=r07').rule).toBeNull();
         expect(
             filterToQuery({ ...all, rule: 'R07', query: ' price ' }),

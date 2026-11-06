@@ -32,5 +32,11 @@ return [
         'R10' => ['title' => 'Enum-Wert entfernt (Request)', 'sentence' => 'Ein erlaubter Enum-Wert eines Parameters oder Request-Felds fällt weg.'],
         'R11' => ['title' => 'Enum-Wert neu (Response)', 'sentence' => 'Ein Response-Feld kann einen neuen Enum-Wert liefern; Clients mit erschöpfendem switch können daran scheitern.'],
         'R12' => ['title' => 'Statuscode entfernt', 'sentence' => 'Ein Statuscode einer weiterhin existierenden Operation entfällt.'],
+        'R13' => ['title' => 'Authentifizierung verschärft', 'sentence' => 'Eine Operation verlangt neu eine Authentifizierung oder keine der bisherigen Alternativen reicht mehr aus; fällt nur ein Teil der Alternativen weg, ist das potenziell breaking.'],
+        'R14' => ['title' => 'Request-Einschränkung verschärft', 'sentence' => 'Für einen Parameter oder ein Request-Feld gilt eine engere oder neue Grenze (Länge, Anzahl, Wertebereich) oder ein neues bzw. geändertes pattern oder format.'],
+        'R15' => ['title' => 'Enum im Request neu', 'sentence' => 'Ein Parameter oder Request-Feld, das bisher jeden Wert annahm, erlaubt jetzt nur noch eine feste Werteliste.'],
+        'R16' => ['title' => 'JSON-Medientyp entfernt', 'sentence' => 'Ein Request-Body oder eine Response bot einen JSON-Medientyp an, den die neue Version nicht mehr anbietet.'],
+        'R17' => ['title' => 'Neu abgekündigt', 'sentence' => 'Eine Operation, ein Parameter oder ein Feld ist neu als deprecated markiert; das Urteil ändert sich nicht, Betroffene sehen es aber früh.'],
+        'R18' => ['title' => 'oneOf/anyOf-Variante geändert', 'sentence' => 'Eine Variante eines oneOf oder anyOf ist entfallen oder hat sich geändert; welche Variante ein Consumer nutzt, ist unbekannt.'],
     ],
 ];
