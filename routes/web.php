@@ -7,6 +7,7 @@ use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ComparisonRetryController;
 use App\Http\Controllers\ConsumerController;
+use App\Http\Controllers\ConsumerUsageListController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ImpactController;
@@ -80,6 +81,14 @@ Route::middleware('auth')->scopeBindings()->group(function () {
 
     Route::get('apis/{api:slug}/tree', ApiTreeController::class)
         ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1']);
+
+    // F8/F9: Nutzung als Liste auflösen/exportieren und unverändert bestätigen (nur Besitzer, gescopt über die API)
+    Route::post('apis/{api:slug}/consumers/{consumer}/usage/resolve', [ConsumerUsageListController::class, 'resolve'])
+        ->name('apis.consumers.usage.resolve')->middleware(['can:update,api', 'throttle:30,1,usage-resolve']);
+    Route::get('apis/{api:slug}/consumers/{consumer}/usage/export', [ConsumerUsageListController::class, 'download'])
+        ->name('apis.consumers.usage.download')->middleware(['can:update,api', 'throttle:60,1,usage-download']);
+    Route::post('apis/{api:slug}/consumers/{consumer}/usage/confirm', [ConsumerUsageListController::class, 'confirm'])
+        ->name('apis.consumers.usage.confirm')->middleware(['can:update,api', 'throttle:30,1,usage-confirm']);
 });
 
 require __DIR__.'/settings.php';

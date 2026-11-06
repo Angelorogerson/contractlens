@@ -15,6 +15,7 @@ import { FilterChips } from '@/components/contractlens/filter-chips';
 import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { SeverityBadge } from '@/components/contractlens/severity-badge';
 import { SkeletonList } from '@/components/contractlens/skeleton-list';
+import { StaleUsageHint } from '@/components/contractlens/stale-usage-hint';
 import { UnusedConsumersHint } from '@/components/contractlens/unused-consumers-hint';
 import { VerdictBanner } from '@/components/contractlens/verdict-banner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -186,6 +187,7 @@ export default function ComparisonShow({
                 {comparison.status === 'done' && (
                     <UnusedConsumersHint api={api.slug} consumers={consumers} />
                 )}
+                {comparison.status === 'done' && <StaleUsageHint />}
 
                 {comparison.status === 'done' &&
                     features.changelog &&

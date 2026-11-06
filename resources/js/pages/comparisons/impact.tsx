@@ -9,6 +9,7 @@ import { ImpactTable } from '@/components/contractlens/impact-table';
 import { MigrationNotePanel } from '@/components/contractlens/migration-note-panel';
 import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { SkeletonList } from '@/components/contractlens/skeleton-list';
+import { StaleUsageHint } from '@/components/contractlens/stale-usage-hint';
 import { UnusedConsumersHint } from '@/components/contractlens/unused-consumers-hint';
 import { VerdictBanner } from '@/components/contractlens/verdict-banner';
 import { Button } from '@/components/ui/button';
@@ -126,6 +127,7 @@ export default function ComparisonImpact({
                 {comparison.status === 'done' && (
                     <UnusedConsumersHint api={api.slug} consumers={consumers} />
                 )}
+                {comparison.status === 'done' && <StaleUsageHint />}
 
                 {comparison.status === 'done' && consumers.length === 0 && (
                     <EmptyState

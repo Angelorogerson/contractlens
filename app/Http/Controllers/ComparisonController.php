@@ -9,6 +9,7 @@ use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Services\ChangelogRenderer;
 use App\Services\ComparisonVerdictService;
+use App\Services\UsageFreshness;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -67,6 +68,8 @@ class ComparisonController extends Controller
             // F5: usage_count, damit Consumer ohne erfasste Nutzung sichtbar werden
             'consumers' => $api->consumers()->withCount('usages')->orderBy('name')->get()
                 ->map(fn (Consumer $c): array => ['id' => $c->id, 'name' => $c->name, 'usage_count' => (int) $c->usages_count])->values()->all(),
+            // F9: veraltete Nutzung nur als Hinweis (das Urteil bleibt unverändert)
+            'staleUsage' => UsageFreshness::staleConsumers($api),
             'banner' => $done ? $result->bannerParams() : null,
             'features' => [
                 'accept' => (bool) config('contractlens.features.accept'),

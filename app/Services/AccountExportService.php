@@ -51,6 +51,7 @@ final class AccountExportService
                 'consumers' => $api->consumers->map(fn (Consumer $c): array => [
                     'name' => $c->name,
                     'contact_note' => $c->contact_note,
+                    'usage_confirmed_at' => $c->usage_confirmed_at?->toIso8601String(),
                     'usages' => $c->usages->pluck('location_prefix')->values()->all(),
                 ])->values()->all(),
                 'comparisons' => $api->comparisons->map(fn (Comparison $c): array => [

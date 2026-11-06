@@ -48,6 +48,12 @@ export type ConsumerItem = {
     name: string;
     contact_note: string | null;
     usage_count: number;
+    // F9: Bestätigungsstand der Nutzung (nur Hinweis)
+    usage_confirmation?: {
+        confirmed_at: string | null;
+        age_days: number | null;
+        stale: boolean;
+    };
 };
 
 export type JsonObject = { [key: string]: unknown };

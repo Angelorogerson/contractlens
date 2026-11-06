@@ -5,6 +5,12 @@ import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { ConfirmDialog } from '@/components/contractlens/confirm-dialog';
 import { EmptyState } from '@/components/contractlens/empty-state';
+import {
+    UsageConfirm,
+    UsageExport,
+    UsageImport,
+} from '@/components/contractlens/usage-list-panel';
+import type { UsageConfirmation } from '@/components/contractlens/usage-list-panel';
 import { UsageSearch, UsageTree } from '@/components/contractlens/usage-tree';
 import InputError from '@/components/input-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
+import { mergeImported } from '@/lib/usage-list';
 import { impact } from '@/routes/apis/comparisons';
 import { destroy, update } from '@/routes/apis/consumers';
 import { create as versionCreate } from '@/routes/apis/versions';
@@ -26,6 +33,9 @@ type Props = {
     latestComparisonId: number | null;
     orphanedPrefixes: string[];
     otherConsumers: { id: number; name: string; prefixes: string[] }[];
+    usageExport: string;
+    maxPrefixes: number;
+    usageConfirmation: UsageConfirmation;
 };
 
 /** Consumer bearbeiten: Name, Kontakt und Nutzung per Baum (10.4.7). */
@@ -38,6 +48,9 @@ export default function ConsumerEdit({
     latestComparisonId,
     orphanedPrefixes,
     otherConsumers,
+    usageExport,
+    maxPrefixes,
+    usageConfirmation,
 }: Props) {
     const donors = otherConsumers.filter((c) => c.prefixes.length > 0);
     const [donorId, setDonorId] = useState(() =>
@@ -288,11 +301,32 @@ export default function ConsumerEdit({
                                         form.setData('prefixes', next)
                                     }
                                 />
+                                <UsageImport
+                                    params={params}
+                                    maxLines={maxPrefixes}
+                                    // Funktional, weil die Antwort erst nach weiteren Klicks im Baum eintreffen kann
+                                    onImport={(resolved, mode) =>
+                                        form.setData((data) => ({
+                                            ...data,
+                                            prefixes: mergeImported(
+                                                data.prefixes,
+                                                resolved,
+                                                mode,
+                                            ),
+                                        }))
+                                    }
+                                />
                             </>
                         )}
                         {[...new Set(prefixErrors)].map((message) => (
                             <InputError key={message} message={message} />
                         ))}
+                        <UsageExport params={params} text={usageExport} />
+                        <UsageConfirm
+                            params={params}
+                            confirmation={usageConfirmation}
+                            disabled={form.isDirty}
+                        />
                     </section>
 
                     <div className="flex flex-wrap items-center gap-3">
