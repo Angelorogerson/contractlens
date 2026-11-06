@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Boxes, LayoutGrid, Settings } from 'lucide-react';
+import { BookOpen, Boxes, LayoutGrid, Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { t } from '@/i18n';
-import { dashboard } from '@/routes';
+import { dashboard, rules } from '@/routes';
 import { show as apiShow } from '@/routes/apis';
 import { edit as profileEdit } from '@/routes/profile';
 import type { NavItem } from '@/types';
@@ -31,6 +31,12 @@ const mainNavItems: NavItem[] = [
 ];
 
 const settingsNavItems: NavItem[] = [
+    {
+        // F11: Regeln, Urteilslogik und Begriffe nachschlagen
+        title: t('nav.rules'),
+        href: rules(),
+        icon: BookOpen,
+    },
     {
         title: t('nav.settings'),
         href: profileEdit(),

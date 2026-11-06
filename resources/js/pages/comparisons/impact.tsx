@@ -1,5 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
+import { ComparisonFailed } from '@/components/contractlens/comparison-failed';
+import { CopyButton } from '@/components/contractlens/copy-button';
 import { useState } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { EmptyState } from '@/components/contractlens/empty-state';
@@ -7,11 +9,12 @@ import { ImpactTable } from '@/components/contractlens/impact-table';
 import { MigrationNotePanel } from '@/components/contractlens/migration-note-panel';
 import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { SkeletonList } from '@/components/contractlens/skeleton-list';
+import { UnusedConsumersHint } from '@/components/contractlens/unused-consumers-hint';
 import { VerdictBanner } from '@/components/contractlens/verdict-banner';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useStatusPoll } from '@/hooks/use-status-poll';
 import { t } from '@/i18n';
+import { consumerBrief } from '@/lib/consumer-brief';
 import { show as apiShow } from '@/routes/apis';
 import { show as comparisonShow } from '@/routes/apis/comparisons';
 import { store as storeNote } from '@/routes/apis/migration-notes';
@@ -104,11 +107,11 @@ export default function ComparisonImpact({
                 {busy && <SkeletonList rows={4} />}
 
                 {comparison.status === 'failed' && (
-                    <Alert variant="destructive">
-                        <AlertDescription>
-                            {comparison.error_message ?? t('errors.generic')}
-                        </AlertDescription>
-                    </Alert>
+                    <ComparisonFailed
+                        api={api.slug}
+                        comparison={comparison.id}
+                        message={comparison.error_message}
+                    />
                 )}
 
                 {comparison.status === 'done' &&
@@ -120,12 +123,20 @@ export default function ComparisonImpact({
                         />
                     )}
 
+                {comparison.status === 'done' && (
+                    <UnusedConsumersHint api={api.slug} consumers={consumers} />
+                )}
+
                 {comparison.status === 'done' && consumers.length === 0 && (
                     <EmptyState
                         title={t('pages.impact.no_consumers')}
+                        description={t('pages.api.empty.consumers_hint')}
                         action={{
                             label: t('pages.impact.add_consumer'),
-                            href: apiShow(api.slug),
+                            // F12: öffnet auf der API-Seite direkt Tab und Formular
+                            href: apiShow(api.slug, {
+                                query: { consumer: 'new' },
+                            }),
                         }}
                     />
                 )}
@@ -164,29 +175,42 @@ export default function ComparisonImpact({
                                 caption={caption}
                                 changes={rows}
                                 consumers={consumers}
-                                consumerAction={
-                                    notesEnabled
-                                        ? (consumer) => (
-                                              <Button
-                                                  variant="outline"
-                                                  size="sm"
-                                                  disabled={sending !== null}
-                                                  onClick={() =>
-                                                      requestNote(consumer.id)
-                                                  }
-                                                  aria-label={t(
-                                                      'pages.impact.note.request_for',
-                                                      { name: consumer.name },
-                                                  )}
-                                              >
-                                                  <Sparkles aria-hidden="true" />
-                                                  {t(
-                                                      'pages.impact.note.request',
-                                                  )}
-                                              </Button>
-                                          )
-                                        : undefined
-                                }
+                                consumerAction={(consumer) => (
+                                    <div className="flex flex-wrap gap-1">
+                                        {/* F9: Kurzinfo nur dieses Consumers, regelbasiert */}
+                                        <CopyButton
+                                            value={consumerBrief({
+                                                apiName: api.name,
+                                                base: comparison.base.label,
+                                                target: comparison.target.label,
+                                                consumer,
+                                                changes,
+                                            })}
+                                            label={t('pages.impact.brief.copy')}
+                                            ariaLabel={t(
+                                                'pages.impact.brief.copy_for',
+                                                { name: consumer.name },
+                                            )}
+                                        />
+                                        {notesEnabled && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                disabled={sending !== null}
+                                                onClick={() =>
+                                                    requestNote(consumer.id)
+                                                }
+                                                aria-label={t(
+                                                    'pages.impact.note.request_for',
+                                                    { name: consumer.name },
+                                                )}
+                                            >
+                                                <Sparkles aria-hidden="true" />
+                                                {t('pages.impact.note.request')}
+                                            </Button>
+                                        )}
+                                    </div>
+                                )}
                             />
                         )}
                         {notesEnabled && shownNotes.length > 0 && (

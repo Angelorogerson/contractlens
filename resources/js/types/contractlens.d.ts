@@ -27,6 +27,8 @@ export type ApiSummary = {
         verdict: Verdict | null;
         status: ComparisonStatus;
         breaking_count: number;
+        /** F13: null bei Vergleichen, die vor der Spalte bewertet wurden */
+        affected_consumer_count?: number | null;
     } | null;
 };
 

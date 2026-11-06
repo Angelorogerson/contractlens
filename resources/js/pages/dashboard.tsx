@@ -105,6 +105,15 @@ function ApiCard({ api }: { api: ApiSummary }) {
                         {t('pages.dashboard.open_breaking', {
                             count: comparison.breaking_count,
                         })}
+                        {typeof comparison.affected_consumer_count ===
+                            'number' && (
+                            <>
+                                {' · '}
+                                {t('pages.dashboard.affected_consumers', {
+                                    count: comparison.affected_consumer_count,
+                                })}
+                            </>
+                        )}
                     </span>
                 )}
             </div>

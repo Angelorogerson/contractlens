@@ -127,8 +127,8 @@ Token unter Einstellungen → CI-Tokens erzeugen, dann:
 ```bash
 curl -sS -X POST "http://127.0.0.1:8000/api/ci/order-service-k3m9qa/check" \
   -H "Authorization: Bearer $CONTRACTLENS_TOKEN" -H "Accept: application/json" \
-  -F "spec=@openapi.yaml" | tee result.json
-jq -e '.verdict != "block"' result.json   # Exit-Code 1 bei block → Pipeline schlägt fehl
+  -F "spec=@openapi.yaml" -o result.json --fail-with-body   # 401/404/422/429 → Exit-Code ≠ 0
+jq -e '.verdict == "pass" or .verdict == "review"' result.json   # block (oder kein Urteil) → Exit-Code 1
 ```
 
 Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Schema](docs/schemas/ci-check-result.schema.json)). Fehler: 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Gespeichert wird nichts.

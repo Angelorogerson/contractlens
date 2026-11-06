@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Severity } from '@/types/contractlens';
-import { filterChanges, filterToQuery, parseFilter } from './change-filter';
+import {
+    filterChanges,
+    filterToQuery,
+    isFiltered,
+    parseFilter,
+} from './change-filter';
 
 const changes: {
     id: number;
@@ -63,6 +68,8 @@ describe('URL state', () => {
         expect(parseFilter('?severity=breaking,potential&consumer=2')).toEqual({
             severities: ['breaking', 'potential'],
             consumerId: 2,
+            query: '',
+            rule: null,
         });
     });
 
@@ -70,6 +77,8 @@ describe('URL state', () => {
         expect(parseFilter('?severity=foo&consumer=abc')).toEqual({
             severities: [],
             consumerId: null,
+            query: '',
+            rule: null,
         });
     });
 
@@ -86,5 +95,69 @@ describe('URL state', () => {
                 consumerId: 3,
             }),
         ).toEqual({ severity: 'breaking,potential', consumer: '3' });
+    });
+});
+
+describe('search and rule filter', () => {
+    const located = [
+        {
+            id: 1,
+            severity: 'breaking' as Severity,
+            affected_consumer_ids: [],
+            code: 'R07',
+            display_location: 'GET /orders/{id} › response.200.items[].price',
+        },
+        {
+            id: 2,
+            severity: 'breaking' as Severity,
+            affected_consumer_ids: [],
+            code: 'R03',
+            display_location: 'GET /orders/{id} › param.header.x-tenant',
+        },
+        {
+            id: 3,
+            severity: 'potential' as Severity,
+            affected_consumer_ids: [],
+            code: 'R11',
+            display_location: 'GET /orders › response.200[].status',
+        },
+    ];
+    const all = {
+        severities: ['breaking', 'potential', 'compatible'] as Severity[],
+        consumerId: null,
+    };
+
+    it('matches the location case-insensitively', () => {
+        expect(ids(filterChanges(located, { ...all, query: 'PRICE' }))).toEqual(
+            [1],
+        );
+        expect(
+            ids(filterChanges(located, { ...all, query: '  /orders/{id} ' })),
+        ).toEqual([1, 2]);
+    });
+
+    it('filters by rule code and combines with search', () => {
+        expect(ids(filterChanges(located, { ...all, rule: 'R11' }))).toEqual([
+            3,
+        ]);
+        expect(
+            ids(
+                filterChanges(located, { ...all, rule: 'R03', query: 'price' }),
+            ),
+        ).toEqual([]);
+    });
+
+    it('reads and writes rule and query in the URL, rejecting unknown rules', () => {
+        expect(parseFilter('?rule=R07&q=price')).toMatchObject({
+            rule: 'R07',
+            query: 'price',
+        });
+        expect(parseFilter('?rule=R13').rule).toBeNull();
+        expect(parseFilter('?rule=r07').rule).toBeNull();
+        expect(
+            filterToQuery({ ...all, rule: 'R07', query: ' price ' }),
+        ).toEqual({ rule: 'R07', q: 'price' });
+        expect(isFiltered({ ...all, query: '   ' })).toBe(false);
+        expect(isFiltered({ ...all, rule: 'R01' })).toBe(true);
     });
 });

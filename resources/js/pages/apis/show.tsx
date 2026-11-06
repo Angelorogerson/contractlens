@@ -3,6 +3,7 @@ import { Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
+import { CiSnippet } from '@/components/contractlens/ci-snippet';
 import { EmptyState } from '@/components/contractlens/empty-state';
 import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
 import { StatusStepper } from '@/components/contractlens/status-stepper';
@@ -45,6 +46,7 @@ type Props = {
         | null;
     pendingSince: string | null;
     features: { aiNotes: boolean };
+    ciUrl: string | null;
 };
 
 type Tab = 'versions' | 'consumers' | 'latest';
@@ -65,16 +67,19 @@ export default function ApiShow({
     latestComparison,
     pendingSince,
     features,
+    ciUrl,
 }: Props) {
-    // Ist der neueste Vergleich fertig und gehört er zur neuesten Version, öffnet die Seite direkt dort.
-    // Direkt nach einem Upload bleibt sie bei den Versionen, damit der Fortschritt sichtbar ist.
-    const [tab, setTab] = useState<Tab>(
-        latestComparison?.status === 'done' &&
-            versions[0]?.comparison?.id === latestComparison.id
-            ? 'latest'
-            : 'versions',
+    // F12: ?consumer=new (z. B. aus der leeren Impact-Matrix) öffnet Consumer-Tab und Formular
+    const [opensNewConsumer] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).get('consumer') ===
+                'new',
     );
-    const [showConsumerForm, setShowConsumerForm] = useState(false);
+    const [tab, setTab] = useState<Tab>(
+        opensNewConsumer ? 'consumers' : 'versions',
+    );
+    const [showConsumerForm, setShowConsumerForm] = useState(opensNewConsumer);
 
     const busy = versions.some(
         (v) =>
@@ -161,6 +166,8 @@ export default function ApiShow({
                         />
                     )}
                 </Tabs>
+
+                {ciUrl && <CiSnippet url={ciUrl} />}
             </div>
         </>
     );
@@ -329,7 +336,16 @@ function ConsumerTable({
                             <td className="p-2">
                                 {consumer.contact_note ?? t('common.none')}
                             </td>
-                            <td className="p-2">{consumer.usage_count}</td>
+                            <td className="p-2">
+                                {consumer.usage_count === 0 ? (
+                                    // F5: ohne Nutzung kann der Consumer nie betroffen sein
+                                    <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                                        {t('pages.api.consumer_table.no_usage')}
+                                    </span>
+                                ) : (
+                                    consumer.usage_count
+                                )}
+                            </td>
                             <td className="p-2 text-right">
                                 <Link
                                     href={consumerEdit({

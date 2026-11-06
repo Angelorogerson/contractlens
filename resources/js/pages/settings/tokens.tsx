@@ -1,5 +1,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { CiSnippet } from '@/components/contractlens/ci-snippet';
 import { ConfirmDialog } from '@/components/contractlens/confirm-dialog';
 import { CopyButton } from '@/components/contractlens/copy-button';
 import { EmptyState } from '@/components/contractlens/empty-state';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
+import { create as apiCreate } from '@/routes/apis';
 import { tokens as tokensIndex } from '@/routes/settings';
 import { destroy, store } from '@/routes/settings/tokens';
 
@@ -17,6 +19,7 @@ type Token = {
     id: number;
     name: string;
     api: { name: string; slug: string };
+    ci_url: string | null;
     created_at: string | null;
     last_used_at: string | null;
     revoked_at: string | null;
@@ -77,8 +80,18 @@ export default function Tokens({ tokens, apis }: Props) {
                     </Alert>
                 )}
 
+                {newToken && tokens[0]?.ci_url && (
+                    <CiSnippet url={tokens[0].ci_url} />
+                )}
+
                 {apis.length === 0 ? (
-                    <EmptyState title={t('settings.tokens.no_apis')} />
+                    <EmptyState
+                        title={t('settings.tokens.no_apis')}
+                        action={{
+                            label: t('pages.dashboard.empty.action'),
+                            href: apiCreate(),
+                        }}
+                    />
                 ) : (
                     <form
                         onSubmit={submit}

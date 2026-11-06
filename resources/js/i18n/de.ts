@@ -12,6 +12,7 @@ export const de = {
         copied: 'Kopiert',
         copy_failed: 'Kopieren nicht möglich – bitte manuell markieren',
         retry: 'Erneut versuchen',
+        loading: 'Wird geladen …',
         close: 'Schließen',
         none: '—',
         yes: 'Ja',
@@ -22,6 +23,7 @@ export const de = {
         apis: 'APIs',
         show_all: 'Alle anzeigen',
         settings: 'Einstellungen',
+        rules: 'Regeln & Begriffe',
         main: 'Navigation',
     },
     severity: {
@@ -137,7 +139,7 @@ export const de = {
     },
     components: {
         ui: {
-            breadcrumb: 'Brotkrümelnavigation',
+            breadcrumb: 'Breadcrumb-Navigation',
             more: 'Mehr',
             close: 'Schließen',
             sidebar: 'Navigation',
@@ -154,6 +156,13 @@ export const de = {
         code_block: {
             before: 'Vorher',
             after: 'Nachher',
+        },
+        ci_snippet: {
+            title: 'In der CI-Pipeline nutzen',
+            copy: 'CI-Aufruf kopieren',
+            lead: 'Prüft eine neue Spezifikation gegen die neueste Version dieser API und liefert das Urteil als JSON. Gespeichert wird dabei nichts. Das Token erzeugst du unter',
+            tokens_link: 'Einstellungen → CI-Tokens.',
+            exit: 'Die Pipeline schlägt fehl, wenn der Aufruf scheitert (Token, Datei, Limit) oder das Urteil „blockieren“ lautet. Ohne `set -e` in deinem CI-Skript den Exit-Code beider Befehle prüfen.',
         },
         confirm: {
             title: 'Bist du sicher?',
@@ -192,12 +201,15 @@ export const de = {
             cta: {
                 register: 'Registrieren',
                 demo: 'Demo ansehen',
+                rules: 'Regeln & Begriffe',
             },
         },
         dashboard: {
             title: 'Dashboard',
             heading: 'Deine APIs',
             open_breaking: ':count offene Breaking Changes',
+            affected_consumers:
+                ':count Consumer betroffen (breaking oder potenziell)',
             open_breaking_total: 'Offene Breaking Changes gesamt: :count',
             no_version: 'Noch keine Version',
             create: 'API anlegen',
@@ -248,6 +260,7 @@ export const de = {
             },
             consumer_table: {
                 caption: 'Consumer dieser API',
+                no_usage: 'keine Nutzung erfasst',
                 name: 'Name',
                 contact: 'Kontakt',
                 usages: 'Nutzungen',
@@ -282,6 +295,42 @@ export const de = {
             mode_hint:
                 'Keine eigene Datei? Wähle „Text einfügen“ und lade das Beispiel „Order Service“ (v1, danach v2).',
         },
+        rules: {
+            title: 'Regeln & Begriffe',
+            lead: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation mit 12 festen, getesteten Regeln. Ob eine Änderung jemanden trifft, entscheidet das Nutzungsregister der Consumer – nicht eine Schätzung.',
+            back_app: 'Zurück zur App',
+            back_home: 'Zur Startseite',
+            verdict_heading: 'Release-Urteil',
+            verdict: {
+                block: 'Mindestens eine offene breaking-Änderung trifft einen registrierten Consumer – oder es gibt gar keine Consumer und mindestens eine breaking-Änderung.',
+                review: 'Breaking-Änderungen ohne registrierten Betroffenen, oder eine potenziell brechende Änderung trifft einen Consumer (ohne Consumer: jede potenziell brechende Änderung).',
+                pass: 'Keine offene Änderung bricht einen registrierten Consumer.',
+            },
+            terms_heading: 'Begriffe',
+            terms: {
+                consumer: {
+                    title: 'Consumer',
+                    text: 'Ein Team, eine App oder ein Dienst, der die API aufruft – zum Beispiel „Web-Shop“ oder „Mobile-App“.',
+                },
+                usage: {
+                    title: 'Nutzung',
+                    text: 'Die Operationen und Felder, die ein Consumer tatsächlich verwendet. Ein markierter Oberbegriff schließt alles darunter ein.',
+                },
+                impact: {
+                    title: 'Impact',
+                    text: 'Request- und Operationsänderungen treffen jeden, der die Operation nutzt; Response-Änderungen nur, wer das Feld (oder einen Oberbegriff) nutzt.',
+                },
+                accept: {
+                    title: 'Akzeptieren',
+                    text: 'Eine mit dem Consumer abgestimmte Änderung mit Begründung ausnehmen. Sie bleibt sichtbar, zählt aber in diesem Vergleich nicht mehr für das Urteil – im CI weiterhin schon.',
+                },
+            },
+            rules_heading: 'Die 12 Regeln',
+            rules_lead:
+                'Bei R05, R08 und R12 hängt der Schweregrad vom Einzelfall ab, etwa ob ein Typ nur erweitert oder eingeengt wird.',
+            limits_heading: 'Grenzen',
+            limits: 'Nur interne $ref, kein Swagger 2.0 und keine OpenAPI 3.2. oneOf/anyOf gelten als „unbekannt“. Hinzufügungen werden nicht gemeldet. Nur JSON-Medientypen. Höchstens 2 MB je Datei.',
+        },
         comparison: {
             title: 'Vergleich',
             heading: 'Vergleich :base → :target',
@@ -303,6 +352,22 @@ export const de = {
             accept_description:
                 'Akzeptiert heißt: mit dem betroffenen Consumer abgestimmt. Die Änderung bleibt sichtbar, zählt aber nur in diesem Vergleich nicht mehr für das Urteil.',
             reason: 'Begründung',
+            accepted_on: 'akzeptiert am :date',
+            retry: 'Erneut starten',
+            retrying: 'Wird gestartet …',
+            unused_consumers:
+                'Für diese Consumer ist noch keine Nutzung erfasst – sie können deshalb nie als betroffen erscheinen und das Urteil wirkt sicherer, als es ist:',
+            empty_hint:
+                'Keine der 12 Regeln hat angeschlagen. Neue Operationen, Felder und Statuscodes meldet ContractLens bewusst nicht, weil sie keinen Consumer brechen.',
+            rule_filter: 'Regel',
+            all_rules: 'alle',
+            search: 'Pfad oder Feld suchen',
+            visible_count: ':visible von :total Änderungen sichtbar',
+            reset_filter: 'Filter zurücksetzen',
+            rule_link: 'Regel :code erklärt',
+            changelog_preview: 'Changelog-Vorschau (Markdown zum Kopieren)',
+            changelog_error:
+                'Der Changelog konnte nicht geladen werden. Du kannst ihn weiterhin herunterladen.',
         },
         impact: {
             title: 'Impact',
@@ -317,6 +382,14 @@ export const de = {
                 'Noch keine Consumer – lege fest, wer diese API nutzt.',
             add_consumer: 'Consumer anlegen',
             list_heading: 'Betroffene Änderungen je Consumer',
+            brief: {
+                copy: 'Kurzinfo',
+                copy_for: 'Kurzinfo für :name als Markdown kopieren',
+                heading: ':api · :base → :target – Änderungen für :name',
+                intro: ':count offene Änderungen betreffen :name:',
+                none: 'Keine offenen Änderungen betreffen :name.',
+                source: 'Erstellt mit ContractLens – regelbasiert, ohne KI.',
+            },
             note: {
                 heading: 'Migrationshinweise',
                 request: 'Migrationshinweis',
@@ -345,6 +418,17 @@ export const de = {
             search_truncated: 'Es gibt mehr Treffer – bitte genauer suchen.',
             search_none: 'Keine Treffer',
             to_impact: 'Zur Impact-Matrix',
+            orphans: {
+                title: 'Nutzung ohne Gegenstück',
+                text: 'Diese gespeicherten Einträge kommen in Version :label nicht mehr vor – vermutlich wurde die Operation oder das Feld entfernt oder umbenannt. Entferne sie oder wähle den neuen Ort im Baum.',
+                remove: 'Entfernen',
+                remove_for: ':prefix aus der Nutzung entfernen',
+            },
+            copy_from: 'Nutzung übernehmen von',
+            copy_option: ':name (:count Einträge)',
+            copy_apply: 'Übernehmen',
+            copy_done:
+                'Nutzung von :name übernommen – mit „Speichern“ bestätigen.',
             unsaved: 'Ungespeicherte Änderungen',
             search_error:
                 'Die Suche ist gerade nicht möglich. Bitte versuche es gleich noch einmal.',

@@ -3,7 +3,16 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 
-export function CopyButton({ value }: { value: string }) {
+/** Kopiert `value`; `label`/`ariaLabel` für Kontexte, in denen „Kopieren“ allein unklar wäre. */
+export function CopyButton({
+    value,
+    label,
+    ariaLabel,
+}: {
+    value: string;
+    label?: string;
+    ariaLabel?: string;
+}) {
     const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
     const copied = state === 'copied';
 
@@ -20,24 +29,35 @@ export function CopyButton({ value }: { value: string }) {
     };
 
     return (
-        <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void copy()}
-        >
-            {copied ? (
-                <Check className="size-4" aria-hidden="true" />
-            ) : (
-                <Copy className="size-4" aria-hidden="true" />
-            )}
-            <span aria-live="polite">
+        <>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={ariaLabel}
+                onClick={() => void copy()}
+            >
+                {copied ? (
+                    <Check className="size-4" aria-hidden="true" />
+                ) : (
+                    <Copy className="size-4" aria-hidden="true" />
+                )}
+                <span>
+                    {state === 'copied'
+                        ? t('common.copied')
+                        : state === 'failed'
+                          ? t('common.copy_failed')
+                          : (label ?? t('common.copy'))}
+                </span>
+            </Button>
+            {/* Statusansage außerhalb des Buttons: ein aria-label am Button würde sie sonst überdecken */}
+            <span role="status" className="sr-only">
                 {state === 'copied'
                     ? t('common.copied')
                     : state === 'failed'
                       ? t('common.copy_failed')
-                      : t('common.copy')}
+                      : ''}
             </span>
-        </Button>
+        </>
     );
 }

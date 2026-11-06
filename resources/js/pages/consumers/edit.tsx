@@ -1,11 +1,13 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Grid3x3, Trash2 } from 'lucide-react';
+import { Copy, Grid3x3, Trash2, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
 import { ConfirmDialog } from '@/components/contractlens/confirm-dialog';
 import { EmptyState } from '@/components/contractlens/empty-state';
 import { UsageSearch, UsageTree } from '@/components/contractlens/usage-tree';
 import InputError from '@/components/input-error';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +24,8 @@ type Props = {
     version: { id: number; label: string } | null;
     roots: TreeNode[];
     latestComparisonId: number | null;
+    orphanedPrefixes: string[];
+    otherConsumers: { id: number; name: string; prefixes: string[] }[];
 };
 
 /** Consumer bearbeiten: Name, Kontakt und Nutzung per Baum (10.4.7). */
@@ -32,7 +36,14 @@ export default function ConsumerEdit({
     version,
     roots,
     latestComparisonId,
+    orphanedPrefixes,
+    otherConsumers,
 }: Props) {
+    const donors = otherConsumers.filter((c) => c.prefixes.length > 0);
+    const [donorId, setDonorId] = useState(() =>
+        donors[0] ? String(donors[0].id) : '',
+    );
+    const [copiedFrom, setCopiedFrom] = useState<string | null>(null);
     const params = { api: api.slug, consumer: consumer.id };
     const form = useForm({
         name: consumer.name,
@@ -138,6 +149,132 @@ export default function ConsumerEdit({
                                         count: form.data.prefixes.length,
                                     })}
                                 </p>
+                                {visibleOrphans(
+                                    orphanedPrefixes,
+                                    form.data.prefixes,
+                                ).length > 0 && (
+                                    // F6: gespeicherte Nutzung ohne Gegenstück in der aktuellen Version
+                                    <Alert>
+                                        <TriangleAlert aria-hidden="true" />
+                                        <AlertTitle>
+                                            {t('pages.consumer.orphans.title')}
+                                        </AlertTitle>
+                                        <AlertDescription className="flex flex-col gap-2">
+                                            <span>
+                                                {t(
+                                                    'pages.consumer.orphans.text',
+                                                    {
+                                                        label: version.label,
+                                                    },
+                                                )}
+                                            </span>
+                                            <ul className="flex flex-col gap-1">
+                                                {visibleOrphans(
+                                                    orphanedPrefixes,
+                                                    form.data.prefixes,
+                                                ).map((prefix) => (
+                                                    <li
+                                                        key={prefix}
+                                                        className="flex flex-wrap items-center gap-2"
+                                                    >
+                                                        <code className="font-mono text-xs break-all">
+                                                            {prefix}
+                                                        </code>
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            aria-label={t(
+                                                                'pages.consumer.orphans.remove_for',
+                                                                { prefix },
+                                                            )}
+                                                            onClick={() =>
+                                                                form.setData(
+                                                                    'prefixes',
+                                                                    form.data.prefixes.filter(
+                                                                        (p) =>
+                                                                            p !==
+                                                                            prefix,
+                                                                    ),
+                                                                )
+                                                            }
+                                                        >
+                                                            {t(
+                                                                'pages.consumer.orphans.remove',
+                                                            )}
+                                                        </Button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
+                                {donors.length > 0 && (
+                                    // F7: Auswahl eines ähnlichen Consumers übernehmen (erst „Speichern“ schreibt)
+                                    <div className="flex flex-wrap items-end gap-2 text-sm">
+                                        <div className="grid gap-1">
+                                            <Label htmlFor="copy-from">
+                                                {t('pages.consumer.copy_from')}
+                                            </Label>
+                                            <select
+                                                id="copy-from"
+                                                value={donorId}
+                                                onChange={(e) =>
+                                                    setDonorId(e.target.value)
+                                                }
+                                                className="rounded-md border border-input bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            >
+                                                {donors.map((c) => (
+                                                    <option
+                                                        key={c.id}
+                                                        value={c.id}
+                                                    >
+                                                        {t(
+                                                            'pages.consumer.copy_option',
+                                                            {
+                                                                name: c.name,
+                                                                count: c
+                                                                    .prefixes
+                                                                    .length,
+                                                            },
+                                                        )}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => {
+                                                const donor = donors.find(
+                                                    (c) =>
+                                                        String(c.id) ===
+                                                        donorId,
+                                                );
+
+                                                if (donor) {
+                                                    form.setData('prefixes', [
+                                                        ...donor.prefixes,
+                                                    ]);
+                                                    setCopiedFrom(donor.name);
+                                                }
+                                            }}
+                                        >
+                                            <Copy aria-hidden="true" />
+                                            {t('pages.consumer.copy_apply')}
+                                        </Button>
+                                        <span
+                                            role="status"
+                                            className="text-muted-foreground"
+                                        >
+                                            {copiedFrom &&
+                                                t('pages.consumer.copy_done', {
+                                                    name: copiedFrom,
+                                                })}
+                                        </span>
+                                    </div>
+                                )}
                                 <UsageSearch
                                     apiSlug={api.slug}
                                     selected={form.data.prefixes}
@@ -194,3 +331,8 @@ export default function ConsumerEdit({
 ConsumerEdit.layout = (props: Props) => ({
     breadcrumbs: breadcrumbsCl(props.api, undefined, props.consumer.name),
 });
+
+/** Verwaiste Präfixe, die im Formular noch ausgewählt sind (nach „Entfernen“ verschwinden sie sofort). */
+function visibleOrphans(orphans: string[], selected: string[]): string[] {
+    return orphans.filter((prefix) => selected.includes(prefix));
+}

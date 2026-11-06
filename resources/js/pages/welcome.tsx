@@ -3,7 +3,7 @@ import { GitPullRequestArrow, ListChecks, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
-import { dashboard, login, register } from '@/routes';
+import { dashboard, login, register, rules } from '@/routes';
 import { login as demoLogin } from '@/routes/demo';
 
 type Props = {
@@ -77,6 +77,11 @@ export default function Welcome({
                                         </Link>
                                     </Button>
                                 )}
+                                <Button asChild size="lg" variant="ghost">
+                                    <Link href={rules()}>
+                                        {t('pages.welcome.cta.rules')}
+                                    </Link>
+                                </Button>
                             </div>
                         )}
                     </section>
