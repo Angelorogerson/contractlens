@@ -18,7 +18,7 @@ export function VerdictBanner({
         <div
             role="status"
             className={cn(
-                'flex items-center gap-3 rounded-lg border px-4 py-3 text-base font-semibold',
+                'flex items-center gap-3 rounded-xl border px-4 py-3 text-base font-semibold',
                 meta.className,
             )}
         >

@@ -106,10 +106,10 @@ export default function ApiShow({
     return (
         <>
             <Head title={api.name} />
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="page-container">
+                <div className="page-header items-start">
                     <div>
-                        <h1 className="text-2xl font-semibold">{api.name}</h1>
+                        <h1 className="page-title">{api.name}</h1>
                         {api.description && (
                             <p className="text-muted-foreground">
                                 {api.description}
@@ -214,7 +214,7 @@ function Timeline({ api, versions }: { api: Api; versions: VersionItem[] }) {
                 {versions.map((version, index) => (
                     <li
                         key={version.id}
-                        className="flex flex-col gap-2 rounded-lg border p-4"
+                        className="flex flex-col gap-2 panel p-4"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-baseline gap-x-3">
@@ -401,7 +401,7 @@ function LatestComparison({
     const params = { api: api.slug, comparison: comparison.id };
 
     return (
-        <div className="flex flex-col gap-3 rounded-lg border p-4">
+        <div className="flex flex-col gap-3 panel p-4">
             <div className="flex flex-wrap items-center gap-3">
                 <h2 className="font-semibold">
                     {t('pages.api.latest.heading', {
@@ -445,7 +445,7 @@ function ConsumerForm({ slug }: { slug: string }) {
         <form
             id="consumer-form"
             onSubmit={submit}
-            className="flex flex-col gap-3 rounded-lg border p-4 md:flex-row md:items-end"
+            className="flex flex-col gap-3 panel p-4 md:flex-row md:items-end"
         >
             <div className="grid flex-1 gap-2">
                 <Label htmlFor="consumer-name">
@@ -489,7 +489,7 @@ function AiOptIn({ api }: { api: Api }) {
     const [processing, setProcessing] = useState(false);
 
     return (
-        <div className="flex flex-col gap-1 rounded-lg border p-3">
+        <div className="flex flex-col gap-1 panel p-3">
             <label className="inline-flex items-center gap-2 font-medium">
                 <input
                     type="checkbox"

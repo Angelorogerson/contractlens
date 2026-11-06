@@ -66,11 +66,9 @@ export default function ConsumerEdit({
     return (
         <>
             <Head title={t('pages.consumer.title')} />
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-2xl font-semibold">
-                        {t('pages.consumer.title')}
-                    </h1>
+            <div className="page-container">
+                <div className="page-header">
+                    <h1 className="page-title">{t('pages.consumer.title')}</h1>
                     <ConfirmDialog
                         trigger={
                             <Button variant="destructive">
@@ -222,7 +220,7 @@ export default function ConsumerEdit({
                                                 onChange={(e) =>
                                                     setDonorId(e.target.value)
                                                 }
-                                                className="rounded-md border border-input bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                                className="native-field py-1.5"
                                             >
                                                 {donors.map((c) => (
                                                     <option

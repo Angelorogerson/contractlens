@@ -40,7 +40,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-4 py-6">
+        <div className="page-container">
             <Heading
                 title={t('settings.title')}
                 description={t('settings.description')}

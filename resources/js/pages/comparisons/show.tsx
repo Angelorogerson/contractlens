@@ -127,9 +127,9 @@ export default function ComparisonShow({
     return (
         <>
             <Head title={t('pages.comparison.title')} />
-            <div className="flex w-full flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-2xl font-semibold">
+            <div className="page-container">
+                <div className="page-header">
+                    <h1 className="page-title">
                         {t('pages.comparison.heading', {
                             base: comparison.base.label,
                             target: comparison.target.label,
@@ -238,7 +238,7 @@ export default function ComparisonShow({
                                                           ),
                                             }))
                                         }
-                                        className="rounded-md border border-input bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        className="native-field py-1.5"
                                     >
                                         <option value="">
                                             {t(
@@ -265,7 +265,7 @@ export default function ComparisonShow({
                                                 rule: e.target.value || null,
                                             }))
                                         }
-                                        className="rounded-md border border-input bg-background px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        className="native-field py-1.5"
                                     >
                                         <option value="">
                                             {t('pages.comparison.all_rules')}
@@ -303,7 +303,7 @@ export default function ComparisonShow({
                                         placeholder={t(
                                             'pages.comparison.search',
                                         )}
-                                        className="w-56 rounded-md border border-input bg-background py-1.5 pr-2 pl-8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        className="w-56 native-field py-1.5 pl-8"
                                     />
                                 </div>
                             </div>
@@ -444,7 +444,7 @@ function ChangeEntry({
     }, [anchor, open]);
 
     return (
-        <li id={anchor} className="rounded-lg border">
+        <li id={anchor} className="panel">
             <button
                 type="button"
                 aria-expanded={open}
@@ -581,7 +581,7 @@ function ChangelogPreview({ markdown }: { markdown?: string | null }) {
     };
 
     return (
-        <section className="flex flex-col gap-2 rounded-lg border p-3">
+        <section className="flex flex-col gap-2 panel p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                     type="button"

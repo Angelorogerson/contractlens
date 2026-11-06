@@ -27,7 +27,7 @@ export function CiSnippet({ url }: { url: string }) {
     const command = ciCommand(url);
 
     return (
-        <section className="flex flex-col gap-2 rounded-lg border p-3">
+        <section className="flex flex-col gap-2 panel p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                     type="button"

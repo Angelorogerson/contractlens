@@ -1,5 +1,4 @@
 import {
-    Check,
     ChevronDown,
     FileCode2,
     Square,
@@ -12,7 +11,13 @@ import { t } from '@/i18n';
 import { SEVERITIES } from '@/lib/severity';
 import { cn } from '@/lib/utils';
 import { demoBanner, demoChanges, demoConsumers } from './demo';
-import { DiffRow, ImpactCell, MockupWindow, VerdictLine } from './parts';
+import {
+    DiffRow,
+    DoneStep,
+    ImpactCell,
+    MockupWindow,
+    VerdictLine,
+} from './parts';
 
 const STEPS = ['upload', 'diff', 'usage', 'verdict'] as const;
 type Step = (typeof STEPS)[number];
@@ -73,14 +78,21 @@ export function Workflow() {
                     >
                         <div
                             className={cn(
-                                'flex flex-col gap-3 transition-opacity duration-300 lg:opacity-45',
-                                active === step && 'lg:opacity-100',
+                                'flex flex-col gap-3 transition-colors duration-300 lg:border-l-2 lg:pl-6',
+                                active === step
+                                    ? 'lg:border-primary'
+                                    : 'lg:border-border',
                             )}
                         >
                             <span className="flex items-center gap-3 text-sm font-medium text-primary">
                                 <span
                                     aria-hidden="true"
-                                    className="flex size-7 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-mono text-xs"
+                                    className={cn(
+                                        'flex size-7 items-center justify-center rounded-full border border-primary/30 font-mono text-xs transition-colors duration-300',
+                                        active === step
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-primary/10',
+                                    )}
                                 >
                                     {i + 1}
                                 </span>
@@ -170,15 +182,6 @@ function Stage({ step }: { step: Step }) {
     );
 }
 
-function StepDone({ label }: { label: string }) {
-    return (
-        <span className="inline-flex items-center gap-1 text-severity-compatible">
-            <Check aria-hidden="true" className="size-3.5" />
-            {label}
-        </span>
-    );
-}
-
 function UploadStage() {
     const versions = [
         { label: 'v2', compared: true },
@@ -205,10 +208,10 @@ function UploadStage() {
                         </span>
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                        <StepDone label={t('pages.welcome.mock.uploaded')} />
-                        <StepDone label={t('pages.welcome.mock.parsed')} />
+                        <DoneStep label={t('pages.welcome.mock.uploaded')} />
+                        <DoneStep label={t('pages.welcome.mock.parsed')} />
                         {v.compared ? (
-                            <StepDone
+                            <DoneStep
                                 label={t('pages.welcome.mock.compared')}
                             />
                         ) : (

@@ -37,7 +37,9 @@ export function Outcomes({ features }: { features: LandingFeatures }) {
                     title={t('pages.welcome.outcomes.changelog.title')}
                     text={t('pages.welcome.outcomes.changelog.text')}
                 >
-                    <Pre>{CHANGELOG}</Pre>
+                    <Pre label={t('pages.welcome.outcomes.changelog.title')}>
+                        {CHANGELOG}
+                    </Pre>
                 </Panel>
             )}
             {features.ci && (
@@ -46,7 +48,9 @@ export function Outcomes({ features }: { features: LandingFeatures }) {
                     title={t('pages.welcome.outcomes.ci.title')}
                     text={t('pages.welcome.outcomes.ci.text')}
                 >
-                    <Pre>{CURL}</Pre>
+                    <Pre label={t('pages.welcome.outcomes.ci.title')}>
+                        {CURL}
+                    </Pre>
                 </Panel>
             )}
             {features.accept && (
@@ -120,9 +124,14 @@ function Panel({
     );
 }
 
-function Pre({ children }: { children: string }) {
+function Pre({ children, label }: { children: string; label: string }) {
     return (
-        <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+        <pre
+            tabIndex={0}
+            role="region"
+            aria-label={label}
+            className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
             <code>{children}</code>
         </pre>
     );

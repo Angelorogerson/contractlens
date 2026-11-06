@@ -85,10 +85,8 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
     return (
         <>
             <Head title={t('pages.upload.title')} />
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-4">
-                <h1 className="text-2xl font-semibold">
-                    {t('pages.upload.title')}
-                </h1>
+            <div className="page-container">
+                <h1 className="page-title">{t('pages.upload.title')}</h1>
                 <form
                     onSubmit={submit}
                     className="flex max-w-3xl flex-col gap-5"
@@ -195,7 +193,7 @@ export default function VersionCreate({ api, limits, suggestedLabel }: Props) {
                                 aria-invalid={
                                     specErrors.length > 0 || undefined
                                 }
-                                className="rounded-md border border-input bg-transparent p-3 font-mono text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className="native-field p-3 font-mono text-xs"
                             />
                         </div>
                     )}

@@ -90,10 +90,7 @@ export default function Rules() {
                         </h2>
                         <dl className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {TERMS.map((term) => (
-                                <div
-                                    key={term}
-                                    className="rounded-lg border p-4"
-                                >
+                                <div key={term} className="panel p-4">
                                     <dt className="font-semibold">
                                         {t(`pages.rules.terms.${term}.title`)}
                                     </dt>
@@ -121,7 +118,7 @@ export default function Rules() {
                                     <li
                                         key={code}
                                         id={code}
-                                        className="scroll-mt-6 rounded-lg border p-4 target:ring-2 target:ring-ring"
+                                        className="scroll-mt-6 panel p-4 target:ring-2 target:ring-ring"
                                     >
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                             <span className="font-mono text-sm font-semibold">

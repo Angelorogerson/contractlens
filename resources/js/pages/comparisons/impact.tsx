@@ -88,9 +88,9 @@ export default function ComparisonImpact({
     return (
         <>
             <Head title={t('pages.impact.title')} />
-            <div className="flex w-full flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-2xl font-semibold">{caption}</h1>
+            <div className="page-container">
+                <div className="page-header">
+                    <h1 className="page-title">{caption}</h1>
                     <Button asChild variant="outline">
                         <Link
                             href={comparisonShow({

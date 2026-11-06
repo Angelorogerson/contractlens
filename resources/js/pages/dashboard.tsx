@@ -18,10 +18,10 @@ export default function Dashboard({ apis }: { apis: ApiSummary[] }) {
     return (
         <>
             <Head title={t('pages.dashboard.title')} />
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="page-container">
+                <div className="page-header">
                     <div>
-                        <h1 className="text-2xl font-semibold">
+                        <h1 className="page-title">
                             {t('pages.dashboard.heading')}
                         </h1>
                         {apis.length > 0 && (
@@ -73,7 +73,7 @@ function ApiCard({ api }: { api: ApiSummary }) {
     return (
         <Link
             href={apiShow(api.slug)}
-            className="flex h-full flex-col gap-3 rounded-lg border p-4 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex h-full flex-col gap-3 panel p-4 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
             <div className="flex items-start justify-between gap-2">
                 <h2 className="font-semibold">{api.name}</h2>

@@ -174,7 +174,7 @@ export function ImpactTable({
                     return (
                         <section
                             key={consumer.id}
-                            className="flex flex-col gap-2 rounded-lg border p-3"
+                            className="flex flex-col gap-2 panel p-3"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <h3 className="font-semibold">

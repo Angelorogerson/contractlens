@@ -20,10 +20,8 @@ export default function ApiCreate() {
     return (
         <>
             <Head title={t('pages.api_create.title')} />
-            <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-4">
-                <h1 className="text-2xl font-semibold">
-                    {t('pages.api_create.title')}
-                </h1>
+            <div className="page-container">
+                <h1 className="page-title">{t('pages.api_create.title')}</h1>
                 <form
                     onSubmit={submit}
                     className="flex max-w-xl flex-col gap-5"
@@ -65,7 +63,7 @@ export default function ApiCreate() {
                             onChange={(e) =>
                                 form.setData('description', e.target.value)
                             }
-                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="native-field"
                         />
                         <InputError message={form.errors.description} />
                     </div>

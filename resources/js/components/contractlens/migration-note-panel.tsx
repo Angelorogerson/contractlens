@@ -20,7 +20,7 @@ export function MigrationNotePanel({
     const byId = new Map(changes.map((c) => [c.id, c]));
 
     return (
-        <section className="flex flex-col gap-3 rounded-lg border p-4">
+        <section className="flex flex-col gap-3 panel p-4">
             <h3 className="inline-flex items-center gap-2 font-semibold">
                 <Sparkles aria-hidden="true" className="size-4" />
                 {t('pages.impact.note.title', { name: consumerName })}

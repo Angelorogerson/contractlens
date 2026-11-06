@@ -107,7 +107,7 @@ export default function Tokens({ tokens, apis }: Props) {
                                 onChange={(e) =>
                                     form.setData('api_id', e.target.value)
                                 }
-                                className="rounded-md border border-input bg-background px-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className="native-field"
                             >
                                 {apis.map((api) => (
                                     <option key={api.id} value={api.id}>

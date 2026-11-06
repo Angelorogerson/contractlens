@@ -19,7 +19,7 @@ export function EmptyState({
     children?: ReactNode;
 }) {
     return (
-        <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-6">
             <p className="font-medium">{title}</p>
             {description && (
                 <p className="text-sm text-muted-foreground">{description}</p>

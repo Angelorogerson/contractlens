@@ -189,7 +189,7 @@ export const de = {
                 first_version: 'erste Version – kein Vergleich nötig',
                 change: 'Änderung',
                 more: '+ :count weitere Änderungen',
-                affected: 'betrifft :name',
+                affected: ':severity für :name',
                 not_affected: 'betrifft :name nicht',
                 openapi_meta: 'OpenAPI 3.0.3 · 3 Operationen',
                 validation_note:
@@ -260,7 +260,7 @@ export const de = {
                 },
                 ci: {
                     title: 'Release-Gate in der Pipeline',
-                    text: 'Ein Token je API, ein Aufruf mit der neuen Spezifikation. Die Antwort enthält das Urteil; gespeichert wird dabei nichts.',
+                    text: 'Ein Token je API, ein Aufruf mit der neuen Spezifikation. Die Antwort enthält das Urteil; die Spezifikation wird dabei nicht gespeichert.',
                 },
                 accept: {
                     title: 'Bewusst akzeptieren',
@@ -297,7 +297,7 @@ export const de = {
                 },
                 ai: {
                     title: 'KI nur mit Opt-in',
-                    text: 'Migrationshinweise sind standardmäßig aus und laufen ohne Netzwerk. Consumer-Namen werden nie verarbeitet.',
+                    text: 'Migrationshinweise sind standardmäßig aus und laufen ohne Netzwerk. Consumer-Namen gehen nie an ein Sprachmodell.',
                 },
                 deterministic: {
                     title: 'Nachvollziehbare Regeln',
@@ -326,7 +326,7 @@ export const de = {
                 title: 'Das nächste Release mit Gewissheit',
                 text: 'Konto anlegen, zwei Versionen hochladen und sehen, wen eine Änderung trifft. Keine eigene Datei zur Hand? Das Beispiel „Order Service“ lässt sich beim Hochladen direkt einfügen.',
                 text_demo:
-                    'Die Demo öffnet die API „Order Service“ mit fertigem Vergleich – ohne Registrierung.',
+                    'Die Demo meldet dich mit der fertigen API „Order Service“ an – ohne Registrierung.',
                 text_user: 'Zurück zu deinen APIs und Vergleichen.',
             },
             footer: {
@@ -335,7 +335,7 @@ export const de = {
             },
             optional: 'optional',
             cta: {
-                register: 'Kostenlos registrieren',
+                register: 'Konto anlegen',
                 demo: 'Demo ansehen',
                 rules: 'Regeln & Begriffe',
                 dashboard: 'Zum Dashboard',

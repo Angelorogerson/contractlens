@@ -157,7 +157,10 @@ export function ImpactCell({
         >
             <Icon aria-hidden="true" className="size-3.5" />
             <span className="sr-only">
-                {t('pages.welcome.mock.affected', { name: label })}
+                {t('pages.welcome.mock.affected', {
+                    name: label,
+                    severity: t(meta.labelKey),
+                })}
             </span>
         </span>
     );
