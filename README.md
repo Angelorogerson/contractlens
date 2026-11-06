@@ -1,6 +1,6 @@
 # ContractLens
 
-Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 12 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
+Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 18 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
 
 <!-- CI-Badge: Platzhalter ersetzen, sobald das GitHub-Repository existiert (PROGRESS.md OP-3) -->
 
@@ -18,7 +18,7 @@ Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslis
 
 - Upload oder Einfügen von OpenAPI 3.0/3.1 (JSON/YAML) mit verständlichen Fehlern (Zeile bzw. Pfad)
 - Normalisierung inklusive interner `$ref` mit Zyklenschutz, `allOf`-Merge, Platzhalter-Normalisierung
-- Diff-Engine mit 12 Regeln und drei Schweregraden, Kaskadenfilter
+- Diff-Engine mit 18 Regeln und drei Schweregraden, Kaskadenfilter
 - Consumer anlegen, Nutzung per Baum wählen (Tastatur, Suche mit `/`)
 - Impact-Berechnung, Impact-Matrix (ab 375 px als Liste) und Release-Urteil
 - Diff-Ansicht mit Filter nach Schweregrad und Consumer (teilbare URL)
@@ -73,12 +73,18 @@ Demo-Login: `CONTRACTLENS_DEMO_LOGIN=true` in `.env` (wirkt nur bei `APP_ENV=loc
 | R10  | Enum-Wert entfernt (Request)        | breaking              | Ein erlaubter Enum-Wert eines Parameters oder Request-Felds fällt weg.                             |
 | R11  | Enum-Wert neu (Response)            | potenziell breaking   | Ein Response-Feld kann einen neuen Enum-Wert liefern.                                              |
 | R12  | Statuscode entfernt                 | breaking / potenziell | Ein Statuscode entfällt; `2xx`/`3xx` breaking, sonst potenziell.                                   |
+| R13  | Authentifizierung verschärft        | breaking / potenziell | Operation verlangt neu Auth oder keine alte Alternative reicht mehr; Teil entfällt → potenziell.   |
+| R14  | Request-Einschränkung verschärft    | potenziell breaking   | Engere oder neue Grenze, neues/geändertes `pattern`/`format` an Parameter oder Request-Feld.       |
+| R15  | Enum im Request neu                 | breaking              | Ein bisher freier Parameter oder ein Request-Feld erlaubt nur noch feste Werte (`enum`/`const`).   |
+| R16  | JSON-Medientyp entfernt             | breaking              | Request-Body oder Response bietet einen bisherigen JSON-Medientyp nicht mehr an.                   |
+| R17  | Neu abgekündigt                     | kompatibel            | Operation, Parameter oder Feld ist neu `deprecated: true`; ändert das Urteil nicht.                |
+| R18  | oneOf/anyOf-Variante geändert       | potenziell breaking   | Eine Variante (per `$ref`-Name oder Typ + Property-Namen erkannt) entfällt oder ändert sich.       |
 
 Randfälle und Fixture-Ordner: [docs/rules.md](docs/rules.md).
 
 ## Urteilslogik und Impact
 
-**Impact:** Operations- und requestseitige Änderungen (R01–R06, R10) treffen jeden Consumer, der die Operation nutzt. Responseseitige Änderungen (R07–R09, R11, R12) treffen nur, wer das Feld oder einen Oberbegriff davon nutzt. Verglichen wird segmentweise: `price` trifft nicht `priceNet`.
+**Impact:** Operations- und requestseitige Änderungen (R01–R06, R10, R13–R15) treffen jeden Consumer, der die Operation nutzt. Responseseitige Änderungen (R07–R09, R11, R12) treffen nur, wer das Feld oder einen Oberbegriff davon nutzt. R16–R18 richten sich nach dem Ort: an Operation, Parameter oder Request wie requestseitig, in der Response wie responseseitig. Verglichen wird segmentweise: `price` trifft nicht `priceNet`.
 
 **Urteil** (offene, also nicht akzeptierte Änderungen):
 
@@ -89,10 +95,10 @@ Randfälle und Fixture-Ordner: [docs/rules.md](docs/rules.md).
 ## Grenzen
 
 - nur interne `$ref`; kein Swagger 2.0 und keine OpenAPI 3.2 (werden mit Meldung abgelehnt)
-- `oneOf`/`anyOf` werden als „unbekannt“ geführt
-- ignorierte Schlüsselwörter (E-22): `additionalProperties`, `not`, `discriminator`, `format`, `pattern`, `minimum` usw.
+- `oneOf`/`anyOf` werden nur über ihre Varianten verglichen (R18: entfernt oder geändert, potenziell), nicht Feld für Feld; neue Varianten und ein Wechsel zwischen Komposition und festem Typ werden nicht gemeldet
+- ignorierte Schlüsselwörter (E-22): `additionalProperties`, `not`, `discriminator`, `multipleOf`, `uniqueItems` usw.; `pattern`, `format` und Grenzen nur auf der Request-Seite (R14)
+- R13 kennt nur Namen und Scopes der Security-Schemata; geänderte Schema-Definitionen (z. B. anderer Header-Name) werden nicht erkannt
 - Hinzufügungen (neue Operation, neues optionales Feld, neuer Statuscode) werden nicht gemeldet
-- eine Enum-Einengung im Request (neues `enum` an einem bisher freien Feld) wird nicht erkannt (U-05)
 - nur JSON-Medientypen
 - Parameter-Schemas werden flach verglichen
 - Limits: 2 MB je Datei, 200 000 Knoten, 20 000 Fingerprints
@@ -103,7 +109,7 @@ Diagramm und Schichten: [docs/architecture.md](docs/architecture.md). Warum eine
 
 ## Tests
 
-- **Unit:** Domain-Klassen und die Fixture-Suite `DiffEngineFixtureTest` mit 39 Fällen (36 Regel-Fixtures + 3 Engine-Fälle) unter `tests/Fixtures/specs`, dazu Normalizer- und Validierungs-Fixtures
+- **Unit:** Domain-Klassen und die Fixture-Suite `DiffEngineFixtureTest` mit 57 Fällen (54 Regel-Fixtures + 3 Engine-Fälle) unter `tests/Fixtures/specs`, dazu Normalizer- und Validierungs-Fixtures
 - **Feature:** Upload, Jobs, Policies, Rate Limits, CI-Endpunkt, Export/Löschung, KI-Hinweis (PHPUnit, MariaDB `contractlens_test`)
 - **Frontend:** Vitest für Location-, Filter- und Baum-Logik
 - **E2E:** Playwright-Hauptablauf und axe (hell und dunkel) in `e2e/`
@@ -139,7 +145,7 @@ curl -sS -X POST "http://127.0.0.1:8000/api/ci/order-service-k3m9qa/check" \
 jq -e '.verdict == "pass" or .verdict == "review"' result.json   # block (oder kein Urteil) → Exit-Code 1
 ```
 
-Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Schema](docs/schemas/ci-check-result.schema.json)). Fehler: 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Gespeichert wird nichts.
+Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Schema](docs/schemas/ci-check-result.schema.json)). Fehler: 401 `invalid_token`, 404 `not_found`, 409 `no_base_version` bzw. `base_unavailable` (Basis muss neu analysiert werden, Datei fehlt), 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Gespeichert wird nichts.
 
 ## KI-Hinweis
 
