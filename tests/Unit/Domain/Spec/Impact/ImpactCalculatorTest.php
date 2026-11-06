@@ -27,6 +27,17 @@ class ImpactCalculatorTest extends TestCase
         yield 'I-6 anderer opKey' => [['GET /orders'], 'R03', 'GET /orders/{} › param.query.tenant', false];
         yield 'I-7 keine Präfixe' => [[], 'R08', $price, false];
         yield 'I-8 Methode entfernt' => [['GET /orders/{}'], 'R02', 'GET /orders/{}', true];
+        yield 'I-9 Security trifft jeden Aufrufer' => [[$price], 'R13', 'GET /orders/{}', true];
+        yield 'I-10 Request-Einschränkung trifft jeden Aufrufer' => [[$price], 'R14', 'GET /orders/{} › param.query.limit', true];
+        yield 'I-11 neues Request-Enum trifft jeden Aufrufer' => [[$price], 'R15', 'GET /orders/{} › param.query.status', true];
+        yield 'I-12 Medientyp im Request trifft jeden Aufrufer' => [[$price], 'R16', 'POST /orders › request', false];
+        yield 'I-13 Medientyp im Request, gleiche Operation' => [['POST /orders › response.201'], 'R16', 'POST /orders › request', true];
+        yield 'I-14 Medientyp in der Response nur für Nutzer der Response' => [['GET /orders/{} › response.404'], 'R16', 'GET /orders/{} › response.200', false];
+        yield 'I-15 Medientyp in der Response, Feld darunter genutzt' => [[$price], 'R16', 'GET /orders/{} › response.200', true];
+        yield 'I-16 Operation abgekündigt' => [[$price], 'R17', 'GET /orders/{}', true];
+        yield 'I-17 Response-Feld abgekündigt, anderes Feld genutzt' => [[$price], 'R17', 'GET /orders/{} › response.200.note', false];
+        yield 'I-18 Variante im Request' => [[$price], 'R18', 'GET /orders/{} › param.query.filter', true];
+        yield 'I-19 Variante in der Response' => [['GET /orders/{} › response.200.pet'], 'R18', 'GET /orders/{} › response.200.pet', true];
     }
 
     /**

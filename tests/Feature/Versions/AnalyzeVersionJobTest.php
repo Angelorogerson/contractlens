@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Versions;
 
+use App\Domain\Spec\Model\Fingerprints;
 use App\Enums\ComparisonStatus;
 use App\Enums\VersionStatus;
 use App\Jobs\AnalyzeVersionJob;
@@ -52,7 +53,7 @@ class AnalyzeVersionJobTest extends TestCase
         $this->assertSame(VersionStatus::Parsed, $version->status);
         $this->assertSame('3.0.3', $version->openapi_version);
         $this->assertSame(3, $version->operation_count);
-        $this->assertSame(1, $version->fingerprints['format'] ?? null);
+        $this->assertSame(Fingerprints::FORMAT, $version->fingerprints['format'] ?? null);
         $this->assertArrayHasKey('GET /orders/{}', $version->fingerprintsObject()->all());
         $this->assertSame(0, Comparison::query()->count());
     }

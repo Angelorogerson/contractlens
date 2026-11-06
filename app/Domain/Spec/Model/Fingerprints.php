@@ -9,7 +9,11 @@ namespace App\Domain\Spec\Model;
  */
 final readonly class Fingerprints
 {
-    public const FORMAT = 1;
+    /**
+     * Speicherformat. 2: Security je Operation, deprecated, Request-Einschränkungen, JSON-Medientypen
+     * und oneOf/anyOf-Varianten (R13–R18). Ältere Daten werden beim Zugriff neu normalisiert.
+     */
+    public const FORMAT = 2;
 
     /**
      * @param  array<string, Fingerprint>  $entries
@@ -73,11 +77,26 @@ final readonly class Fingerprints
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * Gespeicherte Daten eines älteren Formats: Sie müssen aus der Rohdatei neu normalisiert werden,
+     * sonst erzeugen fehlende Angaben (z. B. Security) Scheinänderungen. Unbekannte oder neuere
+     * Formate gelten nicht als veraltet, sondern als Fehler (fromArray wirft).
+     *
+     * @param  array<string, mixed>|null  $data
      */
-    public static function fromArray(array $data): self
+    public static function isOutdated(?array $data): bool
     {
-        if (($data['format'] ?? null) !== self::FORMAT) {
+        $format = $data['format'] ?? null;
+
+        return is_int($format) && $format >= 1 && $format < self::FORMAT;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  bool  $allowOutdated  nur für reine Anzeige (z. B. Nutzungsbaum): ältere Formate lesen, ohne die Zusatzangaben
+     */
+    public static function fromArray(array $data, bool $allowOutdated = false): self
+    {
+        if (($data['format'] ?? null) !== self::FORMAT && ! ($allowOutdated && self::isOutdated($data))) {
             throw new \UnexpectedValueException('fingerprints.format');
         }
 

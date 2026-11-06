@@ -16,11 +16,17 @@ use App\Domain\Spec\Diff\Rules\R09ResponseFieldNoLongerRequired;
 use App\Domain\Spec\Diff\Rules\R10RequestEnumValueRemoved;
 use App\Domain\Spec\Diff\Rules\R11ResponseEnumValueAdded;
 use App\Domain\Spec\Diff\Rules\R12ResponseStatusRemoved;
+use App\Domain\Spec\Diff\Rules\R13SecurityTightened;
+use App\Domain\Spec\Diff\Rules\R14RequestConstraintTightened;
+use App\Domain\Spec\Diff\Rules\R15RequestEnumAdded;
+use App\Domain\Spec\Diff\Rules\R16JsonMediaTypeRemoved;
+use App\Domain\Spec\Diff\Rules\R17NewlyDeprecated;
+use App\Domain\Spec\Diff\Rules\R18CompositeVariantChanged;
 
 final class DefaultRules
 {
     /**
-     * Die Regeln in der Reihenfolge R01 … R12 (6.2).
+     * Die Regeln in der Reihenfolge R01 … R18 (6.2; R13–R18 seit Fingerprint-Format 2).
      *
      * @return list<Rule>
      */
@@ -39,6 +45,12 @@ final class DefaultRules
             new R10RequestEnumValueRemoved,
             new R11ResponseEnumValueAdded,
             new R12ResponseStatusRemoved,
+            new R13SecurityTightened,
+            new R14RequestConstraintTightened,
+            new R15RequestEnumAdded,
+            new R16JsonMediaTypeRemoved,
+            new R17NewlyDeprecated,
+            new R18CompositeVariantChanged,
         ];
     }
 }

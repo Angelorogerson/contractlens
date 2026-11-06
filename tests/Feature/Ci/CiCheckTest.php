@@ -81,7 +81,7 @@ class CiCheckTest extends TestCase
         $this->assertNotEmpty($json['changes']);
 
         foreach ($json['changes'] as $change) {
-            $this->assertMatchesRegularExpression('/^R(0[1-9]|1[0-2])$/', $change['code']);
+            $this->assertMatchesRegularExpression('/^R(0[1-9]|1[0-8])$/', $change['code']);
             $this->assertContains($change['severity'], ['breaking', 'potential', 'compatible']);
             $this->assertIsString($change['rule']);
             $this->assertIsString($change['location']);
