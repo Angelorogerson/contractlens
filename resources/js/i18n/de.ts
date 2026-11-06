@@ -25,6 +25,7 @@ export const de = {
         settings: 'Einstellungen',
         rules: 'Regeln & Begriffe',
         main: 'Navigation',
+        status: 'Systemstatus',
     },
     severity: {
         breaking: 'Breaking',
@@ -339,6 +340,79 @@ export const de = {
                 demo: 'Demo ansehen',
                 rules: 'Regeln & Begriffe',
                 dashboard: 'Zum Dashboard',
+            },
+        },
+        // Funktion 10: Systemstatus
+        status: {
+            title: 'Systemstatus',
+            description:
+                'Läuft alles, was im Hintergrund arbeitet? Analyse, Vergleich und KI-Hinweise brauchen einen Queue-Worker; der Scheduler räumt hängende Vergleiche auf.',
+            refresh: 'Aktualisieren',
+            refreshing: 'Wird aktualisiert …',
+            auto: 'Aktualisiert sich alle 10 Sekunden, höchstens 5 Minuten lang.',
+            auto_stopped:
+                'Automatische Aktualisierung pausiert. Mit „Aktualisieren“ neu laden.',
+            checked_at: 'Stand: :time',
+            overall: {
+                ok: 'Alles in Ordnung',
+                warning: 'Eingeschränkt',
+                error: 'Gestört',
+            },
+            level: {
+                ok: 'In Ordnung',
+                warning: 'Warnung',
+                error: 'Fehler',
+            },
+            never: 'noch nie',
+            ago: 'vor :duration',
+            duration: {
+                seconds: ':count s',
+                minutes: ':count min',
+                hours: ':count h',
+                days: ':count Tg.',
+            },
+            command_label: 'Befehl',
+            worker: {
+                title: 'Queue-Worker',
+                value: 'Zuletzt gesehen: :when',
+                sync: 'Synchrone Queue: Jobs laufen direkt im Request, ein Worker ist nicht nötig.',
+                ok: 'Der Worker arbeitet die Warteschlange ab.',
+                warning:
+                    'Kein Lebenszeichen seit über 2 Minuten. Aktuell wartet nichts, neue Uploads bleiben aber liegen.',
+                error: 'Jobs warten, aber kein Worker meldet sich. Analysen und Vergleiche bleiben hängen.',
+                action: 'Worker in einem eigenen Terminal starten:',
+            },
+            scheduler: {
+                title: 'Scheduler',
+                value: 'Zuletzt gesehen: :when',
+                ok: 'Der Scheduler läuft und räumt stündlich hängende Vergleiche auf.',
+                warning:
+                    'Kein Lebenszeichen seit über 2 Minuten. Hängende Vergleiche werden nicht automatisch aufgeräumt.',
+                action: 'Scheduler in einem eigenen Terminal starten:',
+            },
+            pending: {
+                title: 'Wartende Jobs',
+                value: ':count wartend',
+                oldest: 'ältester seit :duration',
+                none: 'Keine Jobs in der Warteschlange.',
+                ok: 'Die Warteschlange wird zügig abgearbeitet.',
+                warning: 'Jobs warten länger als eine Minute.',
+                error: 'Jobs warten länger als 5 Minuten. Läuft der Worker?',
+                action: 'Worker starten bzw. neu starten:',
+            },
+            failed: {
+                title: 'Fehlgeschlagene Jobs',
+                value: ':count fehlgeschlagen',
+                unknown: 'Anzahl nicht verfügbar',
+                ok: 'Keine fehlgeschlagenen Jobs.',
+                warning:
+                    'Details stehen nur in der Konsole, nicht hier. Nach der Prüfung kannst du die Liste leeren.',
+                action: 'Ansehen und aufräumen:',
+            },
+            banner: {
+                title: 'Hintergrundjobs warten',
+                text: 'Seit über 2 Minuten meldet sich kein Queue-Worker. Analysen und Vergleiche bleiben liegen.',
+                link: 'Systemstatus ansehen',
             },
         },
         dashboard: {
@@ -730,6 +804,26 @@ export const de = {
             revoke_confirm:
                 'Der Token „:name“ wird sofort ungültig. Pipelines, die ihn nutzen, erhalten danach 401.',
             no_apis: 'Lege zuerst eine API an.',
+            // Funktion 11: Ablauf und Rotation
+            expiry: {
+                label: 'Laufzeit',
+                option_30: '30 Tage',
+                option_90: '90 Tage (Standard)',
+                option_180: '180 Tage',
+                option_never: 'Ohne Ablauf',
+                column: 'Läuft ab',
+                never: 'nie',
+                expired: 'abgelaufen',
+                expiring_soon: 'läuft bald ab',
+                expiring_hint:
+                    'Mindestens ein aktives Token läuft in höchstens 14 Tagen ab. Rotiere es rechtzeitig und hinterlege das neue Token in der Pipeline; nach einer Rotation läuft das alte nach 24 Stunden ab.',
+                rotate: 'Rotieren',
+                rotate_title: 'Token rotieren?',
+                rotate_confirm:
+                    'Für „:name“ wird ein neues Token mit derselben Laufzeit erzeugt und einmalig angezeigt. Das alte Token gilt noch 24 Stunden, damit du es in der Pipeline austauschen kannst.',
+                never_warning:
+                    'Unbefristete Tokens bleiben gültig, bis du sie widerrufst. Ein in CI-Logs geleaktes Token wäre dauerhaft nutzbar.',
+            },
         },
         title: 'Einstellungen',
         description: 'Profil und Konto verwalten',

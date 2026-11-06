@@ -8,12 +8,14 @@ use App\Domain\Ai\OllamaMigrationNoteGenerator;
 use App\Domain\Spec\Diff\DefaultRules;
 use App\Domain\Spec\Diff\DiffEngine;
 use App\Domain\Spec\Limits;
+use App\Services\SystemHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -27,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Limits::class, fn (): Limits => Limits::fromArray((array) config('contractlens.limits')));
         $this->app->singleton(DiffEngine::class, fn (): DiffEngine => new DiffEngine(DefaultRules::all()));
+        // Funktion 10: Singleton, damit die Drosselung des Worker-Lebenszeichens im Prozess gilt
+        $this->app->singleton(SystemHeartbeat::class);
 
         // O-05/O-06: Standard ist der Fake ohne Netzwerk; ollama nur per CONTRACTLENS_AI_DRIVER
         $this->app->bind(MigrationNoteGenerator::class, fn (): MigrationNoteGenerator => match (config('contractlens.ai.driver')) {
@@ -49,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureHeartbeats();
 
         // O-06: ohne Modellnamen bricht der Boot mit klarer Meldung ab
         if (config('contractlens.ai.driver') === 'ollama') {
@@ -68,6 +73,16 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Funktion 10: Lebenszeichen des Queue-Workers. `looping` läuft bei jedem Schleifendurchlauf
+     * (auch ohne Jobs), `before` zusätzlich vor jedem Job; geschrieben wird gedrosselt (30 s).
+     */
+    protected function configureHeartbeats(): void
+    {
+        Queue::looping(fn () => $this->app->make(SystemHeartbeat::class)->workerBeat());
+        Queue::before(fn () => $this->app->make(SystemHeartbeat::class)->workerBeat());
+    }
+
+    /**
      * Rate Limiter aus 9.1 (FACT §12).
      */
     protected function configureRateLimiting(): void
@@ -79,6 +94,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(60)->by('ci-ip:'.$request->ip()),
         ]);
         RateLimiter::for('ai-notes', fn (Request $request): Limit => Limit::perDay((int) config('contractlens.ai.daily_limit', 20))->by('ai:'.$request->user()?->id));
+        // Funktion 11: Rotieren von CI-Tokens, 10/min je Benutzer
+        RateLimiter::for('token-rotate', fn (Request $request): Limit => Limit::perMinute(10)->by('token-rotate:'.$request->user()?->id));
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }
 
