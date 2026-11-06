@@ -203,13 +203,13 @@ export const de = {
     pages: {
         welcome: {
             head: 'ContractLens – Breaking Changes und betroffene Consumer erkennen',
-            meta: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation, findet brechende Änderungen nach 12 festen Regeln und zeigt, welche Consumer sie treffen – mit Release-Urteil für App und CI.',
+            meta: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation, findet brechende Änderungen nach 18 festen Regeln und zeigt, welche Consumer sie treffen – mit Release-Urteil für App und CI.',
             skip: 'Zum Inhalt springen',
             nav: 'Hauptnavigation',
             hero: {
                 eyebrow: 'OpenAPI 3.0 und 3.1 · JSON und YAML',
                 title: 'Ein Feld ändert sich – wer bricht?',
-                lead: 'ContractLens vergleicht zwei Versionen deiner OpenAPI-Spezifikation, findet brechende Änderungen nach 12 festen Regeln und zeigt, welche Consumer sie wirklich treffen. Am Ende steht ein Release-Urteil – in der App und als JSON für deine CI-Pipeline.',
+                lead: 'ContractLens vergleicht zwei Versionen deiner OpenAPI-Spezifikation, findet brechende Änderungen nach 18 festen Regeln und zeigt, welche Consumer sie wirklich treffen. Am Ende steht ein Release-Urteil – in der App und als JSON für deine CI-Pipeline.',
                 note: 'Deterministische Regeln statt Schätzung – jede Meldung nennt Regel, Ort und Betroffene.',
             },
             mock: {
@@ -264,7 +264,7 @@ export const de = {
                 },
                 diff: {
                     kicker: 'Vergleichen',
-                    title: '12 Regeln finden, was bricht',
+                    title: '18 Regeln finden, was bricht',
                     text: 'Eine deterministische Engine prüft Operationen, Parameter, Request- und Response-Felder, Enum-Werte und Statuscodes. Jede Änderung bekommt eine Regel und einen Schweregrad: breaking, potenziell breaking oder kompatibel.',
                     window: 'Order Service · Diff v1 → v2',
                 },
@@ -332,7 +332,7 @@ export const de = {
                 },
                 deterministic: {
                     title: 'Nachvollziehbare Regeln',
-                    text: '12 feste Regeln mit Fixture-Tests. Gleiche Eingabe, gleiches Ergebnis – jede Meldung ist erklärbar.',
+                    text: '18 feste Regeln mit Fixture-Tests. Gleiche Eingabe, gleiches Ergebnis – jede Meldung ist erklärbar.',
                 },
                 export: {
                     title: 'Export und Löschung',
@@ -538,7 +538,7 @@ export const de = {
         },
         rules: {
             title: 'Regeln & Begriffe',
-            lead: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation mit 12 festen, getesteten Regeln. Ob eine Änderung jemanden trifft, entscheidet das Nutzungsregister der Consumer – nicht eine Schätzung.',
+            lead: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation mit 18 festen, getesteten Regeln. Ob eine Änderung jemanden trifft, entscheidet das Nutzungsregister der Consumer – nicht eine Schätzung.',
             back_app: 'Zurück zur App',
             back_home: 'Zur Startseite',
             verdict_heading: 'Release-Urteil',
@@ -599,7 +599,7 @@ export const de = {
             unused_consumers:
                 'Für diese Consumer ist noch keine Nutzung erfasst – sie können deshalb nie als betroffen erscheinen und das Urteil wirkt sicherer, als es ist:',
             empty_hint:
-                'Keine der 12 Regeln hat angeschlagen. Neue Operationen, Felder und Statuscodes meldet ContractLens bewusst nicht, weil sie keinen Consumer brechen.',
+                'Keine der 18 Regeln hat angeschlagen. Neue Operationen, Felder und Statuscodes meldet ContractLens bewusst nicht, weil sie keinen Consumer brechen.',
             rule_filter: 'Regel',
             all_rules: 'alle',
             search: 'Pfad oder Feld suchen',
