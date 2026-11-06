@@ -5,7 +5,7 @@ return [
         'created' => 'API angelegt.',
     ],
     'ci' => [
-        'invalid_token' => 'Token ungültig oder widerrufen.',
+        'invalid_token' => 'Token ungültig, widerrufen oder abgelaufen.',
         'not_found' => 'API nicht gefunden.',
         'no_base_version' => 'Die API hat noch keine analysierte Version als Basis.',
         'invalid_spec' => 'Die Spezifikation ist ungültig.',
@@ -33,6 +33,8 @@ return [
     'token' => [
         'created' => 'CI-Token erzeugt.',
         'revoked' => 'CI-Token widerrufen.',
+        'rotated' => 'Neues CI-Token erzeugt. Das alte gilt noch 24 Stunden.',
+        'not_rotatable' => 'Widerrufene oder abgelaufene Tokens lassen sich nicht rotieren. Erzeuge ein neues Token.',
     ],
     'version' => [
         'uploaded' => 'Version hochgeladen – Analyse läuft',

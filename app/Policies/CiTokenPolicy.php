@@ -12,4 +12,12 @@ class CiTokenPolicy
     {
         return $user->id === $ciToken->api->user_id ? Response::allow() : Response::denyAsNotFound();
     }
+
+    /**
+     * Funktion 11: Rotieren nur durch den Besitzer der API; Fremde erhalten 404.
+     */
+    public function rotate(User $user, CiToken $ciToken): Response
+    {
+        return $this->delete($user, $ciToken);
+    }
 }

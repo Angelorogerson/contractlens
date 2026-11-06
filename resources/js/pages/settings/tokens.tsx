@@ -1,4 +1,5 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { RotateCw, TriangleAlert } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { CiSnippet } from '@/components/contractlens/ci-snippet';
 import { ConfirmDialog } from '@/components/contractlens/confirm-dialog';
@@ -13,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
 import { create as apiCreate } from '@/routes/apis';
 import { tokens as tokensIndex } from '@/routes/settings';
-import { destroy, store } from '@/routes/settings/tokens';
+import { destroy, rotate, store } from '@/routes/settings/tokens';
 
 type Token = {
     id: number;
@@ -23,7 +24,40 @@ type Token = {
     created_at: string | null;
     last_used_at: string | null;
     revoked_at: string | null;
+    expires_at: string | null;
+    expired: boolean;
+    expiring_soon: boolean;
 };
+
+// Funktion 11: wählbare Laufzeiten (Standard 90 Tage)
+const EXPIRY_OPTIONS = ['30', '90', '180', 'never'] as const;
+
+/** Status als Text + Icon (nicht nur Farbe): widerrufen, abgelaufen, läuft bald ab, aktiv. */
+function TokenStatus({ token }: { token: Token }) {
+    if (token.revoked_at) {
+        return <>{t('settings.tokens.revoked')}</>;
+    }
+
+    if (token.expired) {
+        return (
+            <span className="inline-flex items-center gap-1 font-medium text-severity-breaking">
+                <TriangleAlert aria-hidden="true" className="size-3.5" />
+                {t('settings.tokens.expiry.expired')}
+            </span>
+        );
+    }
+
+    if (token.expiring_soon) {
+        return (
+            <span className="inline-flex items-center gap-1 font-medium text-severity-potential">
+                <TriangleAlert aria-hidden="true" className="size-3.5" />
+                {t('settings.tokens.expiry.expiring_soon')}
+            </span>
+        );
+    }
+
+    return <>{t('settings.tokens.active')}</>;
+}
 
 type Props = { tokens: Token[]; apis: { id: number; name: string }[] };
 
@@ -42,7 +76,11 @@ export default function Tokens({ tokens, apis }: Props) {
     const form = useForm({
         api_id: apis[0] ? String(apis[0].id) : '',
         name: '',
+        expires_in: '90',
     });
+    const expiringSoon = tokens.some(
+        (token) => !token.revoked_at && token.expiring_soon,
+    );
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -76,6 +114,18 @@ export default function Tokens({ tokens, apis }: Props) {
                                 <CopyButton value={newToken} />
                                 <span>{t('settings.tokens.only_now')}</span>
                             </div>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {expiringSoon && (
+                    <Alert>
+                        <TriangleAlert aria-hidden="true" />
+                        <AlertTitle>
+                            {t('settings.tokens.expiry.expiring_soon')}
+                        </AlertTitle>
+                        <AlertDescription>
+                            {t('settings.tokens.expiry.expiring_hint')}
                         </AlertDescription>
                     </Alert>
                 )}
@@ -135,10 +185,46 @@ export default function Tokens({ tokens, apis }: Props) {
                             />
                             <InputError message={form.errors.name} />
                         </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="expires_in">
+                                {t('settings.tokens.expiry.label')}
+                            </Label>
+                            <select
+                                id="expires_in"
+                                value={form.data.expires_in}
+                                onChange={(e) =>
+                                    form.setData('expires_in', e.target.value)
+                                }
+                                aria-describedby={
+                                    form.data.expires_in === 'never'
+                                        ? 'expires-never-hint'
+                                        : undefined
+                                }
+                                className="native-field"
+                            >
+                                {EXPIRY_OPTIONS.map((option) => (
+                                    <option key={option} value={option}>
+                                        {t(
+                                            `settings.tokens.expiry.option_${option}`,
+                                        )}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError message={form.errors.expires_in} />
+                        </div>
                         <Button type="submit" disabled={form.processing}>
                             {t('settings.tokens.create')}
                         </Button>
                     </form>
+                )}
+
+                {apis.length > 0 && form.data.expires_in === 'never' && (
+                    <p
+                        id="expires-never-hint"
+                        className="text-sm text-muted-foreground"
+                    >
+                        {t('settings.tokens.expiry.never_warning')}
+                    </p>
                 )}
 
                 {tokens.length > 0 && (
@@ -165,6 +251,9 @@ export default function Tokens({ tokens, apis }: Props) {
                                     </th>
                                     <th scope="col" className="p-2 font-medium">
                                         {t('settings.tokens.last_used')}
+                                    </th>
+                                    <th scope="col" className="p-2 font-medium">
+                                        {t('settings.tokens.expiry.column')}
                                     </th>
                                     <th scope="col" className="p-2 font-medium">
                                         {t('settings.tokens.status')}
@@ -197,11 +286,58 @@ export default function Tokens({ tokens, apis }: Props) {
                                             {date(token.last_used_at)}
                                         </td>
                                         <td className="p-2">
-                                            {token.revoked_at
-                                                ? t('settings.tokens.revoked')
-                                                : t('settings.tokens.active')}
+                                            {token.expires_at === null
+                                                ? t(
+                                                      'settings.tokens.expiry.never',
+                                                  )
+                                                : date(token.expires_at)}
                                         </td>
-                                        <td className="p-2 text-right">
+                                        <td className="p-2">
+                                            <TokenStatus token={token} />
+                                        </td>
+                                        <td className="p-2 text-right whitespace-nowrap">
+                                            {!token.revoked_at &&
+                                                !token.expired && (
+                                                    <ConfirmDialog
+                                                        trigger={
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="mr-2"
+                                                            >
+                                                                <RotateCw aria-hidden="true" />
+                                                                {t(
+                                                                    'settings.tokens.expiry.rotate',
+                                                                )}
+                                                            </Button>
+                                                        }
+                                                        title={t(
+                                                            'settings.tokens.expiry.rotate_title',
+                                                        )}
+                                                        description={t(
+                                                            'settings.tokens.expiry.rotate_confirm',
+                                                            {
+                                                                name: token.name,
+                                                            },
+                                                        )}
+                                                        confirmLabel={t(
+                                                            'settings.tokens.expiry.rotate',
+                                                        )}
+                                                        onConfirm={(done) =>
+                                                            router.post(
+                                                                rotate.url(
+                                                                    token.id,
+                                                                ),
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                    onFinish:
+                                                                        done,
+                                                                },
+                                                            )
+                                                        }
+                                                    />
+                                                )}
                                             {!token.revoked_at && (
                                                 <ConfirmDialog
                                                     trigger={

@@ -25,6 +25,11 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('settings/tokens/{ciToken}', [CiTokenController::class, 'destroy'])
         ->middleware('can:delete,ciToken')
         ->name('settings.tokens.destroy');
+
+    // Funktion 11: CI-Token rotieren (neues Token, altes gilt noch 24 h); nur Besitzer, 10/min
+    Route::post('settings/tokens/{ciToken}/rotate', [CiTokenController::class, 'rotate'])
+        ->middleware(['can:rotate,ciToken', 'throttle:token-rotate'])
+        ->name('settings.tokens.rotate');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

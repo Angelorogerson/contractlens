@@ -759,6 +759,26 @@ export const de = {
             revoke_confirm:
                 'Der Token „:name“ wird sofort ungültig. Pipelines, die ihn nutzen, erhalten danach 401.',
             no_apis: 'Lege zuerst eine API an.',
+            // Funktion 11: Ablauf und Rotation
+            expiry: {
+                label: 'Laufzeit',
+                option_30: '30 Tage',
+                option_90: '90 Tage (Standard)',
+                option_180: '180 Tage',
+                option_never: 'Ohne Ablauf',
+                column: 'Läuft ab',
+                never: 'nie',
+                expired: 'abgelaufen',
+                expiring_soon: 'läuft bald ab',
+                expiring_hint:
+                    'Mindestens ein aktives Token läuft in höchstens 14 Tagen ab. Rotiere es rechtzeitig und hinterlege das neue Token in der Pipeline; nach einer Rotation läuft das alte nach 24 Stunden ab.',
+                rotate: 'Rotieren',
+                rotate_title: 'Token rotieren?',
+                rotate_confirm:
+                    'Für „:name“ wird ein neues Token mit derselben Laufzeit erzeugt und einmalig angezeigt. Das alte Token gilt noch 24 Stunden, damit du es in der Pipeline austauschen kannst.',
+                never_warning:
+                    'Unbefristete Tokens bleiben gültig, bis du sie widerrufst. Ein in CI-Logs geleaktes Token wäre dauerhaft nutzbar.',
+            },
         },
         title: 'Einstellungen',
         description: 'Profil und Konto verwalten',

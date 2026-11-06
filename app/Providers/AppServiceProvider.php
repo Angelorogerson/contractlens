@@ -94,6 +94,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(60)->by('ci-ip:'.$request->ip()),
         ]);
         RateLimiter::for('ai-notes', fn (Request $request): Limit => Limit::perDay((int) config('contractlens.ai.daily_limit', 20))->by('ai:'.$request->user()?->id));
+        // Funktion 11: Rotieren von CI-Tokens, 10/min je Benutzer
+        RateLimiter::for('token-rotate', fn (Request $request): Limit => Limit::perMinute(10)->by('token-rotate:'.$request->user()?->id));
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }
 

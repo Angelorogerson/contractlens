@@ -23,8 +23,11 @@ class AuthenticateCiToken
         $api = $request->route('api');
 
         $token = is_string($plain) && $plain !== '' && $api instanceof Api
-            ? $api->ciTokens()->where('token_hash', hash('sha256', $plain))->whereNull('revoked_at')->first()
+            ? $api->ciTokens()->where('token_hash', hash('sha256', $plain))->usable()->first()
             : null;
+
+        // Funktion 11: abgelaufene Tokens bekommen bewusst dieselbe Antwort wie falsche oder
+        // widerrufene (401 invalid_token) – der CI-Vertrag bleibt unverändert.
 
         if (! $token instanceof CiToken) {
             return CiCheckException::response(401, 'invalid_token');
