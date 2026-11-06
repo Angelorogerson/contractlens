@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Models;
 
+use App\Domain\Spec\Model\Fingerprints;
 use App\Models\Api;
 use App\Models\ApiVersion;
 use App\Models\Change;
@@ -53,7 +54,7 @@ class ModelRelationsTest extends TestCase
 
     public function test_fingerprints_hidden_in_array(): void
     {
-        $version = ApiVersion::factory()->create(['fingerprints' => ['format' => 1, 'openapi' => '3.0.3', 'entries' => []]]);
+        $version = ApiVersion::factory()->create(['fingerprints' => ['format' => Fingerprints::FORMAT, 'openapi' => '3.0.3', 'entries' => []]]);
 
         $this->assertArrayNotHasKey('fingerprints', $version->toArray());
         $this->assertSame(0, $version->fingerprintsObject()->count());

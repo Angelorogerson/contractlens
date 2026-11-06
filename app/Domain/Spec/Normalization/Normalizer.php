@@ -12,6 +12,7 @@ use App\Domain\Spec\Validation\ValidatedSpec;
 
 /**
  * ValidatedSpec → Fingerprints (8.4.3): Operationen, Parameter, Request-Body, Responses.
+ * Seit Format 2 zusätzlich: effektive Security je Operation, deprecated, angebotene JSON-Medientypen.
  */
 final class Normalizer
 {
@@ -28,6 +29,9 @@ final class Normalizer
 
     private FingerprintsBuilder $out;
 
+    /** Globales `security` der Spezifikation (Rohwert), gilt für Operationen ohne eigenes. */
+    private mixed $globalSecurity = null;
+
     public function __construct(private readonly Limits $limits) {}
 
     public function normalize(ValidatedSpec $spec): Fingerprints
@@ -35,6 +39,7 @@ final class Normalizer
         $this->resolver = new RefResolver($spec->doc, $this->limits);
         $this->flattener = new SchemaFlattener($this->resolver, $this->limits, $spec->is31);
         $this->out = new FingerprintsBuilder($this->limits->maxFingerprints);
+        $this->globalSecurity = $spec->doc['security'] ?? null;
 
         $paths = is_array($spec->doc['paths'] ?? null) ? $spec->doc['paths'] : [];
         ksort($paths, SORT_STRING);
@@ -71,7 +76,13 @@ final class Normalizer
             return;
         }
 
-        $this->add($opKey, new Fingerprint('operation', null, strtoupper($method).' '.$path, null, true, null, []));
+        // R13: Operation-`security` (auch ein leeres) ersetzt das globale.
+        $security = array_key_exists('security', $operation) ? $operation['security'] : $this->globalSecurity;
+        $this->add($opKey, new Fingerprint(
+            'operation', null, strtoupper($method).' '.$path, null, true, null, [],
+            security: self::security($security),
+            deprecated: ($operation['deprecated'] ?? false) === true,
+        ));
         $this->parameters($opKey, $path, $item, $operation);
         $this->requestBody($opKey, $operation);
         $this->responses($opKey, $operation);
@@ -131,12 +142,18 @@ final class Normalizer
                 $required = (bool) ($param['required'] ?? false);
             }
 
-            [$type, $enum, $flags] = $this->flattener->describe($this->parameterSchema($param), $ctx);
+            $location = $opKey.Location::SEP.'param.'.$in.'.'.$pname;
+            [$type, $enum, $flags, $extra] = $this->flattener->describe($this->parameterSchema($param), $ctx, $location, Side::Request);
             $entries[] = [
                 self::PARAM_ORDER[$in],
                 $pname,
-                $opKey.Location::SEP.'param.'.$in.'.'.$pname,
-                new Fingerprint('parameter', 'request', $name, $type, $required, $enum, $flags),
+                $location,
+                new Fingerprint(
+                    'parameter', 'request', $name, $type, $required, $enum, $flags,
+                    deprecated: ($param['deprecated'] ?? false) === true || $extra['deprecated'],
+                    constraints: $extra['constraints'],
+                    variants: $extra['variants'],
+                ),
             ];
         }
 
@@ -197,6 +214,8 @@ final class Normalizer
         } else {
             $this->add($location, new Fingerprint('request_body', 'request', 'request', 'any', $required, null, []));
         }
+
+        $this->withMedia($location, $body['content'] ?? null);
     }
 
     /**
@@ -246,7 +265,99 @@ final class Normalizer
             } else {
                 $this->add($location, new Fingerprint('response', 'response', $status, 'any', true, null, []));
             }
+
+            if ($media !== null) {
+                $this->withMedia($location, $content);
+            }
         }
+    }
+
+    /**
+     * R16: angebotene JSON-Medientypen an der Wurzel von Request-Body bzw. Response vermerken.
+     */
+    private function withMedia(string $location, mixed $content): void
+    {
+        $fp = $this->out->get($location);
+        $media = self::jsonMediaTypes($content);
+
+        if ($fp !== null && $media !== null) {
+            $this->out->replace($location, $fp->withMedia($media));
+        }
+    }
+
+    /**
+     * Alle JSON-artigen Medientypen, kleingeschrieben und ohne Parameter (`; charset=…`), sortiert.
+     *
+     * @return list<string>|null
+     */
+    private static function jsonMediaTypes(mixed $content): ?array
+    {
+        if (! is_array($content)) {
+            return null;
+        }
+
+        $types = [];
+
+        foreach (array_keys($content) as $type) {
+            if (preg_match(self::JSON_MEDIA, (string) $type) === 1) {
+                $types[] = strtolower(trim(explode(';', (string) $type)[0]));
+            }
+        }
+
+        $types = array_values(array_unique($types));
+        sort($types, SORT_STRING);
+
+        return $types === [] ? null : $types;
+    }
+
+    /**
+     * Effektive Security (R13) als sortierte Alternativen aus Token „schema“ und „schema:scope“.
+     * Null bedeutet offen: kein `security`, ein leeres Array oder eine leere Alternative `{}`.
+     *
+     * @return list<list<string>>|null
+     */
+    private static function security(mixed $requirements): ?array
+    {
+        if (! is_array($requirements)) {
+            return null;
+        }
+
+        $alternatives = [];
+
+        foreach ($requirements as $requirement) {
+            if (! is_array($requirement)) {
+                continue;
+            }
+
+            $tokens = [];
+
+            foreach ($requirement as $scheme => $scopes) {
+                $scheme = (string) $scheme;
+                $tokens[] = $scheme;
+
+                foreach (is_array($scopes) ? $scopes : [] as $scope) {
+                    if (is_scalar($scope)) {
+                        $tokens[] = $scheme.':'.$scope;
+                    }
+                }
+            }
+
+            if ($tokens === []) {
+                return null;   // {} = Authentifizierung optional
+            }
+
+            $tokens = array_values(array_unique($tokens));
+            sort($tokens, SORT_STRING);
+            $alternatives[implode("\0", $tokens)] = $tokens;
+        }
+
+        if ($alternatives === []) {
+            return null;
+        }
+
+        ksort($alternatives, SORT_STRING);
+
+        return array_values($alternatives);
     }
 
     /**

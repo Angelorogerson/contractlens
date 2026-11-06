@@ -27,7 +27,7 @@ class FingerprintsTest extends TestCase
         $fps = $this->sample();
         $array = $fps->toArray();
 
-        $this->assertSame(1, $array['format']);
+        $this->assertSame(Fingerprints::FORMAT, $array['format']);
         $this->assertSame('3.0.3', $array['openapi']);
         $this->assertSame(array_keys($fps->all()), array_keys($array['entries']));
 
@@ -41,7 +41,7 @@ class FingerprintsTest extends TestCase
     public function test_from_array_rejects_other_format(): void
     {
         $this->expectException(\UnexpectedValueException::class);
-        Fingerprints::fromArray(['format' => 2, 'openapi' => '3.0.3', 'entries' => []]);
+        Fingerprints::fromArray(['format' => Fingerprints::FORMAT + 1, 'openapi' => '3.0.3', 'entries' => []]);
     }
 
     public function test_get_has_and_operations(): void

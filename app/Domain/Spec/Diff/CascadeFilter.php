@@ -13,7 +13,8 @@ use App\Domain\Spec\Model\Location;
  */
 final class CascadeFilter
 {
-    private const CAUSES = ['R01', 'R02', 'R05', 'R06', 'R07', 'R08', 'R12'];
+    /** R16: fehlt der JSON-Medientyp, sind Feldänderungen darunter nur Folgen (der Typ wird „unbekannt“). */
+    private const CAUSES = ['R01', 'R02', 'R05', 'R06', 'R07', 'R08', 'R12', 'R16'];
 
     /**
      * @param  list<Change>  $changes

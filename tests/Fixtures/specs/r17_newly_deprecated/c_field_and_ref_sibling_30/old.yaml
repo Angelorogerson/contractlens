@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: { title: Fixture, version: '1' }
+paths:
+  /orders:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  note: { type: string }
+                  customer: { $ref: '#/components/schemas/Customer' }
+components:
+  schemas:
+    Customer: { type: object, properties: { id: { type: string } } }

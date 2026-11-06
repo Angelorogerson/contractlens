@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: { title: Fixture, version: '1' }
+paths:
+  /orders:
+    get:
+      deprecated: true
+      parameters:
+        - { name: limit, in: query, deprecated: true, schema: { type: integer } }
+      responses:
+        '200': { description: ok }

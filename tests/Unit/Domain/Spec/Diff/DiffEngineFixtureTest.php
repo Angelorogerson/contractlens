@@ -18,11 +18,27 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Ausführbare Spezifikation der 12 Regeln (12.3). Vergleicht alle Änderungen der gesamten Engine,
+ * Ausführbare Spezifikation der 18 Regeln (12.3). Vergleicht alle Änderungen der gesamten Engine,
  * nicht nur die der Zielregel, und erkennt damit auch Fehlalarme anderer Regeln.
  */
 class DiffEngineFixtureTest extends TestCase
 {
+    /**
+     * Jede Regel hat genau drei Fälle (a positiv, b negativ, c Randfall), dazu drei Engine-Fälle.
+     */
+    public function test_every_rule_has_three_fixtures(): void
+    {
+        $codes = array_map(static fn (Rule $r): string => $r->code(), DefaultRules::all());
+        $this->assertSame(array_map(static fn (int $n): string => sprintf('R%02d', $n), range(1, 18)), $codes);
+
+        foreach ($codes as $code) {
+            $dirs = glob(__DIR__.'/../../../../Fixtures/specs/r'.substr($code, 1).'_*/*', GLOB_ONLYDIR) ?: [];
+            $this->assertCount(3, $dirs, $code);
+        }
+
+        $this->assertCount(18 * 3 + 3, iterator_to_array(self::fixtures()));
+    }
+
     /**
      * @return iterable<string, array{string}>
      */

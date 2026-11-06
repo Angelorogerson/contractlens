@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R17",
+        "rule": "newly_deprecated",
+        "severity": "compatible",
+        "location": "GET /orders › response.200.note"
+    }
+]

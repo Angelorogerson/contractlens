@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Domain\Spec\Normalization;
 
 use App\Domain\Spec\Limits;
+use App\Domain\Spec\Model\Bound;
 use App\Domain\Spec\Model\Fingerprint;
 use App\Domain\Spec\Model\Location;
+use App\Domain\Spec\Parsing\SpecLimitException;
 
 /**
  * Schema-Baum → Feld-Fingerprints (8.4.3, 8.4.4): $ref-Auflösung, allOf-Merge, oneOf/anyOf als
- * „unbekannt“, readOnly/writeOnly je Seite, Tiefenlimit.
+ * „unbekannt“ (mit Varianten für R18), readOnly/writeOnly je Seite, Tiefenlimit.
+ *
+ * @phpstan-type Extra array{deprecated: bool, constraints: array<string, int|float|string|array{int|float, bool}>|null, variants: array<string, string>|null}
  */
 final class SchemaFlattener
 {
+    /** Restbudget an Fingerprints für Varianten-Prüfsummen (R18), je Spezifikation. */
+    private ?int $variantBudget = null;
+
     /** Feste Ausgabereihenfolge kanonischer Typen (8.4.4). */
     private const TYPE_ORDER = ['object', 'array', 'string', 'number', 'integer', 'boolean', 'null'];
 
@@ -44,14 +51,19 @@ final class SchemaFlattener
         }
 
         [$schema, $ctx] = $effective;
-        [$type, $enum, $flags] = $this->describeEffective($schema);
+        [$type, $enum, $flags, $extra] = $this->describeEffective($schema, $ctx, $location, $side);
         $truncated = count($segments) > $this->limits->maxSchemaDepth;
 
         if ($truncated) {
             $flags[] = 'truncated';
         }
 
-        $this->add($out, $location, new Fingerprint($kind, $side->value, $display, $type, $required, $enum, $flags));
+        $this->add($out, $location, new Fingerprint(
+            $kind, $side->value, $display, $type, $required, $enum, $flags,
+            deprecated: $extra['deprecated'],
+            constraints: $extra['constraints'],
+            variants: $extra['variants'],
+        ));
 
         if ($truncated || in_array('composite', $flags, true)) {
             return;
@@ -69,24 +81,26 @@ final class SchemaFlattener
     }
 
     /**
-     * Typ, Enum und Flags eines (noch nicht aufgelösten) Schemas, z. B. für Parameter.
+     * Typ, Enum, Flags und Zusatzangaben eines (noch nicht aufgelösten) Schemas, z. B. für Parameter.
      *
      * @param  array<mixed>|null  $schema
-     * @return array{string, list<scalar|null>|null, list<string>}
+     * @return array{string, list<scalar|null>|null, list<string>, Extra}
      */
-    public function describe(?array $schema, ResolutionContext $ctx): array
+    public function describe(?array $schema, ResolutionContext $ctx, string $location, Side $side): array
     {
+        $none = ['deprecated' => false, 'constraints' => null, 'variants' => null];
+
         if ($schema === null) {
-            return ['any', null, []];
+            return ['any', null, [], $none];
         }
 
         $effective = $this->effective($schema, $ctx);
 
         if ($effective === null) {
-            return ['object', null, ['cycle']];
+            return ['object', null, ['cycle'], $none];
         }
 
-        return $this->describeEffective($effective[0]);
+        return $this->describeEffective($effective[0], $effective[1], $location, $side);
     }
 
     /**
@@ -254,15 +268,206 @@ final class SchemaFlattener
 
     /**
      * @param  array<mixed>  $schema  bereits aufgelöst und gemergt
-     * @return array{string, list<scalar|null>|null, list<string>}
+     * @return array{string, list<scalar|null>|null, list<string>, Extra}
      */
-    private function describeEffective(array $schema): array
+    private function describeEffective(array $schema, ResolutionContext $ctx, string $location, Side $side): array
     {
+        $deprecated = ($schema['deprecated'] ?? false) === true;
+
         if (isset($schema[self::CONFLICT]) || isset($schema['oneOf']) || isset($schema['anyOf'])) {
-            return ['unknown', null, ['composite']];
+            return ['unknown', null, ['composite'], [
+                'deprecated' => $deprecated,
+                'constraints' => null,
+                'variants' => $this->variants($schema, $ctx, $location, $side),
+            ]];
         }
 
-        return [$this->canonicalType($schema), self::enumOf($schema), []];
+        return [$this->canonicalType($schema), self::enumOf($schema), [], [
+            'deprecated' => $deprecated,
+            // R14 betrachtet nur die Request-Seite; Response-Einschränkungen werden nicht gespeichert.
+            'constraints' => $side === Side::Request ? self::constraintsOf($schema) : null,
+            'variants' => null,
+        ]];
+    }
+
+    /**
+     * oneOf/anyOf-Varianten (R18): Identität → Prüfsumme des abgeflachten Inhalts.
+     * Identität ist der Name aus einem direkten $ref, sonst eine Signatur aus Typ und sortierten
+     * Property-Namen (bzw. Enum-Werten). Gleiche Identitäten erhalten „#2“, „#3“ … in Reihenfolge.
+     * Null bei einem reinen allOf-Typkonflikt (keine Varianten).
+     *
+     * @param  array<mixed>  $schema
+     * @return array<string, string>|null
+     */
+    private function variants(array $schema, ResolutionContext $ctx, string $location, Side $side): ?array
+    {
+        $list = [];
+
+        foreach (['oneOf', 'anyOf'] as $keyword) {
+            foreach (is_array($schema[$keyword] ?? null) ? $schema[$keyword] : [] as $variant) {
+                if (is_array($variant)) {
+                    $list[] = $variant;
+                }
+            }
+        }
+
+        if ($list === []) {
+            return null;
+        }
+
+        $variants = [];
+
+        foreach ($list as $variant) {
+            $identity = $this->variantIdentity($variant, $ctx);
+            $key = $identity;
+
+            for ($n = 2; isset($variants[$key]); $n++) {
+                $key = $identity.'#'.$n;
+            }
+
+            $variants[$key] = $this->variantDigest($variant, $ctx, $location, $side);
+        }
+
+        ksort($variants, SORT_STRING);
+
+        return $variants;
+    }
+
+    /**
+     * @param  array<mixed>  $variant
+     */
+    private function variantIdentity(array $variant, ResolutionContext $ctx): string
+    {
+        if (is_string($variant['$ref'] ?? null)) {
+            $segments = explode('/', $variant['$ref']);
+
+            return strtr((string) end($segments), ['~1' => '/', '~0' => '~']);
+        }
+
+        $effective = $this->effective($variant, $ctx);
+
+        if ($effective === null) {
+            return 'cycle';
+        }
+
+        $schema = $effective[0];
+
+        if (isset($schema[self::CONFLICT]) || isset($schema['oneOf']) || isset($schema['anyOf'])) {
+            return 'composite';
+        }
+
+        $signature = $this->canonicalType($schema);
+
+        if (is_array($schema['properties'] ?? null)) {
+            $names = array_map('strval', array_keys($schema['properties']));
+            sort($names, SORT_STRING);
+
+            return $signature.'{'.implode(',', $names).'}';
+        }
+
+        $enum = self::enumOf($schema);
+
+        if ($enum !== null) {
+            $signature .= '='.implode('|', array_map(static fn (mixed $v): string => (string) json_encode($v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $enum));
+        }
+
+        return $signature;
+    }
+
+    /**
+     * Prüfsumme über alle Fingerprints, die die Variante an derselben Stelle erzeugen würde.
+     * Teilt sich ein Budget von maxFingerprints je Spezifikation; ist es aufgebraucht, bleibt die
+     * Prüfsumme leer und R18 erkennt nur noch entfernte Varianten.
+     *
+     * @param  array<mixed>  $variant
+     */
+    private function variantDigest(array $variant, ResolutionContext $ctx, string $location, Side $side): string
+    {
+        $this->variantBudget ??= $this->limits->maxFingerprints;
+
+        if ($this->variantBudget <= 0) {
+            return '';
+        }
+
+        $scratch = new FingerprintsBuilder($this->variantBudget);
+
+        try {
+            $this->flatten($variant, $location, $side, true, $ctx, $scratch);
+        } catch (SpecLimitException) {
+            $this->variantBudget = 0;
+
+            return '';
+        }
+
+        $this->variantBudget -= count($scratch->entries());
+        $rows = [];
+
+        foreach ($scratch->entries() as $loc => $fp) {
+            $rows[substr((string) $loc, strlen($location))] = $fp->toArray();
+        }
+
+        return substr(hash('sha256', (string) json_encode($rows, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), 0, 16);
+    }
+
+    /**
+     * Einschränkungen für R14. Grenzen werden als [Wert, exklusiv] gespeichert; in 3.0 macht
+     * exclusiveMaximum: true das maximum exklusiv, in 3.1 ist exclusiveMaximum selbst eine Zahl.
+     * Bei mehreren Angaben zählt die engste.
+     *
+     * @param  array<mixed>  $schema
+     * @return array<string, int|float|string|array{int|float, bool}>|null
+     */
+    private static function constraintsOf(array $schema): ?array
+    {
+        $constraints = [];
+
+        foreach (['maxLength', 'minLength', 'maxItems', 'minItems'] as $key) {
+            if (is_int($schema[$key] ?? null) || is_float($schema[$key] ?? null)) {
+                $constraints[$key] = $schema[$key];
+            }
+        }
+
+        foreach (['max' => ['maximum', 'exclusiveMaximum', true], 'min' => ['minimum', 'exclusiveMinimum', false]] as $key => [$inclusive, $exclusive, $upper]) {
+            $bound = self::bound($schema[$inclusive] ?? null, $schema[$exclusive] ?? null, $upper);
+
+            if ($bound !== null) {
+                $constraints[$key] = $bound;
+            }
+        }
+
+        foreach (['pattern', 'format'] as $key) {
+            if (is_string($schema[$key] ?? null) && $schema[$key] !== '') {
+                $constraints[$key] = $schema[$key];
+            }
+        }
+
+        return $constraints === [] ? null : $constraints;
+    }
+
+    /**
+     * @return array{int|float, bool}|null
+     */
+    private static function bound(mixed $inclusive, mixed $exclusive, bool $upper): ?array
+    {
+        $candidates = [];
+
+        if (is_int($inclusive) || is_float($inclusive)) {
+            $candidates[] = [$inclusive, $exclusive === true];
+        }
+
+        if (is_int($exclusive) || is_float($exclusive)) {
+            $candidates[] = [$exclusive, true];
+        }
+
+        $best = null;
+
+        foreach ($candidates as $candidate) {
+            if ($best === null || Bound::tighter($candidate, $best, $upper)) {
+                $best = $candidate;
+            }
+        }
+
+        return $best;
     }
 
     /**

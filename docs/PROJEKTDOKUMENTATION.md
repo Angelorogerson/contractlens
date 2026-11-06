@@ -210,7 +210,7 @@ Der Kern liegt framework-frei unter `app/Domain/Spec`. Er nutzt keine Laravel-Kl
 ```
 Rohtext ─► SpecParser ─► SpecLimits ─► SpecValidator ─► Normalizer ─► Fingerprints
                                                                         │
-Fingerprints(alt) + Fingerprints(neu) ─► DiffEngine (R01–R12) ─► CascadeFilter ─► Änderungen
+Fingerprints(alt) + Fingerprints(neu) ─► DiffEngine (R01–R18) ─► CascadeFilter ─► Änderungen
 Änderungen + Nutzungsregister ─► ImpactCalculator ─► ImpactMatrix ─► VerdictCalculator ─► Urteil
 ```
 
@@ -236,38 +236,46 @@ Meldungen: `lang/de/spec.php`.
 Der `Normalizer` zerlegt jede Operation in **Fingerprints**: Ort (Location) → Beschreibung (Typ, Pflicht, Enum, Statuscodes …). Dabei passiert Folgendes:
 
 - Interne `$ref` werden aufgelöst (`RefResolver`, Zyklen werden markiert statt endlos aufgelöst).
-- `allOf` wird zusammengeführt (`SchemaFlattener`). `oneOf`/`anyOf` werden als „unbekannt“ geführt.
+- `allOf` wird zusammengeführt (`SchemaFlattener`). `oneOf`/`anyOf` haben den Typ „unbekannt“, tragen aber ihre Varianten (Identität → Prüfsumme) für R18.
 - Pfad-Platzhalter werden zu `{}` normalisiert (`PathNormalizer`).
-- Nur JSON-Medientypen werden berücksichtigt.
+- Nur JSON-Medientypen werden berücksichtigt; welche angeboten werden, steht an der Wurzel von Request-Body und Response (R16).
+- Seit Format 2 zusätzlich: effektive Security je Operation (Operation-`security`, sonst globales; leer oder `{}` = offen, R13), `deprecated` an Operation, Parameter und Feld (R17), Einschränkungen (`maxLength`, `minimum`, `pattern`, `format` …) nur auf der Request-Seite (R14). Die Textform (`toLine`) bleibt unverändert.
 
-Die Fingerprints werden je Version in `api_versions.fingerprints` gespeichert. So muss ein Vergleich die Dateien nicht erneut parsen.
+Die Fingerprints werden je Version in `api_versions.fingerprints` gespeichert (`Fingerprints::FORMAT = 2`). So muss ein Vergleich die Dateien nicht erneut parsen. Ältere Formate werden beim Zugriff über `ApiVersion::fingerprintsObject()` (`FingerprintRefresher`) aus der privat gespeicherten Datei neu normalisiert und gespeichert, damit keine Scheinänderungen entstehen; vorab per `php artisan contractlens:refingerprint`. Fehlt die Datei, schlägt der Vergleich mit einem Hinweis auf die Version fehl (CI: 409 `base_unavailable`), der Nutzungsbaum zeigt die alten Daten weiter an.
 
 ### 7.4 Diff-Engine und Regeln (`Diff/`)
 
-`DiffEngine` wendet die 12 Regeln (`Diff/Rules/R01…R12`) auf alte und neue Fingerprints an:
+`DiffEngine` wendet die 18 Regeln (`Diff/Rules/R01…R18`) auf alte und neue Fingerprints an:
 
-| Code | Regel                                                             | Schweregrad           |
-| ---- | ----------------------------------------------------------------- | --------------------- |
-| R01  | Operation entfernt (Pfad hat keine Operation mehr)                | breaking              |
-| R02  | Methode entfernt (Pfad existiert noch)                            | breaking              |
-| R03  | Neuer Pflicht-Parameter (Query/Header/Cookie)                     | breaking              |
-| R04  | Parameter wird Pflicht                                            | breaking              |
-| R05  | Typ von Parameter/Request geändert (reine Erweiterung kompatibel) | breaking / compatible |
-| R06  | Neues oder neu verpflichtendes Request-Body-Feld                  | breaking              |
-| R07  | Response-Feld entfernt (Elternobjekt existiert weiter)            | breaking              |
-| R08  | Response-Typ geändert (reine Einengung kompatibel)                | breaking / compatible |
-| R09  | Response-Feld nicht mehr garantiert (Pflicht → optional)          | breaking              |
-| R10  | Enum-Wert im Request entfernt                                     | breaking              |
-| R11  | Neuer Enum-Wert in der Response                                   | potential             |
-| R12  | Statuscode entfernt (`2xx`/`3xx` breaking, sonst potential)       | breaking / potential  |
+| Code | Regel                                                               | Schweregrad           |
+| ---- | ------------------------------------------------------------------- | --------------------- |
+| R01  | Operation entfernt (Pfad hat keine Operation mehr)                  | breaking              |
+| R02  | Methode entfernt (Pfad existiert noch)                              | breaking              |
+| R03  | Neuer Pflicht-Parameter (Query/Header/Cookie)                       | breaking              |
+| R04  | Parameter wird Pflicht                                              | breaking              |
+| R05  | Typ von Parameter/Request geändert (reine Erweiterung kompatibel)   | breaking / compatible |
+| R06  | Neues oder neu verpflichtendes Request-Body-Feld                    | breaking              |
+| R07  | Response-Feld entfernt (Elternobjekt existiert weiter)              | breaking              |
+| R08  | Response-Typ geändert (reine Einengung kompatibel)                  | breaking / compatible |
+| R09  | Response-Feld nicht mehr garantiert (Pflicht → optional)            | breaking              |
+| R10  | Enum-Wert im Request entfernt                                       | breaking              |
+| R11  | Neuer Enum-Wert in der Response                                     | potential             |
+| R12  | Statuscode entfernt (`2xx`/`3xx` breaking, sonst potential)         | breaking / potential  |
+| R13  | Authentifizierung verschärft (Teil der Alternativen weg: potential) | breaking / potential  |
+| R14  | Request-Einschränkung verschärft (Grenze, `pattern`, `format`)      | potential             |
+| R15  | Enum im Request neu eingeführt (schließt U-05)                      | breaking              |
+| R16  | JSON-Medientyp entfernt (Request oder Response)                     | breaking              |
+| R17  | Neu abgekündigt (`deprecated: true`)                                | compatible            |
+| R18  | `oneOf`/`anyOf`-Variante entfernt oder geändert                     | potential             |
 
-Der **Kaskadenfilter** (`CascadeFilter`) unterdrückt Folgeänderungen: Fehlt eine ganze Operation (R01), werden nicht zusätzlich all ihre Felder gemeldet. Ob ein Typwechsel kompatibel ist, entscheidet `TypeCoverage`. Randfälle und die Fixture-Ordner beschreibt [docs/rules.md](rules.md).
+Der **Kaskadenfilter** (`CascadeFilter`) unterdrückt Folgeänderungen: Fehlt eine ganze Operation (R01), werden nicht zusätzlich all ihre Felder gemeldet; ebenso nach einem entfernten JSON-Medientyp (R16). Ob ein Typwechsel kompatibel ist, entscheidet `TypeCoverage`. Randfälle und die Fixture-Ordner beschreibt [docs/rules.md](rules.md).
 
 ### 7.5 Impact (`Impact/ImpactCalculator.php`)
 
 Für jede Änderung und jeden Consumer wird geprüft, ob ein Nutzungspräfix trifft:
 
-- **Operations- und Request-Regeln** (R01–R06, R10): Es genügt, dass der Consumer **irgendetwas in derselben Operation** nutzt, denn ein neuer Pflicht-Parameter bricht jeden Aufrufer.
+- **Operations- und Request-Regeln** (R01–R06, R10, R13–R15): Es genügt, dass der Consumer **irgendetwas in derselben Operation** nutzt, denn ein neuer Pflicht-Parameter oder eine neue Authentifizierung bricht jeden Aufrufer.
+- **Regeln auf beiden Seiten** (R16–R18): an Operation, Parameter oder Request wie Request-Regeln, in der Response wie Response-Regeln.
 - **Response-Regeln** (R07–R09, R11, R12): Der Consumer muss **das Feld oder einen Ober- bzw. Unterbegriff davon** nutzen. Verglichen wird segmentweise, `price` trifft also nicht `priceNet`.
 
 ### 7.6 Urteil (`Verdict/VerdictCalculator.php`)
@@ -319,7 +327,7 @@ Die Schwellen (`verdict.block_min_affecting`, `verdict.review_min_potential`) st
 
 **Antwort bei Erfolg:** immer HTTP 200, das Urteil steht im Body. Schema: `docs/schemas/ci-check-result.schema.json` mit `verdict`, `api`, `base_version`, `counts`, `changes` (inkl. betroffener Consumer-Namen), `affected_consumers`.
 
-**Fehler:** 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Ein **abgelaufenes** Token bekommt bewusst dieselbe Antwort wie ein unbekanntes oder widerrufenes (401 `invalid_token`); der CI-Vertrag und das Schema bleiben unverändert.
+**Fehler:** 401 `invalid_token`, 404 `not_found`, 409 `no_base_version` bzw. `base_unavailable` (Basis veraltet, Datei fehlt), 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Ein **abgelaufenes** Token bekommt bewusst dieselbe Antwort wie ein unbekanntes oder widerrufenes (401 `invalid_token`).
 
 **Tokens** (`settings/tokens`): je API, Name frei wählbar. Gespeichert wird **nur der SHA-256-Hash**, der Klartext wird genau einmal angezeigt. `last_used_at` wird gepflegt, Widerruf über `revoked_at`. **Ablauf** (`expires_at`, Funktion 11): beim Erzeugen 30, 90 (Standard) oder 180 Tage oder „ohne Ablauf“; Tokens aus der Zeit vor der Spalte bleiben unbefristet. Die Seite zeigt das Ablaufdatum, warnt bei ≤ 14 Tagen und markiert abgelaufene Tokens. **Rotieren** (`POST settings/tokens/{id}/rotate`, nur Besitzer, 10/min, Bestätigungsdialog) erzeugt ein neues Token für dieselbe API mit gleichem Namen und gleicher Laufzeit, zeigt den Klartext einmal und setzt das Ablaufdatum des alten auf „jetzt + 24 h“ (Übergangszeit); ein früheres Ablaufdatum bleibt erhalten. Widerrufene oder abgelaufene Tokens lassen sich nicht rotieren. Die App zeigt einen kopierbaren `curl`-Aufruf mit der echten URL und dem Token nur als Platzhalter `$CONTRACTLENS_TOKEN`. Die Pipeline schlägt mit `--fail-with-body` und `jq -e '.verdict == "pass" or .verdict == "review"'` fehl, sowohl bei `block` als auch bei jedem HTTP-Fehler.
 
@@ -614,13 +622,13 @@ Hinweis für jede öffentliche Vorführung: `APP_DEBUG=false` setzen.
 | Ebene         | Werkzeug                            | Umfang                                                                                                                                                                                                                                                      |
 | ------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit (PHP)    | PHPUnit, `tests/Unit`               | Domain-Klassen (Parser, Validator, Normalizer, Regeln, Impact, Urteil, KI-Validator, Vorlagen), Changelog-Renderer                                                                                                                                          |
-| Fixtures      | `tests/Fixtures/specs`              | `DiffEngineFixtureTest`: 39 Fälle (3 je Regel + 3 Engine-Fälle, inkl. Demo) im strikten Modus; weitere Fixtures für Normalizer, ungültige Dateien und den Changelog-Snapshot                                                                                |
+| Fixtures      | `tests/Fixtures/specs`              | `DiffEngineFixtureTest`: 57 Fälle (3 je Regel + 3 Engine-Fälle, inkl. Demo) im strikten Modus; weitere Fixtures für Normalizer, ungültige Dateien und den Changelog-Snapshot                                                                                |
 | Feature (PHP) | PHPUnit, `tests/Feature`            | Upload, Jobs, Policies und Isolation, Rate Limits, CI-Endpunkt, Tokens, Export/Löschung, KI-Hinweis inkl. Ollama mit simulierten Antworten, Demo, Sicherheit (CSRF, Logging, privater Speicher), Stabilisierung (`Stability/`), Feature-Runde (`Features/`) |
 | Frontend      | Vitest, `resources/js/**/*.test.ts` | Filter, Location, Schweregrade, Baum-Auswahl, Kurzinfo, i18n                                                                                                                                                                                                |
 | E2E           | Playwright, `e2e/`                  | Hauptablauf (registrieren → hochladen → Consumer → Vergleich → Impact), axe ohne serious/critical in hell und dunkel, Screenshots für die Doku                                                                                                              |
 | Statisch      | Pint, PHPStan, `tsc`, `vp check`    | Formatierung, Typen, Lint                                                                                                                                                                                                                                   |
 
-**Stand 06.11.2026:** PHPUnit 400 Tests (391 bestanden, 9 übersprungen), Vitest 43, alle 4 Playwright-Tests grün; Pint, PHPStan, `tsc`, Lint und Build grün.
+**Stand 07.11.2026 (R13–R18):** PHPUnit 455 Tests (446 bestanden, 9 übersprungen), Vitest 43; Pint, PHPStan, `tsc`, Lint und Build grün. Playwright zuletzt am 06.11.2026 mit 4 grünen Tests.
 
 **Befehle:**
 
@@ -684,10 +692,10 @@ Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `
 ### 20.1 Fachliche Grenzen (README „Grenzen“)
 
 - nur interne `$ref`; kein Swagger 2.0, keine OpenAPI 3.2 (werden mit Meldung abgelehnt)
-- `oneOf`/`anyOf` werden als „unbekannt“ geführt
-- ignorierte Schlüsselwörter: u. a. `additionalProperties`, `not`, `discriminator`, `format`, `pattern`, `minimum`
+- `oneOf`/`anyOf` werden nur über ihre Varianten verglichen (R18, potential), nicht Feld für Feld; neue Varianten und ein Wechsel zwischen Komposition und festem Typ werden nicht gemeldet
+- ignorierte Schlüsselwörter: u. a. `additionalProperties`, `not`, `discriminator`, `multipleOf`; `pattern`, `format` und Grenzen nur auf der Request-Seite (R14)
+- R13 vergleicht nur Namen und Scopes der Security-Schemata, nicht deren Definition; fällt nur eine von mehreren Alternativen weg, ist das potential
 - **Hinzufügungen** (neue Operation, neues optionales Feld, neuer Statuscode) werden nicht gemeldet
-- eine Enum-Einengung im Request (neues `enum` an einem bisher freien Feld) wird nicht erkannt (U-05)
 - nur JSON-Medientypen; Parameter-Schemas werden flach verglichen
 - Vergleich immer nur „vorherige geparste Version → neue Version“, keine frei wählbaren Paare
 - Akzeptanzen gelten nur für einen Vergleich und nicht im CI-Endpunkt

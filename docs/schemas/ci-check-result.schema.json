@@ -58,7 +58,7 @@
                 "properties": {
                     "code": {
                         "type": "string",
-                        "pattern": "^R(0[1-9]|1[0-2])$"
+                        "pattern": "^R(0[1-9]|1[0-8])$"
                     },
                     "rule": { "type": "string" },
                     "severity": {

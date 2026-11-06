@@ -23,6 +23,12 @@ final class FallbackTemplates
         'R10' => 'Erlaubte Werte für :location jetzt :after statt :before – nur noch erlaubte Werte senden.',
         'R11' => 'Feld :location kann jetzt :after liefern – unbekannte Werte im Client behandeln.',
         'R12' => 'Statuscode :location entfällt – die Fehlerbehandlung für diesen Status prüfen.',
+        'R13' => 'Operation :location verlangt jetzt :after statt :before – Zugangsdaten für jeden Aufruf mitsenden.',
+        'R14' => 'Für :location gilt jetzt :after statt :before – gesendete Werte gegen die neue Grenze prüfen.',
+        'R15' => 'Für :location sind nur noch die Werte :after erlaubt – nur noch diese Werte senden.',
+        'R16' => ':location bietet :before nicht mehr an (jetzt :after) – Content-Type bzw. Accept-Header anpassen.',
+        'R17' => ':location ist abgekündigt – Ersatz einplanen und die Nutzung auslaufen lassen.',
+        'R18' => 'Eine Variante von :location ist entfallen oder geändert (jetzt :after) – gesendete bzw. erwartete Varianten prüfen.',
     ];
 
     public const SUMMARY = ':n Änderungen betreffen diesen Consumer.';
@@ -72,14 +78,48 @@ final class FallbackTemplates
             return '–';
         }
 
-        foreach (['type', 'enum', 'status'] as $key) {
+        if (is_array($value['constraints'] ?? null)) {
+            return self::constraints($value['constraints']);
+        }
+
+        // enum vor type: R15 nennt in „after“ beides, wichtig ist die neue Werteliste
+        foreach (['enum', 'type', 'status', 'security', 'media', 'variants'] as $key) {
             if (isset($value[$key])) {
                 $v = $value[$key];
+
+                if ($v === []) {
+                    return $key === 'security' ? 'keine Authentifizierung' : '–';
+                }
 
                 return is_array($v) ? implode(', ', array_map(static fn (mixed $x): string => is_scalar($x) ? (string) $x : '?', $v)) : (is_scalar($v) ? (string) $v : '?');
             }
         }
 
         return (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * R14: z. B. „maxLength 50, ≤ 10, pattern ^[A-Z]+$“; fehlende Grenze = „keine Grenze“.
+     *
+     * @param  array<mixed>  $constraints
+     */
+    private static function constraints(array $constraints): string
+    {
+        $parts = [];
+
+        foreach ($constraints as $key => $v) {
+            $parts[] = match (true) {
+                $key === 'max' && is_array($v) => (($v[1] ?? false) ? '< ' : '≤ ').self::scalar($v[0] ?? null),
+                $key === 'min' && is_array($v) => (($v[1] ?? false) ? '> ' : '≥ ').self::scalar($v[0] ?? null),
+                default => $key.' '.self::scalar($v),
+            };
+        }
+
+        return $parts === [] ? 'keine Grenze' : implode(', ', $parts);
+    }
+
+    private static function scalar(mixed $v): string
+    {
+        return is_scalar($v) ? (string) $v : '?';
     }
 }

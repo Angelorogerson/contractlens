@@ -1,0 +1,13 @@
+[
+    {
+        "code": "R18",
+        "rule": "composite_variant_changed",
+        "severity": "potential",
+        "location": "GET /pet › response.200.pet",
+        "after": {
+            "removed": [
+                "Dog"
+            ]
+        }
+    }
+]

@@ -36,6 +36,31 @@ final class FingerprintsBuilder
         return isset($this->entries[$location]);
     }
 
+    public function get(string $location): ?Fingerprint
+    {
+        return $this->entries[$location] ?? null;
+    }
+
+    /**
+     * Ersetzt einen bereits erzeugten Eintrag an derselben Stelle (z. B. um Medientypen zu ergänzen).
+     */
+    public function replace(string $location, Fingerprint $fp): void
+    {
+        if (! isset($this->entries[$location])) {
+            throw new \LogicException('unknown fingerprint location');
+        }
+
+        $this->entries[$location] = $fp;
+    }
+
+    /**
+     * @return array<string, Fingerprint>
+     */
+    public function entries(): array
+    {
+        return $this->entries;
+    }
+
     /**
      * Vor jedem Hinzufügen aufzurufen: Fachfehler statt Programmierfehler (8.4.3 Punkt 3).
      */

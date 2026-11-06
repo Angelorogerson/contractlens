@@ -12,7 +12,7 @@ class FallbackTemplatesTest extends TestCase
 {
     public function test_every_rule_code_has_a_sentence(): void
     {
-        foreach (range(1, 12) as $n) {
+        foreach (range(1, 18) as $n) {
             $code = sprintf('R%02d', $n);
             $text = FallbackTemplates::forChange(['code' => $code, 'location' => 'GET /orders › response.200.id', 'before' => ['type' => 'number'], 'after' => ['type' => 'string']]);
 
@@ -27,6 +27,22 @@ class FallbackTemplatesTest extends TestCase
         $this->assertSame(
             'Feld GET /orders/{} › response.200.items[].price hat jetzt den Typ string statt number – Parsing anpassen.',
             FallbackTemplates::forChange(['code' => 'R08', 'location' => 'GET /orders/{} › response.200.items[].price', 'before' => ['type' => 'number'], 'after' => ['type' => 'string']]),
+        );
+    }
+
+    public function test_new_rules_name_their_values(): void
+    {
+        $this->assertSame(
+            'Operation GET /orders verlangt jetzt apiKey, oauth (read) statt keine Authentifizierung – Zugangsdaten für jeden Aufruf mitsenden.',
+            FallbackTemplates::forChange(['code' => 'R13', 'location' => 'GET /orders', 'before' => ['security' => []], 'after' => ['security' => ['apiKey', 'oauth (read)']]]),
+        );
+        $this->assertSame(
+            'Für POST /orders › request.n gilt jetzt maxLength 50, < 10 statt maxLength 100 – gesendete Werte gegen die neue Grenze prüfen.',
+            FallbackTemplates::forChange(['code' => 'R14', 'location' => 'POST /orders › request.n', 'before' => ['constraints' => ['maxLength' => 100]], 'after' => ['constraints' => ['maxLength' => 50, 'max' => [10, true]]]]),
+        );
+        $this->assertSame(
+            'Für GET /orders › param.query.s sind nur noch die Werte open, paid erlaubt – nur noch diese Werte senden.',
+            FallbackTemplates::forChange(['code' => 'R15', 'location' => 'GET /orders › param.query.s', 'before' => ['type' => 'string'], 'after' => ['type' => 'string', 'enum' => ['open', 'paid']]]),
         );
     }
 

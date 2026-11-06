@@ -1,0 +1,8 @@
+[
+    {
+        "code": "R14",
+        "rule": "request_constraint_tightened",
+        "severity": "potential",
+        "location": "GET /orders › param.query.limit"
+    }
+]

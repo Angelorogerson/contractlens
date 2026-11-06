@@ -12,11 +12,11 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         // E-52: RefreshDatabase darf nie die Entwicklungsdatenbank leeren.
+        // Erlaubt: *_test und parallele Test-Datenbanken wie *_test_a.
         $db = (string) config('database.connections.'.config('database.default').'.database');
 
-        // erlaubt sind *_test und parallele Test-DBs wie *_test_b
         if (preg_match('/_test(_[a-z0-9]+)?$/', $db) !== 1) {
-            $this->fail('Tests dürfen nur gegen *_test laufen');
+            $this->fail('Tests dürfen nur gegen *_test oder *_test_<suffix> laufen');
         }
     }
 

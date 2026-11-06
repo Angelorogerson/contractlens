@@ -78,6 +78,26 @@ class CascadeFilterTest extends TestCase
         $this->assertCount(2, $result);
     }
 
+    public function test_json_media_removed_hides_field_changes_below(): void
+    {
+        $result = (new CascadeFilter)->filter([
+            $this->change('R16', 'response.200'),
+            $this->change('R07', 'response.200.id'),
+            $this->change('R14', 'request.name'),
+        ]);
+
+        $this->assertSame(['R16 GET /orders/{} › response.200', 'R14 GET /orders/{} › request.name'], $this->codesAndLocations($result));
+    }
+
+    public function test_security_and_deprecation_do_not_hide(): void
+    {
+        $op = new Change('security_tightened', 'R13', Severity::Breaking, self::OP, self::OP, null, null);
+        $deprecated = new Change('newly_deprecated', 'R17', Severity::Compatible, self::OP, self::OP, null, null);
+        $result = (new CascadeFilter)->filter([$op, $deprecated, $this->change('R07', 'response.200.id')]);
+
+        $this->assertCount(3, $result);
+    }
+
     public function test_operation_removed_hides_everything_below(): void
     {
         $op = new Change('operation_removed', 'R01', Severity::Breaking, self::OP, self::OP, null, null);

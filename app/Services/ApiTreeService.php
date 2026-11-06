@@ -85,7 +85,7 @@ final class ApiTreeService
 
         $known = [];
 
-        foreach (array_keys($version->fingerprintsObject()->all()) as $location) {
+        foreach (array_keys($version->fingerprintsForDisplay()->all()) as $location) {
             for ($loc = (string) $location; $loc !== null && ! isset($known[$loc]); $loc = Location::parent($loc)) {
                 $known[$loc] = true;
             }
@@ -157,7 +157,7 @@ final class ApiTreeService
         $nodes = [];
         $children = [];
 
-        foreach ($version->fingerprintsObject()->all() as $location => $fp) {
+        foreach ($version->fingerprintsForDisplay()->all() as $location => $fp) {
             $location = (string) $location;
             $segments = Location::segments($location);
 

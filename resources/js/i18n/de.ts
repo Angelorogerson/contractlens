@@ -110,6 +110,36 @@ export const de = {
             sentence:
                 'Ein Statuscode einer weiterhin existierenden Operation entfällt.',
         },
+        R13: {
+            title: 'Authentifizierung verschärft',
+            sentence:
+                'Eine Operation verlangt neu eine Authentifizierung oder keine der bisherigen Alternativen reicht mehr aus; fällt nur ein Teil der Alternativen weg, ist das potenziell breaking.',
+        },
+        R14: {
+            title: 'Request-Einschränkung verschärft',
+            sentence:
+                'Für einen Parameter oder ein Request-Feld gilt eine engere oder neue Grenze (Länge, Anzahl, Wertebereich) oder ein neues bzw. geändertes pattern oder format.',
+        },
+        R15: {
+            title: 'Enum im Request neu',
+            sentence:
+                'Ein Parameter oder Request-Feld, das bisher jeden Wert annahm, erlaubt jetzt nur noch eine feste Werteliste.',
+        },
+        R16: {
+            title: 'JSON-Medientyp entfernt',
+            sentence:
+                'Ein Request-Body oder eine Response bot einen JSON-Medientyp an, den die neue Version nicht mehr anbietet.',
+        },
+        R17: {
+            title: 'Neu abgekündigt',
+            sentence:
+                'Eine Operation, ein Parameter oder ein Feld ist neu als deprecated markiert; das Urteil ändert sich nicht, Betroffene sehen es aber früh.',
+        },
+        R18: {
+            title: 'oneOf/anyOf-Variante geändert',
+            sentence:
+                'Eine Variante eines oneOf oder anyOf ist entfallen oder hat sich geändert; welche Variante ein Consumer nutzt, ist unbekannt.',
+        },
     },
     status: {
         version: {
@@ -536,11 +566,11 @@ export const de = {
                     text: 'Eine mit dem Consumer abgestimmte Änderung mit Begründung ausnehmen. Sie bleibt sichtbar, zählt aber in diesem Vergleich nicht mehr für das Urteil – im CI weiterhin schon.',
                 },
             },
-            rules_heading: 'Die 12 Regeln',
+            rules_heading: 'Die 18 Regeln',
             rules_lead:
-                'Bei R05, R08 und R12 hängt der Schweregrad vom Einzelfall ab, etwa ob ein Typ nur erweitert oder eingeengt wird.',
+                'Bei R05, R08, R12 und R13 hängt der Schweregrad vom Einzelfall ab, etwa ob ein Typ nur erweitert oder eingeengt wird. R17 ist nur ein Hinweis und ändert das Urteil nicht.',
             limits_heading: 'Grenzen',
-            limits: 'Nur interne $ref, kein Swagger 2.0 und keine OpenAPI 3.2. oneOf/anyOf gelten als „unbekannt“. Hinzufügungen werden nicht gemeldet. Nur JSON-Medientypen. Höchstens 2 MB je Datei.',
+            limits: 'Nur interne $ref, kein Swagger 2.0 und keine OpenAPI 3.2. oneOf/anyOf werden nur über ihre Varianten verglichen, nicht Feld für Feld. Hinzufügungen werden nicht gemeldet. Nur JSON-Medientypen. Höchstens 2 MB je Datei.',
         },
         comparison: {
             title: 'Vergleich',

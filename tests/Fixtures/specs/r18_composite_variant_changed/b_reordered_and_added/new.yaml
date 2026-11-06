@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info: { title: Fixture, version: '1' }
+paths:
+  /pet:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pet:
+                    oneOf:
+                      - { $ref: '#/components/schemas/Dog' }
+                      - { $ref: '#/components/schemas/Bird' }
+                      - { $ref: '#/components/schemas/Cat' }
+components:
+  schemas:
+    Cat: { type: object, properties: { meow: { type: boolean } } }
+    Dog: { type: object, properties: { bark: { type: boolean } } }
+    Bird: { type: object, properties: { tweet: { type: boolean } } }
