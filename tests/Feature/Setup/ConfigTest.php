@@ -29,6 +29,7 @@ class ConfigTest extends TestCase
     {
         $db = (string) config('database.connections.'.config('database.default').'.database');
 
-        $this->assertStringEndsWith('_test', $db);
+        // *_test oder eine parallele Test-DB wie *_test_c (siehe TestCase)
+        $this->assertMatchesRegularExpression('/_test(_[a-z0-9]+)?$/', $db);
     }
 }

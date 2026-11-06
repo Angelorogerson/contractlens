@@ -55,7 +55,9 @@ class SpecLoggingTest extends TestCase
 
     private function work(): void
     {
-        Artisan::call('queue:work', ['--stop-when-empty' => true]);
+        // --memory: im kompletten Lauf liegt der Testprozess über dem Standard (128 MB); der Worker
+        // würde sonst nach dem ersten Job anhalten und Folgejobs (Vergleich) liegen lassen.
+        Artisan::call('queue:work', ['--stop-when-empty' => true, '--memory' => 2048]);
     }
 
     public function test_marker_never_in_logs_or_failed_jobs(): void
