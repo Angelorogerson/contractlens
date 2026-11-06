@@ -76,9 +76,18 @@ export default function ApiShow({
             new URLSearchParams(window.location.search).get('consumer') ===
                 'new',
     );
-    const [tab, setTab] = useState<Tab>(
-        opensNewConsumer ? 'consumers' : 'versions',
-    );
+    // Ist der neueste Vergleich fertig und gehört er zur neuesten Version, öffnet die Seite direkt dort.
+    // Direkt nach einem Upload bleibt sie bei den Versionen, damit der Fortschritt sichtbar ist.
+    const [tab, setTab] = useState<Tab>(() => {
+        if (opensNewConsumer) {
+            return 'consumers';
+        }
+
+        return latestComparison?.status === 'done' &&
+            versions[0]?.comparison?.id === latestComparison.id
+            ? 'latest'
+            : 'versions';
+    });
     const [showConsumerForm, setShowConsumerForm] = useState(opensNewConsumer);
 
     const busy = versions.some(

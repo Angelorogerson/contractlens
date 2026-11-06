@@ -149,7 +149,7 @@ Ein unabhängiger, nur lesender Review-Agent hat den gesamten Diff geprüft (kei
 - **Dashboard-Text** präzisiert („betroffen (breaking oder potenziell)“), **Regel-Seite** um den Fall „ohne Consumer, nur potenziell“ ergänzt, Docblock-Position korrigiert, `aria-controls` zeigt nicht mehr ins Leere.
 - Aus dem Browser-Test: Nachberechnung der Consumer-Zahl für Alt-Vergleiche (schreibt nur diese Spalte – ein Bestandstest hatte gezeigt, dass ein komplettes Neubewerten das gespeicherte Urteil überschrieben hätte); 1-px-Scrollbalken im Tab-Balken entfernt.
 
-**Bewusst nicht übernommen:** Der Review meldete, dass die API-Seite nicht mehr direkt beim fertigen Ergebnis öffnet. Diese Änderung stammt nicht aus dieser Runde, sondern lag bereits als fremde, nicht committete Änderung im Arbeitsverzeichnis (`resources/js/pages/apis/show.tsx`) und wurde unverändert übernommen. Entscheidung offen (siehe Abschnitt 8).
+**Start-Tab der API-Seite:** Der Review meldete, dass die Seite nicht mehr direkt beim fertigen Ergebnis öffnet (fremde, nicht committete Änderung im Arbeitsverzeichnis). Auf deine Entscheidung hin wiederhergestellt: Ergebnis-Tab, wenn der neueste Vergleich fertig ist und zur neuesten Version gehört; `?consumer=new` hat Vorrang.
 
 ## 6. Tests
 
@@ -183,6 +183,5 @@ Browser (lokal, hell/dunkel, 375 px und Desktop): Dashboard-Zahl, CI-Snippet, Su
 
 ## 8. Offene Produktentscheidungen
 
-- **Start-Tab der API-Seite:** direkt beim fertigen Ergebnis öffnen (Stand nach der Stabilisierung) oder immer bei „Versionen“ (aktuelle, fremde Änderung)?
 - **Zurückgestellt:** Mehrfach-Akzeptieren (K15), Akzeptanzen in Folgevergleiche übernehmen (K16, hebt E-33/E-37 auf), 13. Regel für Enum-Einengung (K17), Löschen/Bearbeiten von APIs und Versionen (K18, Playbook §2.3).
 - **Scheduler:** Der Reaper läuft nur, wenn `php artisan schedule:work` (lokal) bzw. ein Cron für `schedule:run` aktiv ist; ohne ihn bleibt der manuelle Befehl.
