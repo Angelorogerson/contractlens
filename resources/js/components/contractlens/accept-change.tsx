@@ -26,7 +26,6 @@ import { t } from '@/i18n';
 import { DEFAULT_EXPIRY } from '@/lib/acceptance-expiry';
 import type { Expiry } from '@/lib/acceptance-expiry';
 import { accept, unaccept } from '@/routes/apis/changes';
-import type { Features } from '@/types/contractlens';
 
 type Target = { api: string; comparison: number; change: number };
 
@@ -52,8 +51,8 @@ export function AcceptChangeDialog({ target }: { target: Target }) {
     const [open, setOpen] = useState(false);
     // K16: mit Opt-in der API zusätzlich die Gültigkeit für Folgevergleiche und CI wählen
     const carry =
-        usePage<{ features?: Partial<Features> }>().props.features
-            ?.carryAcceptances === true;
+        usePage<{ carryAcceptances?: boolean }>().props.carryAcceptances ===
+        true;
     const form = useForm<{ reason: string; expiry: Expiry }>({
         reason: '',
         expiry: DEFAULT_EXPIRY,

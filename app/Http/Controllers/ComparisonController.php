@@ -79,8 +79,9 @@ class ComparisonController extends Controller
                 'accept' => (bool) config('contractlens.features.accept'),
                 'changelog' => (bool) config('contractlens.features.changelog'),
                 'aiNotes' => (bool) config('contractlens.features.ai_notes'),
-                'carryAcceptances' => $api->carriesAcceptances(),
             ],
+            // K16: eigener Prop (features bleibt unverändert) – Opt-in „Akzeptanzen übernehmen“ aktiv
+            'carryAcceptances' => $api->carriesAcceptances(),
         ];
     }
 }

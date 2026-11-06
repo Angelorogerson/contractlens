@@ -216,7 +216,7 @@ class CarriedAcceptanceTest extends TestCase
         // Diff-Ansicht kennzeichnet übernommene Akzeptanzen
         $this->actingAs($this->user)->get(route('apis.comparisons.show', [$this->api, $follow]))->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('features.carryAcceptances', true)
+                ->where('carryAcceptances', true)
                 ->where('changes', fn ($changes) => collect($changes)->where('code', 'R03')->first()['accepted_carried'] === true
                     && collect($changes)->where('code', 'R07')->first()['accepted_carried'] === false));
     }

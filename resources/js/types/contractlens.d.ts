@@ -114,8 +114,6 @@ export type Features = {
     accept: boolean;
     changelog: boolean;
     aiNotes: boolean;
-    /** K16: Opt-in der API „Akzeptanzen übernehmen“ (nur mit Modul accept) */
-    carryAcceptances?: boolean;
 };
 
 /** K16: aktive Signatur-Akzeptanz einer API (Liste auf der API-Seite). */
