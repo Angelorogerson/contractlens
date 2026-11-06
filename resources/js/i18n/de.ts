@@ -581,6 +581,46 @@ export const de = {
                     'Lade zuerst eine Version hoch, um die Nutzung auszuwählen.',
             },
         },
+        // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen
+        acceptances: {
+            opt_in: {
+                label: 'Akzeptanzen in Folgevergleiche und CI übernehmen',
+                help: 'Aus (Standard): Eine Akzeptanz gilt nur im Vergleich, in dem sie gesetzt wurde, und der CI-Check zählt jede Änderung als offen. An: Eine akzeptierte Änderung gilt in allen Vergleichen dieser API und im CI-Check als akzeptiert, solange Regel, Ort und Vorher/Nachher gleich bleiben – bis sie abläuft oder du sie widerrufst.',
+            },
+            heading: 'Übernommene Akzeptanzen',
+            description:
+                'Diese Akzeptanzen werden in Folgevergleiche und den CI-Check übernommen.',
+            inactive:
+                'Die Übernahme ist ausgeschaltet – diese Akzeptanzen wirken derzeit nicht.',
+            empty: 'Keine aktiven Akzeptanzen. Akzeptiere eine Änderung in einem Vergleich, damit sie hier erscheint.',
+            caption: 'Aktive übernommene Akzeptanzen',
+            change: 'Änderung',
+            reason: 'Begründung',
+            valid: 'Gültig',
+            carried: 'Übernommen',
+            actions: 'Aktionen',
+            until: 'bis :date',
+            never: 'ohne Ablauf',
+            carried_count: 'in :count Vergleichen',
+            revoke: 'Widerrufen',
+            revoke_label: '(Akzeptanz für :location)',
+            revoke_title: 'Übernommene Akzeptanz widerrufen?',
+            revoke_text:
+                'Die Akzeptanz gilt danach weder in weiteren Vergleichen noch im CI-Check. Übernommene Akzeptanzen werden wieder offen und die Urteile neu berechnet. Die direkte Akzeptanz im ursprünglichen Vergleich bleibt bestehen.',
+            badge: 'Übernommen',
+            badge_hint: 'Übernommen aus früherem Vergleich',
+            badge_until: 'Übernommen aus früherem Vergleich, gültig bis :date',
+            badge_never: 'Übernommen aus früherem Vergleich, ohne Ablauf',
+            expiry_label: 'Gültigkeit für Folgevergleiche und CI',
+            expiry_30: '30 Tage',
+            expiry_90: '90 Tage',
+            expiry_never: 'ohne Ablauf',
+            accept_description:
+                'Akzeptiert heißt: mit dem betroffenen Consumer abgestimmt. Weil die Übernahme für diese API eingeschaltet ist, gilt die Akzeptanz auch in Folgevergleichen und im CI-Check, solange die Änderung gleich bleibt.',
+            unaccept_carried: 'Übernahme widerrufen',
+            unaccept_carried_text:
+                'Diese Akzeptanz stammt aus einem früheren Vergleich. Widerrufst du sie, gilt sie in keinem Vergleich dieser API und nicht mehr im CI-Check. Die direkte Akzeptanz im ursprünglichen Vergleich bleibt bestehen.',
+        },
     },
     poll: {
         stalled:

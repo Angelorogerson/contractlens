@@ -3,6 +3,7 @@ import { Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
+import { CarriedAcceptancesPanel } from '@/components/contractlens/carried-acceptances';
 import { CiSnippet } from '@/components/contractlens/ci-snippet';
 import { EmptyState } from '@/components/contractlens/empty-state';
 import { PollStatusHint } from '@/components/contractlens/poll-status-hint';
@@ -25,6 +26,7 @@ import {
 } from '@/routes/apis/consumers';
 import { create as versionCreate } from '@/routes/apis/versions';
 import type {
+    CarriedAcceptanceItem,
     ComparisonSummary,
     ConsumerItem,
     VersionItem,
@@ -35,6 +37,8 @@ type Api = {
     slug: string;
     description: string | null;
     ai_opt_in: boolean;
+    /** K16: Opt-in „Akzeptanzen übernehmen“ */
+    carry_acceptances?: boolean;
 };
 
 type Props = {
@@ -45,8 +49,10 @@ type Props = {
         | (ComparisonSummary & { base_label: string; target_label: string })
         | null;
     pendingSince: string | null;
-    features: { aiNotes: boolean };
+    features: { aiNotes: boolean; accept?: boolean };
     ciUrl: string | null;
+    /** K16: aktive Signatur-Akzeptanzen */
+    carriedAcceptances?: CarriedAcceptanceItem[];
 };
 
 type Tab = 'versions' | 'consumers' | 'latest';
@@ -68,6 +74,7 @@ export default function ApiShow({
     pendingSince,
     features,
     ciUrl,
+    carriedAcceptances = [],
 }: Props) {
     // F12: ?consumer=new (z. B. aus der leeren Impact-Matrix) öffnet Consumer-Tab und Formular
     const [opensNewConsumer] = useState(
@@ -138,6 +145,15 @@ export default function ApiShow({
                 {showConsumerForm && <ConsumerForm slug={api.slug} />}
 
                 {features.aiNotes && <AiOptIn api={api} />}
+                {features.accept && (
+                    <CarriedAcceptancesPanel
+                        api={{
+                            slug: api.slug,
+                            carry_acceptances: api.carry_acceptances === true,
+                        }}
+                        items={carriedAcceptances}
+                    />
+                )}
 
                 <WorkerHint pendingSince={pendingSince} />
                 <PollStatusHint state={poll.state} onRetry={poll.retry} />
