@@ -10,6 +10,7 @@ use App\Enums\ComparisonStatus;
 use App\Enums\VersionStatus;
 use App\Models\ApiVersion;
 use App\Models\Comparison;
+use App\Services\ApiTreeService;
 use App\Services\SpecAnalysisService;
 use App\Services\SpecLog;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -83,6 +84,9 @@ class AnalyzeVersionJob implements ShouldQueue
             'fingerprint_count' => $result->fingerprints->count(),
             'outcome' => 'ok',
         ]);
+
+        // OP-5: Baum-Index gleich vorwärmen, damit schon der erste Aufruf von consumers.edit schnell ist
+        rescue(fn () => app(ApiTreeService::class)->warm($version));
 
         // E-48: Basis ist die neueste vorherige geparste Version derselben API
         $base = ApiVersion::query()
