@@ -704,7 +704,7 @@ export const de = {
                     'Die Liste hat :count Einträge, erlaubt sind höchstens :max.',
                 empty: 'Die Liste ist leer.',
                 error: 'Die Liste konnte nicht aufgelöst werden. Bitte versuche es gleich noch einmal.',
-                result: ':count Einträge in die Auswahl übernommen (Version :label) – mit „Speichern“ bestätigen.',
+                result: 'In die Auswahl übernommen: :count (Version :label) – mit „Speichern“ bestätigen.',
                 result_none:
                     'Keine Zeile passt zu Version :label. Die Auswahl ist unverändert.',
                 unknown: 'Nicht in Version :label gefunden (nicht übernommen):',
@@ -729,7 +729,7 @@ export const de = {
             stale: {
                 never: 'Nutzung nie bestätigt',
                 days: 'Nutzung seit :days Tagen nicht bestätigt',
-                hint: 'Die Nutzung dieser Consumer wurde seit mindestens :days Tagen nicht bestätigt. Das Urteil verlässt sich darauf – prüfe, ob sie noch stimmt:',
+                hint: 'Die Nutzung dieser Consumer wurde in den letzten :days Tagen nicht bestätigt. Das Urteil verlässt sich darauf – prüfe, ob sie noch stimmt:',
                 item_never: ':name (nie bestätigt)',
                 item_days: ':name (vor :days Tagen)',
             },

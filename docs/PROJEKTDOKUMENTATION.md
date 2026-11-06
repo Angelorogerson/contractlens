@@ -88,18 +88,18 @@ Ebenfalls **bewusst ausgeschlossen** (Playbook §2.3 und `docs/features-2026-11.
 
 ### 4.1 MVP (immer aktiv)
 
-| Bereich      | Funktion                                                                                                                                                                          |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Konto        | Registrieren, Anmelden, Passwort zurücksetzen, 2FA (TOTP), Passkeys, Profil, Passwort ändern, Darstellung (hell/dunkel/System), **Konto-Export** (JSON) und **Konto-Löschung**    |
-| APIs         | API anlegen (Name, Beschreibung), Dashboard aller eigenen APIs mit letztem Urteil                                                                                                 |
-| Versionen    | Upload als Datei (Drag & Drop oder Auswahl) oder als eingefügter Text; Beispiel-Spezifikation „Order Service“ v1/v2 per Klick einfügbar; verständliche Fehler mit Zeile bzw. Pfad |
-| Analyse      | Parsen, Grenzen prüfen, Minimalvalidierung, Normalisierung inkl. interner `$ref` (mit Zyklenschutz), `allOf`-Zusammenführung                                                      |
-| Vergleich    | Diff-Engine mit 18 Regeln und Kaskadenfilter, automatischer Vergleich mit der Vorversion, Fortschrittsanzeige, erneutes Starten fehlgeschlagener Vergleiche                       |
-| Diff-Ansicht | Urteil mit Erklärung, Filter nach Schweregrad, Consumer, Regel und Suchtext (in der URL teilbar), Gruppierung nach Schweregrad, Vorher/Nachher                                    |
-| Consumer     | Anlegen, Bearbeiten, Löschen; Nutzung im Baum mit Tastatur und Suche (`/`); Nutzung von anderem Consumer übernehmen; verwaiste Nutzungen erkennen                                 |
-| Impact       | Impact-Matrix (ab 768 px Tabelle, darunter Liste), Kurzinfo je Consumer zum Kopieren                                                                                              |
-| Hilfe        | Öffentliche Seite „Regeln & Begriffe“ (`/regeln`), Landingpage mit Ablauf und Grenzen                                                                                             |
-| Demo         | Demo-Login mit vorbereiteten Daten (nur lokal/e2e)                                                                                                                                |
+| Bereich      | Funktion                                                                                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Konto        | Registrieren, Anmelden, Passwort zurücksetzen, 2FA (TOTP), Passkeys, Profil, Passwort ändern, Darstellung (hell/dunkel/System), **Konto-Export** (JSON) und **Konto-Löschung**                                                             |
+| APIs         | API anlegen (Name, Beschreibung), Dashboard aller eigenen APIs mit letztem Urteil                                                                                                                                                          |
+| Versionen    | Upload als Datei (Drag & Drop oder Auswahl) oder als eingefügter Text; Beispiel-Spezifikation „Order Service“ v1/v2 per Klick einfügbar; verständliche Fehler mit Zeile bzw. Pfad                                                          |
+| Analyse      | Parsen, Grenzen prüfen, Minimalvalidierung, Normalisierung inkl. interner `$ref` (mit Zyklenschutz), `allOf`-Zusammenführung                                                                                                               |
+| Vergleich    | Diff-Engine mit 18 Regeln und Kaskadenfilter, automatischer Vergleich mit der Vorversion, Fortschrittsanzeige, erneutes Starten fehlgeschlagener Vergleiche                                                                                |
+| Diff-Ansicht | Urteil mit Erklärung, Filter nach Schweregrad, Consumer, Regel und Suchtext (in der URL teilbar), Gruppierung nach Schweregrad, Vorher/Nachher                                                                                             |
+| Consumer     | Anlegen, Bearbeiten, Löschen; Nutzung im Baum mit Tastatur und Suche (`/`); Nutzung von anderem Consumer übernehmen; verwaiste Nutzungen erkennen; Nutzung als Liste importieren/exportieren und bestätigen, Hinweis auf veraltete Nutzung |
+| Impact       | Impact-Matrix (ab 768 px Tabelle, darunter Liste), Kurzinfo je Consumer zum Kopieren                                                                                                                                                       |
+| Hilfe        | Öffentliche Seite „Regeln & Begriffe“ (`/regeln`), Landingpage mit Ablauf und Grenzen                                                                                                                                                      |
+| Demo         | Demo-Login mit vorbereiteten Daten (nur lokal/e2e)                                                                                                                                                                                         |
 
 ### 4.2 Zusatzmodule (Schalter in `config/contractlens.php` → `features`)
 
@@ -163,7 +163,10 @@ Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der
 1. „Consumer anlegen“ (Name, optionale Kontaktnotiz) → Weiterleitung zur Bearbeiten-Seite.
 2. Im Baum Operationen oder Felder anhaken. Mit der Tastatur: Pfeile, Pos1/Ende, Leertaste zum Auswählen, Enter zum Aufklappen. Alternativ mit `/` suchen. Ein angehakter Oberbegriff schließt seine Kinder ein. Große Ebenen erscheinen seitenweise (200 Einträge); „Mehr laden“ am Ende der Ebene holt die nächste Seite (per Tab erreichbar, Ergebnis wird angesagt).
 3. Optional „Nutzung übernehmen von …“ (anderer Consumer derselben API).
-4. _Speichern_ → alle Urteile der API werden neu berechnet → „Zur Impact-Matrix“.
+4. Optional **„Als Liste importieren“** (F8): eine Location pro Zeile einfügen (Anzeigeformat mit `›` oder `>`, Platzhalternamen wie `{orderId}` erlaubt, `#`-Kommentare und Leerzeilen werden ignoriert, höchstens 500 Einträge), Modus „hinzufügen“ oder „ersetzen“. Der Server löst die Liste gegen die Version auf, die der Baum zeigt (`POST …/consumers/{id}/usage/resolve`): Bekannte Einträge landen in der Formularauswahl, unbekannte und ungültige werden mit Zeilennummer gemeldet. Gespeichert wird erst mit _Speichern_.
+5. _Speichern_ → alle Urteile der API werden neu berechnet → „Zur Impact-Matrix“. Speichern setzt außerdem `usage_confirmed_at`.
+6. **„Als Liste exportieren“** (F8): gespeicherte Nutzung als Text zum Kopieren oder als `.txt` (`GET …/usage/export`) – zum Abstimmen mit dem Consumer-Team.
+7. **„Nutzung unverändert bestätigen“** (F9, `POST …/usage/confirm`): setzt nur den Bestätigungszeitpunkt. Ist eine erfasste Nutzung nie oder länger als `contractlens.consumer.usage_stale_days` (90) Tage nicht bestätigt, zeigen Consumer-Tabelle sowie Diff- und Impact-Seite einen Hinweis. Das Urteil selbst ändert sich dadurch nicht.
 
 ### UC-3: Release prüfen
 
@@ -530,27 +533,28 @@ Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurückne
 
 ### 13.1 Web (`routes/web.php`, Sitzung + CSRF)
 
-| Methode             | Pfad                                                      | Controller                      | Schutz                                   |
-| ------------------- | --------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
-| GET                 | `/`                                                       | Closure → `welcome`             | öffentlich                               |
-| GET                 | `/regeln`                                                 | Closure → `rules`               | öffentlich                               |
-| POST                | `/demo-login`                                             | `DemoLoginController`           | Gast, 10/min, nur wenn aktiviert         |
-| GET                 | `/dashboard`                                              | `DashboardController@index`     | auth                                     |
-| GET/POST            | `/apis/create`, `/apis`                                   | `ApiController`                 | auth                                     |
-| GET                 | `/apis/{slug}`                                            | `ApiController@show`            | `can:view`                               |
-| PATCH               | `/apis/{slug}/ai-opt-in`                                  | `ApiController@updateAiOptIn`   | `feature:ai_notes`, `can:update`         |
-| GET/POST            | `/apis/{slug}/versions/create`, `/apis/{slug}/versions`   | `VersionController`             | `can:update`, Upload 10/min              |
-| GET                 | `/apis/{slug}/comparisons/{id}`                           | `ComparisonController@show`     | `can:view`                               |
-| POST                | `…/comparisons/{id}/retry`                                | `ComparisonRetryController`     | `can:update`, 10/min                     |
-| GET                 | `…/comparisons/{id}/impact`                               | `ImpactController@show`         | `can:view`                               |
-| GET                 | `…/comparisons/{id}/changelog`                            | `ChangelogController`           | `feature:changelog`, `can:view`          |
-| POST/DELETE         | `…/changes/{change}/accept`                               | `ChangeAcceptanceController`    | `feature:accept`, `can:update`           |
-| POST                | `…/consumers/{consumer}/migration-note`                   | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
-| POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                                 | `ConsumerController`            | `can:update`                             |
-| GET                 | `/apis/{slug}/tree?parent=…&offset=…&limit=…` bzw. `?q=…` | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
-| GET                 | `/status`, `/status.json`                                 | `SystemStatusController`        | auth; JSON 60/min, 503 bei `error`       |
-| PATCH               | `/apis/{slug}/carry-acceptances`                          | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
-| DELETE              | `/apis/{slug}/acceptances/{acceptance}`                   | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
+| Methode             | Pfad                                                                        | Controller                      | Schutz                                   |
+| ------------------- | --------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
+| GET                 | `/`                                                                         | Closure → `welcome`             | öffentlich                               |
+| GET                 | `/regeln`                                                                   | Closure → `rules`               | öffentlich                               |
+| POST                | `/demo-login`                                                               | `DemoLoginController`           | Gast, 10/min, nur wenn aktiviert         |
+| GET                 | `/dashboard`                                                                | `DashboardController@index`     | auth                                     |
+| GET/POST            | `/apis/create`, `/apis`                                                     | `ApiController`                 | auth                                     |
+| GET                 | `/apis/{slug}`                                                              | `ApiController@show`            | `can:view`                               |
+| PATCH               | `/apis/{slug}/ai-opt-in`                                                    | `ApiController@updateAiOptIn`   | `feature:ai_notes`, `can:update`         |
+| GET/POST            | `/apis/{slug}/versions/create`, `/apis/{slug}/versions`                     | `VersionController`             | `can:update`, Upload 10/min              |
+| GET                 | `/apis/{slug}/comparisons/{id}`                                             | `ComparisonController@show`     | `can:view`                               |
+| POST                | `…/comparisons/{id}/retry`                                                  | `ComparisonRetryController`     | `can:update`, 10/min                     |
+| GET                 | `…/comparisons/{id}/impact`                                                 | `ImpactController@show`         | `can:view`                               |
+| GET                 | `…/comparisons/{id}/changelog`                                              | `ChangelogController`           | `feature:changelog`, `can:view`          |
+| POST/DELETE         | `…/changes/{change}/accept`                                                 | `ChangeAcceptanceController`    | `feature:accept`, `can:update`           |
+| POST                | `…/consumers/{consumer}/migration-note`                                     | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
+| POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                                                   | `ConsumerController`            | `can:update`                             |
+| GET                 | `/apis/{slug}/tree?parent=…&offset=…&limit=…` bzw. `?q=…`                   | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
+| POST/GET/POST       | `…/consumers/{consumer}/usage/resolve`, `…/usage/export`, `…/usage/confirm` | `ConsumerUsageListController`   | `can:update`, 30/60/30 je min            |
+| GET                 | `/status`, `/status.json`                                                   | `SystemStatusController`        | auth; JSON 60/min, 503 bei `error`       |
+| PATCH               | `/apis/{slug}/carry-acceptances`                                            | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
+| DELETE              | `/apis/{slug}/acceptances/{acceptance}`                                     | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
 
 Alle `/apis/{slug}/…`-Routen nutzen **gescopte Route-Bindings**: Ein Vergleich, Consumer, eine Änderung oder eine Signatur-Akzeptanz (`Api::acceptances()`) wird nur innerhalb der eigenen API gefunden.
 
