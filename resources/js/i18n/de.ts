@@ -581,6 +581,51 @@ export const de = {
                     'Lade zuerst eine Version hoch, um die Nutzung auszuwählen.',
             },
         },
+        // F8/F9: Nutzung als Liste importieren/exportieren, bestätigen und Verfall anzeigen
+        usage_list: {
+            import: {
+                heading: 'Als Liste importieren',
+                hint: 'Eine Location pro Zeile, z. B. „GET /orders/{orderId} › response.200.items[].price“. Statt „›“ geht auch „>“. Leere Zeilen und Zeilen mit # werden ignoriert. Höchstens :max Einträge.',
+                label: 'Liste der genutzten Locations',
+                mode: 'Übernahme',
+                mode_add: 'zur Auswahl hinzufügen',
+                mode_replace: 'Auswahl ersetzen',
+                submit: 'Liste auflösen',
+                submitting: 'Wird aufgelöst …',
+                too_many:
+                    'Die Liste hat :count Einträge, erlaubt sind höchstens :max.',
+                empty: 'Die Liste ist leer.',
+                error: 'Die Liste konnte nicht aufgelöst werden. Bitte versuche es gleich noch einmal.',
+                result: ':count Einträge in die Auswahl übernommen (Version :label) – mit „Speichern“ bestätigen.',
+                result_none:
+                    'Keine Zeile passt zu Version :label. Die Auswahl ist unverändert.',
+                unknown: 'Nicht in Version :label gefunden (nicht übernommen):',
+                invalid: 'Kein gültiges Location-Format (nicht übernommen):',
+                line: 'Zeile :line',
+            },
+            export: {
+                heading: 'Als Liste exportieren',
+                hint: 'Gespeicherte Nutzung im Anzeigeformat, eine Location pro Zeile – zum Weitergeben an das Consumer-Team.',
+                label: 'Gespeicherte Nutzung als Text',
+                empty: 'Noch keine Nutzung gespeichert.',
+                download: 'Als .txt herunterladen',
+            },
+            confirm: {
+                button: 'Nutzung unverändert bestätigen',
+                never: 'Die Nutzung wurde noch nie bestätigt.',
+                at: 'Zuletzt bestätigt vor :days Tagen.',
+                today: 'Heute bestätigt.',
+                stale_hint:
+                    'Prüfe mit dem Consumer-Team, ob die Nutzung noch stimmt, und bestätige sie oder passe sie an.',
+            },
+            stale: {
+                never: 'Nutzung nie bestätigt',
+                days: 'Nutzung seit :days Tagen nicht bestätigt',
+                hint: 'Die Nutzung dieser Consumer wurde seit mindestens :days Tagen nicht bestätigt. Das Urteil verlässt sich darauf – prüfe, ob sie noch stimmt:',
+                item_never: ':name (nie bestätigt)',
+                item_days: ':name (vor :days Tagen)',
+            },
+        },
     },
     poll: {
         stalled:

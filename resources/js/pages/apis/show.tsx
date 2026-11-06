@@ -354,6 +354,25 @@ function ConsumerTable({
                                 ) : (
                                     consumer.usage_count
                                 )}
+                                {consumer.usage_count > 0 &&
+                                    consumer.usage_confirmation?.stale && (
+                                        // F9: veraltete Nutzung (nur Hinweis, das Urteil bleibt unverändert)
+                                        <span className="ml-2 inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                                            {consumer.usage_confirmation
+                                                .age_days === null
+                                                ? t(
+                                                      'pages.usage_list.stale.never',
+                                                  )
+                                                : t(
+                                                      'pages.usage_list.stale.days',
+                                                      {
+                                                          days: consumer
+                                                              .usage_confirmation
+                                                              .age_days,
+                                                      },
+                                                  )}
+                                        </span>
+                                    )}
                             </td>
                             <td className="p-2 text-right">
                                 <Link
