@@ -28,7 +28,7 @@ Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslis
 
 - O-01/O-02: CI-Tokens je API und CI-Endpunkt `POST /api/ci/{slug}/check` mit JSON-Urteil
 - O-03: Changelog-Export als Markdown
-- O-04: Änderungen mit Begründung akzeptieren (nur für diesen Vergleich)
+- O-04: Änderungen mit Begründung akzeptieren (standardmäßig nur für diesen Vergleich; per Opt-in je API auch in Folgevergleichen und CI, siehe unten)
 - O-05: Migrationshinweis je Consumer mit lokalem Fake-Generator, Validierung und Fallback; Opt-in pro API
 - O-06: optionaler Ollama-Adapter (lokales Modell) – nur mit gefälschten HTTP-Antworten getestet, ein Lauf mit echtem Modell steht noch aus
 - O-07: Kontraste in hellem und dunklem Modus geprüft
@@ -92,6 +92,8 @@ Randfälle und Fixture-Ordner: [docs/rules.md](docs/rules.md).
 - **prüfen:** breaking ohne registrierten Betroffenen, oder eine potenzielle Änderung trifft einen Consumer (ohne Consumer: jede potenzielle Änderung)
 - **freigeben:** sonst
 
+**Akzeptanzen übernehmen (Opt-in je API, Standard aus):** Ohne Opt-in gilt eine Akzeptanz nur in ihrem Vergleich, und der CI-Check zählt jede Änderung als offen (Entscheidungen E-33/E-37). Mit dem Schalter „Akzeptanzen in Folgevergleiche und CI übernehmen“ auf der API-Seite legt jedes Akzeptieren zusätzlich eine **Signatur-Akzeptanz** an: sha256 über kanonisches JSON aus Regelcode, Ort, vorher und nachher. Gültigkeit wählbar (30 Tage, 90 Tage – Standard – oder ohne Ablauf). Bei jeder Urteilsberechnung (neuer Vergleich, Neubewertung) gelten offene Änderungen mit aktiver Signatur als akzeptiert und werden als „übernommen aus früherem Vergleich“ gekennzeichnet, auch im Changelog. Direkt gesetzte Akzeptanzen werden nie überschrieben. Zurücknehmen oder Widerrufen (Liste auf der API-Seite) öffnet übernommene Akzeptanzen wieder; abgelaufene werden beim nächsten Aufruf der API-, Vergleichs- oder Dashboard-Seite wieder geöffnet. E-33 und E-37 sind **nur bei eingeschaltetem Opt-in** aufgehoben.
+
 ## Grenzen
 
 - nur interne `$ref`; kein Swagger 2.0 und keine OpenAPI 3.2 (werden mit Meldung abgelehnt)
@@ -150,6 +152,8 @@ Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Sche
 **Ablauf und Rotation:** Ein abgelaufenes Token erhält **dieselbe** Antwort wie ein falsches oder widerrufenes (401 `invalid_token`); der CI-Vertrag ändert sich dadurch nicht. Die Tokens-Seite zeigt das Ablaufdatum, warnt ab 14 Tagen Restlaufzeit und markiert abgelaufene Tokens. **Rotieren** erzeugt ein neues Token mit gleichem Namen, gleicher API und gleicher Laufzeit (Klartext einmalig sichtbar); das alte gilt noch 24 Stunden, damit du das Secret in der Pipeline austauschen kannst. Läuft das alte ohnehin früher ab, bleibt das frühere Datum. Tokens von vor der Ablauf-Funktion bleiben unbefristet.
 
 **Systemstatus:** Unter `/status` (Sidebar unten) siehst du, wann Queue-Worker und Scheduler zuletzt aktiv waren, wie viele Jobs warten und wie viele fehlgeschlagen sind (nur die Anzahl). `GET /status.json` liefert dasselbe für ein Monitoring (angemeldet, HTTP 503 bei Status `error`).
+
+Jede Änderung trägt `accepted` (bool), `counts.accepted` zählt die akzeptierten. Ohne Opt-in der API ist `accepted` immer `false`. Mit Opt-in zählen Änderungen mit aktiver Signatur-Akzeptanz als akzeptiert: Sie fließen nicht in `verdict`, `counts.breaking/potential/compatible/breaking_affecting` und `affected_consumers` ein. Damit stimmen App und Pipeline überein.
 
 ## KI-Hinweis
 

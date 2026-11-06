@@ -16,6 +16,8 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        // K16: abgelaufene übernommene Akzeptanzen wieder öffnen, damit die Karten aktuelle Urteile zeigen
+        $verdicts->refreshExpiredCarries(array_values($user->apis()->where('carry_acceptances', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()));
 
         // eager mit latestOfMany: keine N+1-Abfragen
         $apis = $user->apis()

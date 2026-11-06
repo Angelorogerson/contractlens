@@ -69,6 +69,10 @@ export type ChangeItem = {
     after: JsonObject | null;
     accepted_at: string | null;
     accepted_reason: string | null;
+    /** K16: Akzeptanz aus früherem Vergleich übernommen (Signatur-Akzeptanz der API) */
+    accepted_carried?: boolean;
+    /** K16: Ablauf der übernommenen Akzeptanz; null = ohne Ablauf */
+    carried_expires_at?: string | null;
     affected_consumer_ids: number[];
 };
 
@@ -116,4 +120,15 @@ export type Features = {
     accept: boolean;
     changelog: boolean;
     aiNotes: boolean;
+};
+
+/** K16: aktive Signatur-Akzeptanz einer API (Liste auf der API-Seite). */
+export type CarriedAcceptanceItem = {
+    id: number;
+    code: string;
+    display_location: string;
+    reason: string;
+    accepted_at: string | null;
+    expires_at: string | null;
+    carried_count: number;
 };

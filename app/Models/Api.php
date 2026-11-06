@@ -19,10 +19,11 @@ use Illuminate\Support\Str;
  * @property string $slug
  * @property string|null $description
  * @property bool $ai_opt_in
+ * @property bool $carry_acceptances
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'description', 'ai_opt_in'])]
+#[Fillable(['name', 'description', 'ai_opt_in', 'carry_acceptances'])]
 class Api extends Model
 {
     /** @use HasFactory<ApiFactory> */
@@ -33,7 +34,7 @@ class Api extends Model
      */
     protected function casts(): array
     {
-        return ['ai_opt_in' => 'boolean'];
+        return ['ai_opt_in' => 'boolean', 'carry_acceptances' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -120,6 +121,24 @@ class Api extends Model
     public function ciTokens(): HasMany
     {
         return $this->hasMany(CiToken::class);
+    }
+
+    /**
+     * K16: Signatur-Akzeptanzen (Name passend zum gescopten Binding {acceptance}).
+     *
+     * @return HasMany<ChangeAcceptance, $this>
+     */
+    public function acceptances(): HasMany
+    {
+        return $this->hasMany(ChangeAcceptance::class);
+    }
+
+    /**
+     * K16: Übernahme nur mit Opt-in der API und eingeschaltetem Modul `accept`.
+     */
+    public function carriesAcceptances(): bool
+    {
+        return $this->carry_acceptances && (bool) config('contractlens.features.accept');
     }
 
     /**

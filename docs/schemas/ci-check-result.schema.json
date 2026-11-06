@@ -1,6 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "ContractLensCiCheckResult",
+    "description": "Antwort des CI-Checks. verdict: block = mindestens eine offene breaking-Änderung trifft einen Consumer (oder es gibt keine Consumer); review = offene breaking-Änderung ohne Betroffenen oder offene potenzielle Änderung mit Betroffenen; pass = sonst. Offen heißt: nicht akzeptiert. Ohne Opt-in der API (apis.carry_acceptances) sind alle Änderungen offen (accepted = false). Mit Opt-in zählen Änderungen mit aktiver, nicht abgelaufener Signatur-Akzeptanz als akzeptiert und gehen weder in verdict noch in counts.breaking/potential/compatible noch in affected_consumers ein.",
     "type": "object",
     "required": [
         "verdict",
@@ -40,7 +41,11 @@
                 "breaking": { "type": "integer" },
                 "potential": { "type": "integer" },
                 "compatible": { "type": "integer" },
-                "breaking_affecting": { "type": "integer" }
+                "breaking_affecting": { "type": "integer" },
+                "accepted": {
+                    "type": "integer",
+                    "description": "Zahl der Änderungen, die über eine übernommene Akzeptanz als akzeptiert gelten (ohne Opt-in immer 0). breaking, potential und compatible zählen nur offene Änderungen."
+                }
             }
         },
         "changes": {
@@ -68,6 +73,10 @@
                     "display_location": { "type": "string" },
                     "before": { "type": ["object", "null"] },
                     "after": { "type": ["object", "null"] },
+                    "accepted": {
+                        "type": "boolean",
+                        "description": "true, wenn die Änderung über eine aktive Signatur-Akzeptanz der API als akzeptiert gilt (nur mit Opt-in)."
+                    },
                     "affected_consumers": {
                         "type": "array",
                         "items": { "type": "string" }

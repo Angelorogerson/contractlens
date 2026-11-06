@@ -17,6 +17,11 @@ return [
         'requested' => 'Migrationshinweis wird erzeugt …',
         'opt_in_saved' => 'Einstellung gespeichert.',
     ],
+    'acceptance' => [
+        'carried_reason' => '[übernommen] :reason',
+        'opt_in_saved' => 'Einstellung gespeichert.',
+        'revoked' => 'Übernommene Akzeptanz widerrufen.',
+    ],
     'change' => [
         'already_accepted' => 'Diese Änderung ist bereits akzeptiert.',
     ],

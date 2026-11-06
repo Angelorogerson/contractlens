@@ -36,6 +36,10 @@ class ComparisonController extends Controller
     public static function pageProps(Api $api, Comparison $comparison, ComparisonVerdictService $verdicts): array
     {
         $comparison->loadMissing(['base', 'target']);
+        // K16: abgelaufene übernommene Akzeptanzen vor der Anzeige wieder öffnen (kein Scheduler nötig)
+        if ($verdicts->refreshExpiredCarries([$api->id]) > 0) {
+            $comparison->refresh();
+        }
         ['result' => $result, 'matrix' => $matrix, 'changes' => $changes] = $verdicts->evaluate($comparison);
         $done = $comparison->status === ComparisonStatus::Done;
 
@@ -63,6 +67,9 @@ class ComparisonController extends Controller
                 'after' => $c->after,
                 'accepted_at' => $c->accepted_at?->toIso8601String(),
                 'accepted_reason' => $c->accepted_reason,
+                // K16: aus früherem Vergleich übernommen (Signatur-Akzeptanz der API)
+                'accepted_carried' => $c->isCarried(),
+                'carried_expires_at' => $c->carriedAcceptance?->expires_at?->toIso8601String(),
                 'affected_consumer_ids' => $matrix->affectedConsumers($i),
             ])->values()->all(),
             // F5: usage_count, damit Consumer ohne erfasste Nutzung sichtbar werden
@@ -76,6 +83,8 @@ class ComparisonController extends Controller
                 'changelog' => (bool) config('contractlens.features.changelog'),
                 'aiNotes' => (bool) config('contractlens.features.ai_notes'),
             ],
+            // K16: eigener Prop (features bleibt unverändert) – Opt-in „Akzeptanzen übernehmen“ aktiv
+            'carryAcceptances' => $api->carriesAcceptances(),
         ];
     }
 }

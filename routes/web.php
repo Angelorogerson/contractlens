@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ApiTreeController;
+use App\Http\Controllers\CarriedAcceptanceController;
 use App\Http\Controllers\ChangeAcceptanceController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ComparisonController;
@@ -90,6 +91,12 @@ Route::middleware('auth')->scopeBindings()->group(function () {
         ->name('apis.consumers.usage.download')->middleware(['can:update,api', 'throttle:60,1,usage-download']);
     Route::post('apis/{api:slug}/consumers/{consumer}/usage/confirm', [ConsumerUsageListController::class, 'confirm'])
         ->name('apis.consumers.usage.confirm')->middleware(['can:update,api', 'throttle:30,1,usage-confirm']);
+    // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen (Opt-in je API, Modul `accept`).
+    // {acceptance} ist über Api::acceptances() gescopt – fremde oder unbekannte IDs ergeben 404.
+    Route::patch('apis/{api:slug}/carry-acceptances', [CarriedAcceptanceController::class, 'update'])
+        ->name('apis.carry-acceptances')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
+    Route::delete('apis/{api:slug}/acceptances/{acceptance}', [CarriedAcceptanceController::class, 'destroy'])
+        ->name('apis.acceptances.destroy')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
 });
 
 // Funktion 10: Systemstatus (Worker, Scheduler, Warteschlange) als Seite und als JSON-Healthcheck.

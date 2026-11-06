@@ -7,6 +7,7 @@ import {
     UnacceptButton,
 } from '@/components/contractlens/accept-change';
 import { breadcrumbsCl } from '@/components/contractlens/breadcrumbs-cl';
+import { CarriedBadge } from '@/components/contractlens/carried-acceptances';
 import { CodeBlock } from '@/components/contractlens/code-block';
 import { ComparisonFailed } from '@/components/contractlens/comparison-failed';
 import { CopyButton } from '@/components/contractlens/copy-button';
@@ -464,6 +465,11 @@ function ChangeEntry({
                 {change.accepted_at && (
                     <AcceptedBadge reason={change.accepted_reason} />
                 )}
+                {change.accepted_at && change.accepted_carried && (
+                    <CarriedBadge
+                        expiresAt={change.carried_expires_at ?? null}
+                    />
+                )}
             </button>
             {open && (
                 <div
@@ -536,6 +542,7 @@ function ChangeEntry({
                             {change.accepted_at ? (
                                 <UnacceptButton
                                     target={{ ...acceptFor, change: change.id }}
+                                    carried={change.accepted_carried === true}
                                 />
                             ) : (
                                 <AcceptChangeDialog
