@@ -21,11 +21,12 @@ use Illuminate\Support\Carbon;
  * @property Verdict|null $verdict
  * @property int $breaking_count
  * @property int $potential_count
+ * @property int|null $affected_consumer_count
  * @property string|null $error_message
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['api_id', 'base_version_id', 'target_version_id', 'status', 'verdict', 'breaking_count', 'potential_count', 'error_message'])]
+#[Fillable(['api_id', 'base_version_id', 'target_version_id', 'status', 'verdict', 'breaking_count', 'potential_count', 'affected_consumer_count', 'error_message'])]
 class Comparison extends Model
 {
     /** @use HasFactory<ComparisonFactory> */
@@ -50,6 +51,7 @@ class Comparison extends Model
             'verdict' => Verdict::class,
             'breaking_count' => 'integer',
             'potential_count' => 'integer',
+            'affected_consumer_count' => 'integer',
         ];
     }
 

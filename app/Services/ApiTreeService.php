@@ -71,6 +71,30 @@ final class ApiTreeService
     }
 
     /**
+     * F6: Präfixe, die in dieser Version keinen Knoten mehr treffen (z. B. entfernte Operation).
+     * Ein Präfix gilt als vorhanden, wenn er ein Ort oder ein Vorfahr eines Orts ist.
+     *
+     * @param  list<string>  $prefixes
+     * @return list<string>
+     */
+    public function orphanedPrefixes(ApiVersion $version, array $prefixes): array
+    {
+        if ($prefixes === []) {
+            return [];
+        }
+
+        $known = [];
+
+        foreach (array_keys($version->fingerprintsObject()->all()) as $location) {
+            for ($loc = (string) $location; $loc !== null && ! isset($known[$loc]); $loc = Location::parent($loc)) {
+                $known[$loc] = true;
+            }
+        }
+
+        return array_values(array_filter($prefixes, static fn (string $p): bool => ! isset($known[$p])));
+    }
+
+    /**
      * Elternknoten im Baum, mit den virtuellen Gruppen „Parameter“ und „Responses“ (Tabelle 10.4.7).
      */
     public static function parentOf(string $loc): ?string

@@ -35,6 +35,7 @@ class DashboardController extends Controller
                     'verdict' => $api->latestComparison->verdict?->value,
                     'status' => $api->latestComparison->status->value,
                     'breaking_count' => $api->latestComparison->breaking_count,
+                    'affected_consumer_count' => $api->latestComparison->affected_consumer_count,
                 ],
             ])
             ->values()

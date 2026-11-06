@@ -63,7 +63,7 @@ class CompareVersionsJobTest extends TestCase
 
         $comparison->refresh();
         $this->assertSame(ComparisonStatus::Failed, $comparison->status);
-        $this->assertSame('Der Vergleich ist unerwartet fehlgeschlagen. Bitte lade die Version erneut hoch.', $comparison->error_message);
+        $this->assertSame('Der Vergleich ist unerwartet fehlgeschlagen. Starte ihn erneut oder lade die Version noch einmal hoch.', $comparison->error_message);
         $this->assertSame($v2->id, $comparison->target_version_id);
     }
 

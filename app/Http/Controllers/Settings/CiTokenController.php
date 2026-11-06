@@ -30,6 +30,8 @@ class CiTokenController extends Controller
                     'id' => $token->id,
                     'name' => $token->name,
                     'api' => ['name' => $token->api->name, 'slug' => $token->api->slug],
+                    // F10: Endpunkt für das Aufruf-Beispiel; das Token selbst steht nie darin
+                    'ci_url' => config('contractlens.features.ci') ? route('ci.check', $token->api) : null,
                     'created_at' => $token->created_at?->toIso8601String(),
                     'last_used_at' => $token->last_used_at?->toIso8601String(),
                     'revoked_at' => $token->revoked_at?->toIso8601String(),

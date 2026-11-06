@@ -5,6 +5,7 @@ use App\Http\Controllers\ApiTreeController;
 use App\Http\Controllers\ChangeAcceptanceController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ComparisonController;
+use App\Http\Controllers\ComparisonRetryController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
@@ -20,6 +21,9 @@ Route::get('/', fn () => Inertia::render('welcome', [
     'canRegister' => Features::enabled(Features::registration()),
     'features' => ['ci' => (bool) config('contractlens.features.ci')],
 ]))->name('home');
+
+// F11: Regeln, Urteilslogik und Begriffe – öffentlich, damit auch Gäste den Zweck verstehen
+Route::get('regeln', fn () => Inertia::render('rules'))->name('rules');
 
 Route::post('demo-login', DemoLoginController::class)
     ->middleware(['guest', 'throttle:10,1'])
@@ -43,6 +47,8 @@ Route::middleware('auth')->scopeBindings()->group(function () {
 
     Route::get('apis/{api:slug}/comparisons/{comparison}', [ComparisonController::class, 'show'])
         ->name('apis.comparisons.show')->middleware('can:view,api');
+    Route::post('apis/{api:slug}/comparisons/{comparison}/retry', ComparisonRetryController::class)
+        ->name('apis.comparisons.retry')->middleware(['can:update,api', 'throttle:10,1']);
     Route::get('apis/{api:slug}/comparisons/{comparison}/impact', [ImpactController::class, 'show'])
         ->name('apis.comparisons.impact')->middleware('can:view,api');
     Route::get('apis/{api:slug}/comparisons/{comparison}/changelog', ChangelogController::class)

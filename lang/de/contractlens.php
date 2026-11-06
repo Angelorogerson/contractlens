@@ -20,7 +20,10 @@ return [
         'already_accepted' => 'Diese Änderung ist bereits akzeptiert.',
     ],
     'comparison' => [
-        'unexpected' => 'Der Vergleich ist unerwartet fehlgeschlagen. Bitte lade die Version erneut hoch.',
+        'unexpected' => 'Der Vergleich ist unerwartet fehlgeschlagen. Starte ihn erneut oder lade die Version noch einmal hoch.',
+        'stale' => 'Der Vergleich wurde nicht abgeschlossen (Queue-Worker abgebrochen?). Starte ihn erneut.',
+        'retried' => 'Vergleich wird erneut gestartet.',
+        'not_retryable' => 'Nur fehlgeschlagene Vergleiche können erneut gestartet werden.',
     ],
     'consumer' => [
         'created' => 'Consumer angelegt.',

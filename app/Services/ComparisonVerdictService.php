@@ -33,6 +33,7 @@ final class ComparisonVerdictService
             'verdict' => $result->verdict,
             'breaking_count' => $result->breakingOpen,      // E-31: offene Zahlen
             'potential_count' => $result->potentialOpen,
+            'affected_consumer_count' => count($result->affectedConsumerIds),   // F13: für das Dashboard
         ]);
 
         return $result;

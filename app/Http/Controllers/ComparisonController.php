@@ -7,15 +7,24 @@ use App\Models\Api;
 use App\Models\Change;
 use App\Models\Comparison;
 use App\Models\Consumer;
+use App\Services\ChangelogRenderer;
 use App\Services\ComparisonVerdictService;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ComparisonController extends Controller
 {
-    public function show(Api $api, Comparison $comparison, ComparisonVerdictService $verdicts): Response
+    public function show(Api $api, Comparison $comparison, ComparisonVerdictService $verdicts, ChangelogRenderer $renderer): Response
     {
-        return Inertia::render('comparisons/show', self::pageProps($api, $comparison, $verdicts));
+        $withChangelog = (bool) config('contractlens.features.changelog') && $comparison->status === ComparisonStatus::Done;
+
+        return Inertia::render('comparisons/show', [
+            ...self::pageProps($api, $comparison, $verdicts),
+            // F8: Vorschau erst auf Anforderung (Teil-Reload), derselbe escapende Renderer wie der Download
+            'changelogMarkdown' => Inertia::optional(fn (): ?string => $withChangelog
+                ? $renderer->render($comparison, $verdicts->evaluate($comparison)['result'])
+                : null),
+        ]);
     }
 
     /**
@@ -55,8 +64,9 @@ class ComparisonController extends Controller
                 'accepted_reason' => $c->accepted_reason,
                 'affected_consumer_ids' => $matrix->affectedConsumers($i),
             ])->values()->all(),
-            'consumers' => $api->consumers()->orderBy('name')->get()
-                ->map(fn (Consumer $c): array => ['id' => $c->id, 'name' => $c->name])->values()->all(),
+            // F5: usage_count, damit Consumer ohne erfasste Nutzung sichtbar werden
+            'consumers' => $api->consumers()->withCount('usages')->orderBy('name')->get()
+                ->map(fn (Consumer $c): array => ['id' => $c->id, 'name' => $c->name, 'usage_count' => (int) $c->usages_count])->values()->all(),
             'banner' => $done ? $result->bannerParams() : null,
             'features' => [
                 'accept' => (bool) config('contractlens.features.accept'),

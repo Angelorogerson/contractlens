@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// F2: hängende Vergleiche nach Worker-Abbrüchen auflösen (`php artisan schedule:work` lokal)
+Schedule::command('contractlens:reap-stale')->hourly()->withoutOverlapping();

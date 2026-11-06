@@ -30,11 +30,22 @@ class ConsumerController extends Controller
     public function edit(Api $api, Consumer $consumer, ApiTreeService $tree): Response
     {
         $version = $tree->latestParsed($api);
+        /** @var list<string> $prefixes */
+        $prefixes = $consumer->usages()->orderBy('id')->pluck('location_prefix')->map(fn (mixed $p): string => (string) $p)->values()->all();
 
         return Inertia::render('consumers/edit', [
             'api' => ['name' => $api->name, 'slug' => $api->slug],
             'consumer' => ['id' => $consumer->id, 'name' => $consumer->name, 'contact_note' => $consumer->contact_note],
-            'prefixes' => $consumer->usages()->orderBy('id')->pluck('location_prefix')->values()->all(),
+            'prefixes' => $prefixes,
+            // F6: gespeicherte Nutzung, die in der Baum-Version nicht mehr vorkommt
+            'orphanedPrefixes' => $version === null ? [] : $tree->orphanedPrefixes($version, $prefixes),
+            // F7: Nutzung anderer Consumer derselben API zum Übernehmen
+            'otherConsumers' => $api->consumers()->whereKeyNot($consumer->id)->with('usages')->orderBy('name')->get()
+                ->map(fn (Consumer $c): array => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'prefixes' => $c->usages->pluck('location_prefix')->map(fn (mixed $p): string => (string) $p)->values()->all(),
+                ])->values()->all(),
             'version' => $version === null ? null : ['id' => $version->id, 'label' => $version->label],
             'roots' => $version === null ? [] : $tree->roots($version),
             // Rückweg zum Ergebnis: die Nutzung wird gepflegt, um die Impact-Matrix zu füllen

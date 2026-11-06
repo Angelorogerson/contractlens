@@ -56,6 +56,8 @@ class ApiController extends Controller
         return Inertia::render('apis/show', [
             'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description, 'ai_opt_in' => $api->ai_opt_in],
             'features' => ['aiNotes' => (bool) config('contractlens.features.ai_notes')],
+            // F10: nur die Endpunkt-URL – das Token bleibt im Snippet ein Platzhalter
+            'ciUrl' => config('contractlens.features.ci') ? route('ci.check', $api) : null,
             'versions' => fn (): array => $api->versions()->orderByDesc('id')->get()
                 ->map(fn (ApiVersion $v): array => [
                     'id' => $v->id,
