@@ -161,7 +161,7 @@ Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der
 ### UC-2: Consumer und Nutzung erfassen
 
 1. „Consumer anlegen“ (Name, optionale Kontaktnotiz) → Weiterleitung zur Bearbeiten-Seite.
-2. Im Baum Operationen oder Felder anhaken. Mit der Tastatur: Pfeile, Pos1/Ende, Leertaste zum Auswählen, Enter zum Aufklappen. Alternativ mit `/` suchen. Ein angehakter Oberbegriff schließt seine Kinder ein.
+2. Im Baum Operationen oder Felder anhaken. Mit der Tastatur: Pfeile, Pos1/Ende, Leertaste zum Auswählen, Enter zum Aufklappen. Alternativ mit `/` suchen. Ein angehakter Oberbegriff schließt seine Kinder ein. Große Ebenen erscheinen seitenweise (200 Einträge); „Mehr laden“ am Ende der Ebene holt die nächste Seite (per Tab erreichbar, Ergebnis wird angesagt).
 3. Optional „Nutzung übernehmen von …“ (anderer Consumer derselben API).
 4. _Speichern_ → alle Urteile der API werden neu berechnet → „Zur Impact-Matrix“.
 
@@ -392,7 +392,7 @@ flowchart LR
 | `ComparisonService`                               | Diff zweier Versionen berechnen und Änderungen speichern (Transaktion)                                                |
 | `ComparisonVerdictService`                        | Impact und Urteil berechnen und am Vergleich speichern; nach Consumer-Änderungen alle Vergleiche der API neu bewerten |
 | `ConsumerUsageService`                            | Nutzungspräfixe synchronisieren (minimieren: Kinder eines gewählten Oberbegriffs entfallen)                           |
-| `ApiTreeService`                                  | Baum der neuesten geparsten Version: Wurzeln, Kinder, Suche, verwaiste Präfixe                                        |
+| `ApiTreeService`                                  | Baum der neuesten geparsten Version: Wurzeln/Kinder seitenweise, Suche, verwaiste Präfixe; Index je Version im Cache  |
 | `ChangelogRenderer`                               | Markdown-Changelog (Markdown-sicher escaped)                                                                          |
 | `CiCheckService`                                  | Release-Gate ohne Speichern                                                                                           |
 | `MigrationNoteService`                            | Opt-in, Eingabe, Cache, Job-Dispatch, Noten für die Anzeige                                                           |
@@ -412,7 +412,7 @@ flowchart LR
 | `components/landing/`      | Bausteine der Landingpage mit Demo-Daten                                                                                                                                                                                                                                                                           |
 | `components/ui/`           | generische UI-Bausteine (Button, Dialog, Input, Sidebar, …)                                                                                                                                                                                                                                                        |
 | `hooks/`                   | u. a. `use-status-poll` (robustes Polling), `use-appearance`, `use-clipboard`, `use-flash-toast`                                                                                                                                                                                                                   |
-| `lib/`                     | reine Logik mit Vitest-Tests: `change-filter` (URL-Filter), `tree-selection`, `location`, `severity`, `consumer-brief`, `rules`                                                                                                                                                                                    |
+| `lib/`                     | reine Logik mit Vitest-Tests: `change-filter` (URL-Filter), `tree-selection`, `tree-paging`, `location`, `severity`, `consumer-brief`, `rules`                                                                                                                                                                     |
 | `i18n/`                    | alle UI-Texte auf Deutsch (`de.ts`), Funktion `t()`                                                                                                                                                                                                                                                                |
 | `routes/`, `actions/`      | von Wayfinder generierte, typisierte Routen                                                                                                                                                                                                                                                                        |
 
@@ -530,27 +530,27 @@ Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurückne
 
 ### 13.1 Web (`routes/web.php`, Sitzung + CSRF)
 
-| Methode             | Pfad                                                    | Controller                      | Schutz                                   |
-| ------------------- | ------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
-| GET                 | `/`                                                     | Closure → `welcome`             | öffentlich                               |
-| GET                 | `/regeln`                                               | Closure → `rules`               | öffentlich                               |
-| POST                | `/demo-login`                                           | `DemoLoginController`           | Gast, 10/min, nur wenn aktiviert         |
-| GET                 | `/dashboard`                                            | `DashboardController@index`     | auth                                     |
-| GET/POST            | `/apis/create`, `/apis`                                 | `ApiController`                 | auth                                     |
-| GET                 | `/apis/{slug}`                                          | `ApiController@show`            | `can:view`                               |
-| PATCH               | `/apis/{slug}/ai-opt-in`                                | `ApiController@updateAiOptIn`   | `feature:ai_notes`, `can:update`         |
-| GET/POST            | `/apis/{slug}/versions/create`, `/apis/{slug}/versions` | `VersionController`             | `can:update`, Upload 10/min              |
-| GET                 | `/apis/{slug}/comparisons/{id}`                         | `ComparisonController@show`     | `can:view`                               |
-| POST                | `…/comparisons/{id}/retry`                              | `ComparisonRetryController`     | `can:update`, 10/min                     |
-| GET                 | `…/comparisons/{id}/impact`                             | `ImpactController@show`         | `can:view`                               |
-| GET                 | `…/comparisons/{id}/changelog`                          | `ChangelogController`           | `feature:changelog`, `can:view`          |
-| POST/DELETE         | `…/changes/{change}/accept`                             | `ChangeAcceptanceController`    | `feature:accept`, `can:update`           |
-| POST                | `…/consumers/{consumer}/migration-note`                 | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
-| POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                               | `ConsumerController`            | `can:update`                             |
-| GET                 | `/apis/{slug}/tree?parent=…` bzw. `?q=…`                | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
-| GET                 | `/status`, `/status.json`                               | `SystemStatusController`        | auth; JSON 60/min, 503 bei `error`       |
-| PATCH               | `/apis/{slug}/carry-acceptances`                        | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
-| DELETE              | `/apis/{slug}/acceptances/{acceptance}`                 | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
+| Methode             | Pfad                                                      | Controller                      | Schutz                                   |
+| ------------------- | --------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
+| GET                 | `/`                                                       | Closure → `welcome`             | öffentlich                               |
+| GET                 | `/regeln`                                                 | Closure → `rules`               | öffentlich                               |
+| POST                | `/demo-login`                                             | `DemoLoginController`           | Gast, 10/min, nur wenn aktiviert         |
+| GET                 | `/dashboard`                                              | `DashboardController@index`     | auth                                     |
+| GET/POST            | `/apis/create`, `/apis`                                   | `ApiController`                 | auth                                     |
+| GET                 | `/apis/{slug}`                                            | `ApiController@show`            | `can:view`                               |
+| PATCH               | `/apis/{slug}/ai-opt-in`                                  | `ApiController@updateAiOptIn`   | `feature:ai_notes`, `can:update`         |
+| GET/POST            | `/apis/{slug}/versions/create`, `/apis/{slug}/versions`   | `VersionController`             | `can:update`, Upload 10/min              |
+| GET                 | `/apis/{slug}/comparisons/{id}`                           | `ComparisonController@show`     | `can:view`                               |
+| POST                | `…/comparisons/{id}/retry`                                | `ComparisonRetryController`     | `can:update`, 10/min                     |
+| GET                 | `…/comparisons/{id}/impact`                               | `ImpactController@show`         | `can:view`                               |
+| GET                 | `…/comparisons/{id}/changelog`                            | `ChangelogController`           | `feature:changelog`, `can:view`          |
+| POST/DELETE         | `…/changes/{change}/accept`                               | `ChangeAcceptanceController`    | `feature:accept`, `can:update`           |
+| POST                | `…/consumers/{consumer}/migration-note`                   | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
+| POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                                 | `ConsumerController`            | `can:update`                             |
+| GET                 | `/apis/{slug}/tree?parent=…&offset=…&limit=…` bzw. `?q=…` | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
+| GET                 | `/status`, `/status.json`                                 | `SystemStatusController`        | auth; JSON 60/min, 503 bei `error`       |
+| PATCH               | `/apis/{slug}/carry-acceptances`                          | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
+| DELETE              | `/apis/{slug}/acceptances/{acceptance}`                   | `CarriedAcceptanceController`   | `feature:accept`, `can:update`, 30/min   |
 
 Alle `/apis/{slug}/…`-Routen nutzen **gescopte Route-Bindings**: Ein Vergleich, Consumer, eine Änderung oder eine Signatur-Akzeptanz (`Api::acceptances()`) wird nur innerhalb der eigenen API gefunden.
 
@@ -632,7 +632,7 @@ Hinweis für jede öffentliche Vorführung: `APP_DEBUG=false` setzen.
 - **Geteilte Props** (`HandleInertiaRequests`): App-Name, angemeldeter Benutzer, Seitenleisten-Status, bis zu 20 eigene APIs für die Navigation (`sidebarApis`, `sidebarApisMore`); dazu Flash-Toasts und Validierungsfehler.
 - **Texte:** ausschließlich über `t('…')` aus `i18n/de.ts`. Ein fehlender Schlüssel erzeugt im Entwicklungsmodus eine Warnung.
 - **Filter in der URL** (`lib/change-filter.ts`): Schweregrade, Consumer, Regel, Suchtext; ungültige Werte aus der URL werden verworfen.
-- **Nutzungsbaum** (`usage-tree.tsx`): lädt Kinder bei Bedarf über `/tree`, Rollen `tree`/`treeitem`, Tastatursteuerung, Suche mit Entprellung, veraltete Antworten werden verworfen, Tri-State-Checkboxen (`lib/tree-selection.ts`).
+- **Nutzungsbaum** (`usage-tree.tsx`): lädt Kinder bei Bedarf über `/tree`, große Ebenen seitenweise mit „Mehr laden“ (`lib/tree-paging.ts`, Live-Region, Fokus auf den ersten neuen Eintrag, `aria-setsize` = Gesamtzahl), Rollen `tree`/`treeitem`, Tastatursteuerung, Suche mit Entprellung, veraltete Antworten werden verworfen, Tri-State-Checkboxen (`lib/tree-selection.ts`).
 - **Barrierefreiheit:** semantische Tabellen mit `caption`/`scope`, Live-Regionen für Statuswechsel, sichtbare Fokusringe (Kontrast ≥ 3:1), Schweregrade immer mit Icon, Text und Farbe, globale Regel für `prefers-reduced-motion`, deutsche Screenreader-Texte. Geprüft mit axe in hellem und dunklem Modus (E2E).
 - **Responsive:** Impact-Matrix unter 768 px als Liste; mobile Seitenleiste; geprüft bei 375 px.
 - **Darstellung:** hell, dunkel oder System (Cookie `appearance`).
@@ -700,6 +700,7 @@ Ob Worker und Scheduler laufen, zeigt **`/status`** (Sidebar unten). Für ein Mo
 | `MAIL_MAILER=log`                                 | Mails nur im Log                             |
 | `CONTRACTLENS_DEMO_LOGIN`                         | Demo-Login an/aus                            |
 | `CONTRACTLENS_AI_DRIVER`                          | `fake` (Standard) oder `ollama`              |
+| `CONTRACTLENS_TREE_CACHE_STORE`                   | Cache-Store des Baum-Index (Standard `file`) |
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL`                 | lokales Ollama                               |
 
 Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `config/contractlens.php` (Abschnitte 4.2, 7.1, 7.6, 8).
@@ -731,7 +732,7 @@ Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `
 - Systemstatus: Die Lebenszeichen sagen nur, dass **ein** Worker bzw. Scheduler lebt, nicht wie viele und nicht auf welcher Queue. Ein Job, der länger als 2 min läuft, kann den Worker kurz als „nicht gesehen“ erscheinen lassen (Timeout ist 120 s). `/status.json` braucht eine Sitzung; für ein externes Monitoring ohne Login gibt es noch keinen Token-Zugang.
 - CI-Tokens: Die Laufzeit eines rotierten Tokens wird aus `created_at`/`expires_at` abgeleitet und auf 30/90/180 Tage gerundet. Abgelaufene Tokens bleiben als Datensatz erhalten (wie widerrufene). Es gibt keine Benachrichtigung vor dem Ablauf außer der Warnung auf der Tokens-Seite.
 - Feature-Schalter nur in der Konfigurationsdatei, nicht über `.env`.
-- Baum-Performance: Bei 2 000 Operationen lädt die Consumer-Seite in ca. 1,8–2,8 s statt < 1 s (OP-5).
+- Baum-Performance (OP-5, erledigt 2026-11-06): Wurzeln und Kinder kommen seitenweise (200), der Baum-Index liegt je Version im Cache (Datei-Store, Schlüssel mit `Fingerprints::FORMAT`, Index-Revision, Version, `spec_hash`, `updated_at`) und wird nach der Analyse vorgewärmt. Bei 2 000 Operationen: `consumers.edit` ca. 0,2–0,4 s statt 2,5–5,1 s, Props 29 KB statt 280 KB, Teil-Requests 0,1–0,3 s statt 1,2–2,4 s (Messtest `TreePerformanceTest`). Restgrenze: Fehlt der Index (Cache geleert), braucht der erste Aufruf weiter ca. 2 s; die Suche liefert höchstens 50 Treffer ohne Paging.
 - Auf langsamen Rechnern bricht `composer test` PHPUnit nach 300 s ab; dann `php artisan test` direkt nutzen.
 
 ### 20.3 Offene Punkte (aus `PROGRESS.md`, Aufgaben für den Menschen)
@@ -741,7 +742,6 @@ Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `
 - OP-10: Video aufnehmen (`docs/video-script.md`)
 - OP-7: Ollama mit echtem Modell testen
 - OP-4/OP-6: Fixture-Erwartungen und Changelog-Snapshot von Hand prüfen
-- OP-5: Entscheidung zur Baum-Performance
 - OP-1: `upload_max_filesize` auf mindestens 4M setzen
 - Die Branches `stabilisierung`, `features` und `landingpage` sind noch nicht nach `main` übernommen.
 

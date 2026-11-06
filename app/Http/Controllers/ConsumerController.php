@@ -31,7 +31,7 @@ class ConsumerController extends Controller
 
     public function edit(Api $api, Consumer $consumer, ApiTreeService $tree, UsageListService $lists): Response
     {
-        $version = $tree->latestParsed($api);
+        $version = $tree->latestParsedHead($api);
         /** @var list<string> $prefixes */
         $prefixes = $consumer->usages()->orderBy('id')->pluck('location_prefix')->map(fn (mixed $p): string => (string) $p)->values()->all();
 
@@ -49,7 +49,7 @@ class ConsumerController extends Controller
                     'prefixes' => $c->usages->pluck('location_prefix')->map(fn (mixed $p): string => (string) $p)->values()->all(),
                 ])->values()->all(),
             'version' => $version === null ? null : ['id' => $version->id, 'label' => $version->label],
-            'roots' => $version === null ? [] : $tree->roots($version),
+            'roots' => $version === null ? [] : $tree->page($version, null)['nodes'], // OP-5: erste Seite, Rest per apis.tree
             // Rückweg zum Ergebnis: die Nutzung wird gepflegt, um die Impact-Matrix zu füllen
             'latestComparisonId' => $api->comparisons()->where('status', ComparisonStatus::Done)->max('id'),
             // F8: gespeicherte Nutzung als Textliste im Anzeigeformat

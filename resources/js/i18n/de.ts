@@ -679,6 +679,10 @@ export const de = {
             delete_confirm:
                 'Der Consumer und seine Nutzung werden gelöscht. Urteile werden neu berechnet.',
             load_error: 'Die Knoten konnten nicht geladen werden.',
+            load_more: 'Mehr laden',
+            load_more_count: 'Mehr laden (:shown von :total angezeigt)',
+            load_more_done:
+                ':count weitere Einträge geladen, :shown von :total angezeigt.',
             version: 'Grundlage: Version :label',
             empty: {
                 no_version:

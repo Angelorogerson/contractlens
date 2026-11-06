@@ -663,6 +663,25 @@ Abweichungen vom Playbook: AB-14 (neu)
 Offene Punkte / Fragen an dich: OP-1, OP-3 (Push + CI, danach G-4/DoD-7), OP-4, OP-5 (Entscheidung), OP-6, OP-7, OP-8 (Lizenz), OP-9, OP-10 (Video), Checkliste S-35/HP-7; Demo mit Stoppuhr proben (3–5 min)
 Was du jetzt tun sollst: HP-7 und HP-8 freigeben. Den Tag `v0.1.0` (`git tag -a v0.1.0 -m "ContractLens v0.1.0"`) setze ich erst nach deiner Freigabe; den Push machst du (F-10). Den Probeordner lösche ich nur auf deine Rückfrage
 
+### F-12 – 2026-11-06: große APIs performant (OP-5)
+
+- Messung zuerst: `tests/Support/LargeSpecGenerator.php` (synthetische Spec, 2 000 Operationen, 635 KB, 18 000 Fingerprints; Ablage in `tests/Fixtures/generated/`, gitignored) und `tests/Feature/Consumers/TreePerformanceTest.php` (Gruppe `performance`; Zahlen mit `CONTRACTLENS_PERF_REPORT=1`)
+- Befund: Teuer war vor allem das Laden des Fingerprint-JSON (2,7 MB) aus MariaDB und der Neuaufbau des Baums bei jedem Request (in `consumers.edit` doppelt), dazu 2 000 Wurzeln als Prop
+- Server: `ApiTreeService` baut je Version einen kompakten Index (Teile `tree` und `search`, Kleinschreib-Suchtexte) und legt ihn im Cache ab (`contractlens.tree.cache_store`, Standard `file`; ein Datenbank-Cache war wegen der Größe langsamer als der Neuaufbau). Schlüssel: `Fingerprints::FORMAT`, `INDEX_REVISION`, Version, `spec_hash`, `updated_at`. `latestParsedHead()` lädt die Version ohne JSON; `AnalyzeVersionJob` wärmt den Index nach dem Parsen vor (`rescue`, Fehler brechen die Analyse nicht ab)
+- `GET apis.tree`: `offset`/`limit` (Standard 200, max. 500) für Wurzeln und Kinder; Antwort zusätzlich `next`, `has_more`, `total` (rückwärtskompatibel); `consumers.edit` liefert nur die erste Wurzelseite
+- Client: `usage-tree.tsx` mit „Mehr laden“ je Ebene (Button im Baum, per Tab erreichbar, Fokus auf den ersten neuen Eintrag, Live-Region, `aria-setsize` = Gesamtzahl), Logik in `lib/tree-paging.ts` (Vitest); Props von `UsageTree`/`UsageSearch` unverändert, optional `rootsHasMore`
+- Messwerte (lokal, Rechner parallel stark ausgelastet, daher Spannen; Median aus 5):
+
+| Messung (2 000 Operationen)    | vorher                | nachher                               |
+| ------------------------------ | --------------------- | ------------------------------------- |
+| `GET consumers.edit`           | 2,5–5,1 s             | 0,2–0,4 s (ohne Index im Cache 1,8 s) |
+| Props `consumers.edit`         | 280 KB, 2 000 Wurzeln | 29 KB, 200 Wurzeln                    |
+| `GET apis.tree` Wurzeln        | 2,4 s                 | 0,15 s                                |
+| `GET apis.tree` Kinder / Suche | 1,2 s / 1,2 s         | 0,26 s / 0,18 s                       |
+| Service `search` / `children`  | 2,8 s / 1,8 s         | 0,15 s / 0,15 s                       |
+
+- Tests: `ApiTreePagingTest` (Grenzen, letzte Seite, leer, ungültige Parameter, Suche, Cache je Version/Format/Neu-Normalisierung, Fremdzugriff 404, Rate-Limit), `tree-paging.test.ts`
+
 ## Offene Punkte
 
 - [ ] OP-9 (S-36): CI-Badge im README: `OWNER/REPO` durch dein GitHub-Repository ersetzen, sobald es existiert (gehört zu OP-3); Links im README auf GitHub ansehen (Sichtprüfung)
@@ -670,7 +689,7 @@ Was du jetzt tun sollst: HP-7 und HP-8 freigeben. Den Tag `v0.1.0` (`git tag -a 
 - [ ] OP-10 (S-36/DoD-9): Video nach `docs/video-script.md` aufnehmen (Mensch)
 - [ ] OP-7 (HP-6/O-06): Ollama installieren, ein lokales Modell wählen und laden (F-09, U-07), Datenschutzcheck; dann `OLLAMA_MODEL` in `.env` setzen, `CONTRACTLENS_AI_DRIVER=ollama`, `php artisan config:clear`, einen Migrationshinweis anfordern und Ergebnis (gültig oder Fallback) und Laufzeit protokollieren (Mensch)
 - [ ] OP-6 (O-03): Snapshot `tests/Fixtures/changelog/demo.md` von Hand prüfen und das heruntergeladene Demo-Changelog in einem Markdown-Viewer ansehen (Mensch, Sichtprüfung)
-- [ ] OP-5 (S-30, U-06): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
+- [x] OP-5 (S-30, U-06, erledigt mit F-12 am 2026-11-06, siehe unten): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
 - [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
