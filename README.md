@@ -33,6 +33,14 @@ Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslis
 - O-06: optionaler Ollama-Adapter (lokales Modell) – nur mit gefälschten HTTP-Antworten getestet, ein Lauf mit echtem Modell steht noch aus
 - O-07: Kontraste in hellem und dunklem Modus geprüft
 
+**Feature-Runde November 2026** (Dossiers, Gate und Testanleitung: [docs/features-2026-11.md](docs/features-2026-11.md))
+
+- Diff-Suche nach Pfad und Filter nach Regel (teilbare URL), Changelog-Vorschau zum Kopieren
+- Kurzinfo je Consumer als Markdown (regelbasiert, ohne KI), betroffene Consumer als Links zur Nutzungspflege
+- Hinweise auf Consumer ohne erfasste Nutzung und auf verwaiste Nutzung; Nutzung von einem anderen Consumer übernehmen
+- Fehlgeschlagene Vergleiche erneut starten; `php artisan contractlens:reap-stale` (stündlich geplant) löst hängende Vergleiche auf
+- CI-Aufruf zum Kopieren auf API- und Token-Seite, öffentliche Seite „Regeln & Begriffe“ (`/regeln`), betroffene Consumer auf dem Dashboard
+
 ## Schnellstart (Windows, PowerShell)
 
 Voraussetzungen: PHP 8.4 oder 8.5 (mit `pdo_mysql`, `intl`, `mbstring`, `fileinfo`, `zip`; `upload_max_filesize` ≥ 4M), Composer, Node 22, Docker Desktop.
