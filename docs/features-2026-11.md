@@ -153,13 +153,13 @@ Ein unabhängiger, nur lesender Review-Agent hat den gesamten Diff geprüft (kei
 
 ## 6. Tests
 
-| Prüfung                  | Baseline (vor der Runde)                  | Ergebnis                       |
-| ------------------------ | ----------------------------------------- | ------------------------------ |
-| PHPUnit                  | 384 Tests: 375 bestanden, 9 übersprungen¹ | siehe Abschlussbericht im Chat |
-| Pint, PHPStan            | grün, 0 Fehler                            | grün, 0 Fehler                 |
-| Vitest                   | 37                                        | 43 (+6: Filter, Kurzinfo)      |
-| `tsc`, `vp check`, Build | grün                                      | grün                           |
-| Playwright               | nicht auswertbar²                         | siehe Abschlussbericht im Chat |
+| Prüfung                  | Baseline (vor der Runde)                  | Ergebnis                                                   |
+| ------------------------ | ----------------------------------------- | ---------------------------------------------------------- |
+| PHPUnit                  | 384 Tests: 375 bestanden, 9 übersprungen¹ | 400 Tests: 391 bestanden, 9 übersprungen, 0 Fehler         |
+| Pint, PHPStan            | grün, 0 Fehler                            | grün, 0 Fehler                                             |
+| Vitest                   | 37                                        | 43 (+6: Filter, Kurzinfo)                                  |
+| `tsc`, `vp check`, Build | grün                                      | grün                                                       |
+| Playwright               | nicht auswertbar²                         | alle 4 mind. einmal grün, Einzelausfälle durch Zeitlimits³ |
 
 ¹ Ein Lauf meldete 1 Fehlschlag – verursacht durch eine parallel geänderte Fehlermeldung dieser Runde, kein Bestandsfehler.
 ² Docker Desktop stürzte während des ersten Laufs ab; danach blockierte ein verwaister Testserver aus einer abgebrochenen Sitzung Port 8011.
