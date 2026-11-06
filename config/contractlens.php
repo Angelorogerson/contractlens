@@ -12,7 +12,8 @@ return [
         'max_issues' => 20,
     ],
     'verdict' => ['block_min_affecting' => 1, 'review_min_potential' => 1],
-    'consumer' => ['max_prefixes' => 500],
+    // F9: usage_stale_days – ab diesem Alter gilt eine bestätigte Nutzung als veraltet (nur Hinweis)
+    'consumer' => ['max_prefixes' => 500, 'usage_stale_days' => 90],
     'tree' => ['search_limit' => 50],
     'worker_hint_seconds' => 30,
     // Schalter der optionalen Schritte: O-02 → ci, O-03 → changelog, O-04 → accept, O-05 → ai_notes

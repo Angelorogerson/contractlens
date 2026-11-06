@@ -10,6 +10,8 @@ use App\Models\Consumer;
 use App\Services\ApiTreeService;
 use App\Services\ComparisonVerdictService;
 use App\Services\ConsumerUsageService;
+use App\Services\UsageFreshness;
+use App\Services\UsageListService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,7 +29,7 @@ class ConsumerController extends Controller
         return to_route('apis.consumers.edit', [$api, $consumer], 303);
     }
 
-    public function edit(Api $api, Consumer $consumer, ApiTreeService $tree): Response
+    public function edit(Api $api, Consumer $consumer, ApiTreeService $tree, UsageListService $lists): Response
     {
         $version = $tree->latestParsed($api);
         /** @var list<string> $prefixes */
@@ -50,12 +52,18 @@ class ConsumerController extends Controller
             'roots' => $version === null ? [] : $tree->roots($version),
             // Rückweg zum Ergebnis: die Nutzung wird gepflegt, um die Impact-Matrix zu füllen
             'latestComparisonId' => $api->comparisons()->where('status', ComparisonStatus::Done)->max('id'),
+            // F8: gespeicherte Nutzung als Textliste im Anzeigeformat
+            'usageExport' => $lists->export($consumer, $version),
+            'maxPrefixes' => (int) config('contractlens.consumer.max_prefixes', 500),
+            // F9: Stand der Nutzungsbestätigung
+            'usageConfirmation' => UsageFreshness::of($consumer),
         ]);
     }
 
     public function update(UpdateConsumerRequest $request, Api $api, Consumer $consumer, ConsumerUsageService $usages): RedirectResponse
     {
-        $consumer->update($request->safe()->only(['name', 'contact_note']));
+        // F9: Speichern der Nutzung gilt als Bestätigung
+        $consumer->forceFill([...$request->safe()->only(['name', 'contact_note']), 'usage_confirmed_at' => now()])->save();
 
         /** @var list<string> $prefixes */
         $prefixes = array_values(array_map('strval', (array) $request->validated('prefixes', [])));

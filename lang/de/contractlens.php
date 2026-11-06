@@ -30,6 +30,11 @@ return [
         'updated' => 'Consumer gespeichert.',
         'deleted' => 'Consumer gelöscht.',
     ],
+    'usage' => [
+        'confirmed' => 'Nutzung als unverändert bestätigt.',
+        'no_version' => 'Es gibt noch keine analysierte Version, gegen die die Liste aufgelöst werden kann.',
+        'too_many_lines' => 'Die Liste darf höchstens :max Einträge enthalten.',
+    ],
     'token' => [
         'created' => 'CI-Token erzeugt.',
         'revoked' => 'CI-Token widerrufen.',

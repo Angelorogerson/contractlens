@@ -10,6 +10,7 @@ use App\Models\ApiVersion;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
+use App\Services\UsageFreshness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -75,6 +76,7 @@ class ApiController extends Controller
                     'name' => $c->name,
                     'contact_note' => $c->contact_note,
                     'usage_count' => (int) $c->getAttribute('usages_count'),
+                    'usage_confirmation' => UsageFreshness::of($c),
                 ])->values()->all(),
             'latestComparison' => fn (): ?array => $latest === null ? null : [
                 ...(array) self::comparisonSummary($latest),
