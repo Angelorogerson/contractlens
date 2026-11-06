@@ -10,6 +10,7 @@ return [
         'no_base_version' => 'Die API hat noch keine analysierte Version als Basis.',
         'invalid_spec' => 'Die Spezifikation ist ungültig.',
         'rate_limited' => 'Zu viele Anfragen. Bitte warte eine Minute.',
+        'base_unavailable' => 'Die Basisversion muss neu analysiert werden, ihre Spezifikationsdatei ist aber nicht mehr lesbar. Lade die Version erneut hoch.',
     ],
     'ai' => [
         'opt_in_required' => 'KI-Hinweise sind für diese API nicht erlaubt. Aktiviere das Opt-in auf der API-Seite.',
@@ -36,5 +37,10 @@ return [
     ],
     'version' => [
         'uploaded' => 'Version hochgeladen – Analyse läuft',
+    ],
+    // Fingerprints älterer Formate werden aus der gespeicherten Datei neu erzeugt (Fingerprints::FORMAT).
+    'fingerprints' => [
+        'source_missing' => 'Version „:label“ muss für die neuen Regeln neu analysiert werden, ihre Spezifikationsdatei fehlt aber. Lade die Version erneut hoch.',
+        'source_invalid' => 'Version „:label“ muss für die neuen Regeln neu analysiert werden, ihre Spezifikationsdatei lässt sich aber nicht mehr verarbeiten. Lade die Version erneut hoch.',
     ],
 ];

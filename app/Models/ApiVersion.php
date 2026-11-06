@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Domain\Spec\Model\Fingerprints;
 use App\Enums\VersionStatus;
+use App\Exceptions\FingerprintsUnavailableException;
+use App\Services\FingerprintRefresher;
 use Database\Factories\ApiVersionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -61,8 +63,30 @@ class ApiVersion extends Model
         return $this->belongsTo(Api::class);
     }
 
+    /**
+     * Fingerprints im aktuellen Format. Ältere gespeicherte Formate werden vorher aus der Rohdatei
+     * neu normalisiert und gespeichert, damit Vergleiche keine Scheinänderungen erzeugen.
+     *
+     * @throws FingerprintsUnavailableException wenn die Rohdatei fehlt oder nicht mehr verarbeitet werden kann
+     */
     public function fingerprintsObject(): Fingerprints
     {
+        app(FingerprintRefresher::class)->ensureCurrent($this);
+
         return Fingerprints::fromArray($this->fingerprints ?? []);
+    }
+
+    /**
+     * Nur für die Anzeige (z. B. Nutzungsbaum): wie fingerprintsObject(), fällt aber auf die
+     * gespeicherten Daten eines älteren Formats zurück, wenn die Neuerzeugung scheitert.
+     * Orte, Typen und Pflichtangaben sind in allen Formaten gleich.
+     */
+    public function fingerprintsForDisplay(): Fingerprints
+    {
+        try {
+            return $this->fingerprintsObject();
+        } catch (FingerprintsUnavailableException) {
+            return Fingerprints::fromArray($this->fingerprints ?? [], allowOutdated: true);
+        }
     }
 }

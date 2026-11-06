@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Enums\ComparisonStatus;
+use App\Exceptions\FingerprintsUnavailableException;
 use App\Models\Comparison;
 use App\Services\ComparisonService;
 use App\Services\ComparisonVerdictService;
@@ -66,15 +67,18 @@ class CompareVersionsJob implements ShouldQueue
             return;
         }
 
+        // Veraltete Fingerprints ohne lesbare Rohdatei: konkret sagen, welche Version neu hochzuladen ist.
+        $unavailable = $exception instanceof FingerprintsUnavailableException ? $exception : null;
+
         $comparison->update([
             'status' => ComparisonStatus::Failed,
-            'error_message' => __('contractlens.comparison.unexpected'),
+            'error_message' => $unavailable?->userMessage() ?? __('contractlens.comparison.unexpected'),
         ]);
 
         SpecLog::event('comparison.failed', [
             'api_id' => $comparison->api_id,
             'comparison_id' => $comparison->id,
-            'error_key' => 'contractlens.comparison.unexpected',
+            'error_key' => $unavailable?->messageKey() ?? 'contractlens.comparison.unexpected',
             'outcome' => 'failed',
         ]);
     }

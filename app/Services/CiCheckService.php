@@ -13,6 +13,7 @@ use App\Domain\Spec\SpecException;
 use App\Domain\Spec\Validation\SpecValidationException;
 use App\Domain\Spec\Verdict\ChangeState;
 use App\Exceptions\CiCheckException;
+use App\Exceptions\FingerprintsUnavailableException;
 use App\Models\Api;
 
 /**
@@ -40,7 +41,14 @@ final class CiCheckService
             throw new CiCheckException(422, 'invalid_spec', self::issues($e));
         }
 
-        $changes = $this->engine->compare($base->fingerprintsObject(), $analysis->fingerprints);
+        try {
+            $baseFingerprints = $base->fingerprintsObject();
+        } catch (FingerprintsUnavailableException) {
+            // veraltetes Format ohne lesbare Rohdatei: verständlicher Fehler statt Scheinänderungen
+            throw new CiCheckException(409, 'base_unavailable');
+        }
+
+        $changes = $this->engine->compare($baseFingerprints, $analysis->fingerprints);
         $matrix = (new ImpactCalculator)->calculate($changes, ComparisonVerdictService::usagesFor($api));
         $consumers = $api->consumers()->orderBy('name')->get(['id', 'name']);
 
