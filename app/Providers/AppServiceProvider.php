@@ -73,7 +73,11 @@ class AppServiceProvider extends ServiceProvider
     protected function configureRateLimiting(): void
     {
         // 30/min je Token-Hash, ohne Token je IP (6.3.5)
-        RateLimiter::for('ci', fn (Request $request): Limit => Limit::perMinute(30)->by('ci:'.hash('sha256', (string) ($request->bearerToken() ?? $request->ip()))));
+        // je Token und zusätzlich je IP: wechselnde (ungültige) Tokens öffnen sonst jedes Mal ein neues Kontingent
+        RateLimiter::for('ci', fn (Request $request): array => [
+            Limit::perMinute(30)->by('ci:'.hash('sha256', (string) ($request->bearerToken() ?? $request->ip()))),
+            Limit::perMinute(60)->by('ci-ip:'.$request->ip()),
+        ]);
         RateLimiter::for('ai-notes', fn (Request $request): Limit => Limit::perDay((int) config('contractlens.ai.daily_limit', 20))->by('ai:'.$request->user()?->id));
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }

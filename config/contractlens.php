@@ -21,6 +21,6 @@ return [
     'ai' => [
         'driver' => env('CONTRACTLENS_AI_DRIVER', 'fake'),     // fake | ollama (O-06)
         'max_changes' => 30, 'daily_limit' => 20,
-        'ollama' => ['base_url' => env('OLLAMA_BASE_URL', 'http://localhost:11434'), 'model' => env('OLLAMA_MODEL'), 'timeout' => 60],
+        'ollama' => ['base_url' => env('OLLAMA_BASE_URL', 'http://localhost:11434'), 'model' => env('OLLAMA_MODEL'), 'timeout' => 30],
     ],
 ];

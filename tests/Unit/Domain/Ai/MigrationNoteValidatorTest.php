@@ -59,4 +59,26 @@ class MigrationNoteValidatorTest extends TestCase
     {
         $this->assertFalse(MigrationNoteValidator::validate($note, [1, 2]));
     }
+
+    public function test_duplicate_change_ids_are_invalid(): void
+    {
+        $note = self::valid();
+        $note['steps'][1]['change_id'] = 1;
+
+        $this->assertFalse(MigrationNoteValidator::validate($note, [1, 2]));
+    }
+
+    public function test_control_and_bidi_characters_are_invalid(): void
+    {
+        $bidi = self::valid();
+        $bidi['steps'][0]['action'] = "Feld \u{202E}entfernen";
+        $bell = self::valid();
+        $bell['summary'] = "Zwei\x07 Änderungen.";
+        $multiline = self::valid();
+        $multiline['steps'][1]['example'] = "price:\n\t\"12.50\"";
+
+        $this->assertFalse(MigrationNoteValidator::validate($bidi, [1, 2]));
+        $this->assertFalse(MigrationNoteValidator::validate($bell, [1, 2]));
+        $this->assertTrue(MigrationNoteValidator::validate($multiline, [1, 2]));
+    }
 }

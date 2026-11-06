@@ -29,14 +29,18 @@ final class MigrationNoteValidator
             return false;
         }
 
+        $seen = [];
+
         foreach ($steps as $step) {
             if (! is_array($step) || count($step) !== 3 || ! array_key_exists('change_id', $step) || ! array_key_exists('action', $step) || ! array_key_exists('example', $step)) {
                 return false;
             }
 
-            if (! is_int($step['change_id']) || ! in_array($step['change_id'], $allowedIds, true)) {
+            if (! is_int($step['change_id']) || ! in_array($step['change_id'], $allowedIds, true) || isset($seen[$step['change_id']])) {
                 return false;
             }
+
+            $seen[$step['change_id']] = true;
 
             if (! self::string($step['action'], 1, 500)) {
                 return false;
@@ -52,6 +56,9 @@ final class MigrationNoteValidator
 
     private static function string(mixed $value, int $min, int $max): bool
     {
-        return is_string($value) && mb_strlen($value) >= $min && mb_strlen($value) <= $max;
+        // Steuer- und Bidi-Zeichen (außer Zeilenumbruch/Tab) ablehnen: sie können Text in der Anzeige verfälschen.
+        return is_string($value)
+            && mb_strlen($value) >= $min && mb_strlen($value) <= $max
+            && preg_match('/[^\P{Cc}\n\t]|\p{Cf}/u', $value) !== 1;
     }
 }

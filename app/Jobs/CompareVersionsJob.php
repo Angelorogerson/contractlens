@@ -28,13 +28,17 @@ class CompareVersionsJob implements ShouldQueue
 
     public function handle(ComparisonService $comparisons, ComparisonVerdictService $verdicts): void
     {
-        $comparison = $this->comparison->refresh();
+        // Atomar beanspruchen: Läuft derselbe Job doppelt (z. B. nach retry_after), gewinnt nur einer.
+        $claimed = Comparison::query()
+            ->whereKey($this->comparison->id)
+            ->where('status', ComparisonStatus::Pending)
+            ->update(['status' => ComparisonStatus::Running]);
 
-        if ($comparison->status !== ComparisonStatus::Pending) {
+        if ($claimed === 0) {
             return;
         }
 
-        $comparison->update(['status' => ComparisonStatus::Running]);
+        $comparison = $this->comparison->refresh();
         $start = hrtime(true);
 
         $changes = $comparisons->run($comparison);
@@ -56,6 +60,12 @@ class CompareVersionsJob implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         $comparison = $this->comparison->refresh();
+
+        // Ein bereits abgeschlossenes Ergebnis nie nachträglich als fehlgeschlagen markieren.
+        if (! in_array($comparison->status, [ComparisonStatus::Pending, ComparisonStatus::Running], true)) {
+            return;
+        }
+
         $comparison->update([
             'status' => ComparisonStatus::Failed,
             'error_message' => __('contractlens.comparison.unexpected'),

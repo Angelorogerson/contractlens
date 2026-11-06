@@ -93,11 +93,38 @@ class AnalyzeVersionJob implements ShouldQueue
             ->first();
 
         if ($base !== null) {
-            $comparison = Comparison::query()->firstOrCreate(
-                ['base_version_id' => $base->id, 'target_version_id' => $version->id],
-                ['api_id' => $version->api_id, 'status' => ComparisonStatus::Pending],
-            );
+            $this->compare($base, $version);
+        }
 
+        // Wurde eine neuere Version vor dieser fertig (z. B. zwei Uploads kurz nacheinander), fehlt ihr
+        // Vergleich gegen diese Version. Dann jetzt nachholen, damit das Paar vN → vN+1 nie verloren geht.
+        $next = ApiVersion::query()
+            ->where('api_id', $version->api_id)
+            ->where('status', VersionStatus::Parsed)
+            ->where('id', '>', $version->id)
+            ->orderBy('id')
+            ->first();
+
+        if ($next !== null) {
+            $hasCloserBase = Comparison::query()
+                ->where('target_version_id', $next->id)
+                ->where('base_version_id', '>=', $version->id)
+                ->exists();
+
+            if (! $hasCloserBase) {
+                $this->compare($version, $next);
+            }
+        }
+    }
+
+    private function compare(ApiVersion $base, ApiVersion $target): void
+    {
+        $comparison = Comparison::query()->firstOrCreate(
+            ['base_version_id' => $base->id, 'target_version_id' => $target->id],
+            ['api_id' => $target->api_id, 'status' => ComparisonStatus::Pending],
+        );
+
+        if ($comparison->wasRecentlyCreated) {
             CompareVersionsJob::dispatch($comparison);
         }
     }

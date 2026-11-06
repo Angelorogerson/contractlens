@@ -46,16 +46,16 @@ Route::middleware('auth')->scopeBindings()->group(function () {
     Route::get('apis/{api:slug}/comparisons/{comparison}/impact', [ImpactController::class, 'show'])
         ->name('apis.comparisons.impact')->middleware('can:view,api');
     Route::get('apis/{api:slug}/comparisons/{comparison}/changelog', ChangelogController::class)
-        ->name('apis.comparisons.changelog')->middleware('can:view,api');
+        ->name('apis.comparisons.changelog')->middleware(['feature:changelog', 'can:view,api']);
     Route::post('apis/{api:slug}/comparisons/{comparison}/changes/{change}/accept', [ChangeAcceptanceController::class, 'store'])
-        ->name('apis.changes.accept')->middleware('can:update,api');
+        ->name('apis.changes.accept')->middleware(['feature:accept', 'can:update,api']);
     Route::delete('apis/{api:slug}/comparisons/{comparison}/changes/{change}/accept', [ChangeAcceptanceController::class, 'destroy'])
-        ->name('apis.changes.unaccept')->middleware('can:update,api');
+        ->name('apis.changes.unaccept')->middleware(['feature:accept', 'can:update,api']);
 
     Route::post('apis/{api:slug}/comparisons/{comparison}/consumers/{consumer}/migration-note', [MigrationNoteController::class, 'store'])
-        ->name('apis.migration-notes.store')->middleware(['can:update,api', 'throttle:ai-notes']);
+        ->name('apis.migration-notes.store')->middleware(['feature:ai_notes', 'can:update,api', 'throttle:ai-notes']);
     Route::patch('apis/{api:slug}/ai-opt-in', [ApiController::class, 'updateAiOptIn'])
-        ->name('apis.ai-opt-in')->middleware('can:update,api');
+        ->name('apis.ai-opt-in')->middleware(['feature:ai_notes', 'can:update,api']);
 
     Route::post('apis/{api:slug}/consumers', [ConsumerController::class, 'store'])
         ->name('apis.consumers.store')->middleware('can:update,api');

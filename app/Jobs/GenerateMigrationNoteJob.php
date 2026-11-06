@@ -15,12 +15,13 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\Tries;
 use RuntimeException;
+use Throwable;
 
 /**
  * Note erzeugen, validieren, bei ungültiger Ausgabe einmal wiederholen, sonst Standardtexte (FACT §11).
  */
 #[Tries(1)]
-#[Timeout(60)]
+#[Timeout(90)] // zwei Versuche à höchstens 30 s HTTP (config ai.ollama.timeout) plus Puffer
 class GenerateMigrationNoteJob implements ShouldQueue
 {
     use Queueable;
@@ -48,13 +49,34 @@ class GenerateMigrationNoteJob implements ShouldQueue
             }
         }
 
-        $outcome = $content === null ? 'fallback' : 'generated';
-
         if ($content === null) {
-            $content = FallbackTemplates::note($this->input);
-            $model = AiNote::FALLBACK_MODEL;
+            $this->storeFallback();
+
+            return;
         }
 
+        $this->store($content, $model, 'generated');
+    }
+
+    /**
+     * Auch bei Timeout oder unerwartetem Fehler bekommt die Oberfläche eine Note (Standardtexte),
+     * sonst würde sie endlos auf „Wird erzeugt …“ warten.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        $this->storeFallback();
+    }
+
+    private function storeFallback(): void
+    {
+        $this->store(FallbackTemplates::note($this->input), AiNote::FALLBACK_MODEL, 'fallback');
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function store(array $content, string $model, string $outcome): void
+    {
         AiNote::query()->firstOrCreate(
             ['comparison_id' => $this->comparisonId, 'consumer_id' => $this->consumerId, 'input_hash' => $this->input->hash()],
             ['content' => $content, 'model' => $model],
