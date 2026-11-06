@@ -22,6 +22,8 @@ async function seriousViolations(page: Page) {
 
 for (const colorScheme of ['light', 'dark'] as const) {
     test(`axe ohne serious/critical (${colorScheme})`, async ({ page }) => {
+        // sechs axe-Scans plus zwei synchrone Uploads: 30 s reichen auf langsamen Maschinen nicht
+        test.setTimeout(90_000);
         await page.emulateMedia({ colorScheme });
 
         await page.goto('/');
@@ -56,9 +58,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
                     `database/seeders/demo/order-service-${version}.yaml`,
                 );
             await page.getByRole('button', { name: 'Hochladen' }).click();
+            // E2E nutzt die sync-Queue: Analyse und Vergleich laufen im Upload-Request und brauchen auf langsamen Maschinen > 5 s
             await expect(
                 page.getByRole('heading', { level: 1, name: 'Order Service' }),
-            ).toBeVisible();
+            ).toBeVisible({ timeout: 20_000 });
         }
 
         expect(await seriousViolations(page), 'apis/show').toEqual([]);

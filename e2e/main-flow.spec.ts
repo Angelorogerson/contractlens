@@ -125,6 +125,8 @@ test('Hauptablauf: registrieren, hochladen, Consumer, Vergleich, Impact', async 
             .getByLabel('Datei auswählen')
             .setInputFiles('database/seeders/demo/order-service-v2.yaml');
         await page.getByRole('button', { name: 'Hochladen' }).click();
+        // Mit fertigem Ergebnis öffnet die API-Seite den Tab „Letzter Vergleich“; der Fortschritt steht unter „Versionen“
+        await page.getByRole('tab', { name: 'Versionen' }).click();
         await expect(
             page
                 .getByRole('list', { name: 'Fortschritt' })
