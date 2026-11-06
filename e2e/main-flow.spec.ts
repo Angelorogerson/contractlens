@@ -7,6 +7,9 @@ import { expect, test } from '@playwright/test';
 test('Hauptablauf: registrieren, hochladen, Consumer, Vergleich, Impact', async ({
     page,
 }) => {
+    // elf Schritte mit Registrierung, zwei Uploads und Vergleich: das 30-s-Standardbudget reicht
+    // auf langsamen Maschinen (php artisan serve, ein Worker) nicht; die Einzel-Assertions bleiben streng
+    test.setTimeout(90_000);
     const errors: string[] = [];
     const foreign: string[] = [];
 
