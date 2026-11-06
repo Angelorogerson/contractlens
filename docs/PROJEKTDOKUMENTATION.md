@@ -121,7 +121,7 @@ Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der
 ### 5.1 Navigation
 
 - **Öffentlich:** Startseite (`/`) mit Header-Navigation (Regeln & Begriffe, Anmelden/Registrieren bzw. Dashboard) und Footer; `/regeln`.
-- **Angemeldet:** linke Seitenleiste (`components/app-sidebar.tsx`) mit _Dashboard_, Liste der eigenen APIs (höchstens 20, danach „Alle anzeigen“), _Regeln & Begriffe_ und _Einstellungen_. Oben steht eine Breadcrumb-Navigation. Auf kleinen Bildschirmen wird die Seitenleiste zum ausklappbaren Panel.
+- **Angemeldet:** linke Seitenleiste (`components/app-sidebar.tsx`) mit _Dashboard_, Liste der eigenen APIs (höchstens 20, danach „Alle anzeigen“), _Regeln & Begriffe_ und _Einstellungen_, ganz unten _Systemstatus_. Oben steht eine Breadcrumb-Navigation. Auf kleinen Bildschirmen wird die Seitenleiste zum ausklappbaren Panel.
 - **Einstellungen** (`layouts/settings/layout.tsx`): Profil, Sicherheit, Darstellung, CI-Tokens.
 
 ### 5.2 Seiten
@@ -141,7 +141,8 @@ Alle vier stehen standardmäßig auf `true`. Ein abgeschaltetes Modul ist in der
 | `settings/profile.tsx`                   | `/settings/profile`         | Profil, Konto-Export, Konto löschen                                                                                                                                                                                                                                                                             |
 | `settings/security.tsx`                  | `/settings/security`        | Passwort, 2FA, Passkeys (Passwortbestätigung nötig)                                                                                                                                                                                                                                                             |
 | `settings/appearance.tsx`                | `/settings/appearance`      | hell / dunkel / System                                                                                                                                                                                                                                                                                          |
-| `settings/tokens.tsx`                    | `/settings/tokens`          | CI-Tokens erzeugen (Klartext nur einmal sichtbar), widerrufen, Aufruf-Beispiel                                                                                                                                                                                                                                  |
+| `settings/tokens.tsx`                    | `/settings/tokens`          | CI-Tokens erzeugen (Klartext nur einmal sichtbar, Laufzeit 30/90/180 Tage oder ohne Ablauf), rotieren, widerrufen, Ablauf mit Warnung ≤ 14 Tage, Aufruf-Beispiel                                                                                                                                                |
+| `status.tsx`                             | `/status`                   | Systemstatus: Worker und Scheduler zuletzt gesehen, wartende und fehlgeschlagene Jobs (nur Anzahl), je mit Ampel, Text, Icon und Befehl                                                                                                                                                                         |
 
 ---
 
@@ -318,9 +319,9 @@ Die Schwellen (`verdict.block_min_affecting`, `verdict.review_min_potential`) st
 
 **Antwort bei Erfolg:** immer HTTP 200, das Urteil steht im Body. Schema: `docs/schemas/ci-check-result.schema.json` mit `verdict`, `api`, `base_version`, `counts`, `changes` (inkl. betroffener Consumer-Namen), `affected_consumers`.
 
-**Fehler:** 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`.
+**Fehler:** 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Ein **abgelaufenes** Token bekommt bewusst dieselbe Antwort wie ein unbekanntes oder widerrufenes (401 `invalid_token`); der CI-Vertrag und das Schema bleiben unverändert.
 
-**Tokens** (`settings/tokens`): je API, Name frei wählbar. Gespeichert wird **nur der SHA-256-Hash**, der Klartext wird genau einmal angezeigt. `last_used_at` wird gepflegt, Widerruf über `revoked_at`. Die App zeigt einen kopierbaren `curl`-Aufruf mit der echten URL und dem Token nur als Platzhalter `$CONTRACTLENS_TOKEN`. Die Pipeline schlägt mit `--fail-with-body` und `jq -e '.verdict == "pass" or .verdict == "review"'` fehl, sowohl bei `block` als auch bei jedem HTTP-Fehler.
+**Tokens** (`settings/tokens`): je API, Name frei wählbar. Gespeichert wird **nur der SHA-256-Hash**, der Klartext wird genau einmal angezeigt. `last_used_at` wird gepflegt, Widerruf über `revoked_at`. **Ablauf** (`expires_at`, Funktion 11): beim Erzeugen 30, 90 (Standard) oder 180 Tage oder „ohne Ablauf“; Tokens aus der Zeit vor der Spalte bleiben unbefristet. Die Seite zeigt das Ablaufdatum, warnt bei ≤ 14 Tagen und markiert abgelaufene Tokens. **Rotieren** (`POST settings/tokens/{id}/rotate`, nur Besitzer, 10/min, Bestätigungsdialog) erzeugt ein neues Token für dieselbe API mit gleichem Namen und gleicher Laufzeit, zeigt den Klartext einmal und setzt das Ablaufdatum des alten auf „jetzt + 24 h“ (Übergangszeit); ein früheres Ablaufdatum bleibt erhalten. Widerrufene oder abgelaufene Tokens lassen sich nicht rotieren. Die App zeigt einen kopierbaren `curl`-Aufruf mit der echten URL und dem Token nur als Platzhalter `$CONTRACTLENS_TOKEN`. Die Pipeline schlägt mit `--fail-with-body` und `jq -e '.verdict == "pass" or .verdict == "review"'` fehl, sowohl bei `block` als auch bei jedem HTTP-Fehler.
 
 ---
 
@@ -421,7 +422,7 @@ Alle Fremdschlüssel löschen kaskadierend. Wird ein Konto gelöscht, verschwind
 | `changes`         | `comparison_id`, `rule`, `code` (R01…), `severity`, `location`, `display_location`, `before`/`after` (JSON), `accepted_at`, `accepted_reason` (500)                                                                 | Index (`comparison_id`,`severity`)                       |
 | `consumers`       | `api_id`, `name` (100), `contact_note` (500)                                                                                                                                                                        | unique (`api_id`,`name`)                                 |
 | `consumer_usages` | `consumer_id`, `location_prefix` (512, binäre Kollation)                                                                                                                                                            | unique (`consumer_id`,`location_prefix`)                 |
-| `ci_tokens`       | `api_id`, `name`, `token_hash` (sha256, eindeutig), `last_used_at`, `revoked_at`                                                                                                                                    | `token_hash` unique                                      |
+| `ci_tokens`       | `api_id`, `name`, `token_hash` (sha256, eindeutig), `last_used_at`, `revoked_at`, `expires_at` (nullable = unbefristet)                                                                                             | `token_hash` unique                                      |
 | `ai_notes`        | `comparison_id`, `consumer_id`, `input_hash`, `content` (JSON), `model`                                                                                                                                             | unique (`comparison_id`,`consumer_id`,`input_hash`)      |
 
 **Systemtabellen** aus Laravel und Fortify: `users` (inkl. 2FA-Spalten), `passkeys`, `sessions`, `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`.
@@ -474,6 +475,13 @@ sequenceDiagram
 - **Erneut starten** (`ComparisonRetryController`): nur für `failed`, Status zurück auf `pending`, Job neu starten.
 - **Bereinigung hängender Vergleiche**: `php artisan contractlens:reap-stale {--minutes=15}` setzt `pending`/`running`-Vergleiche, die älter als die Schwelle sind (mindestens 5 Minuten), auf `failed`. Der Scheduler (`routes/console.php`) führt das stündlich aus, aber **nur**, wenn `php artisan schedule:work` bzw. ein Cron für `schedule:run` läuft.
 
+### 12.2a Systemstatus und Lebenszeichen (Funktion 10)
+
+- **Worker-Lebenszeichen:** `AppServiceProvider` hängt `SystemHeartbeat::workerBeat()` an `Queue::looping` (jeder Schleifendurchlauf, auch ohne Jobs) und `Queue::before`. Geschrieben wird in den Cache (`contractlens:heartbeat:worker`), aber je Worker-Prozess höchstens alle 30 s; die Drosselung liegt im Singleton und kostet keinen Lesezugriff.
+- **Scheduler-Lebenszeichen:** `routes/console.php` enthält neben dem unveränderten Reaper-Eintrag `Schedule::call(...)->everyMinute()` (Name `contractlens:heartbeat`), der `contractlens:heartbeat:scheduler` schreibt.
+- **Auswertung** (`SystemStatusService`): Worker und Scheduler gelten bis 2 min nach dem letzten Lebenszeichen als aktiv. Wartende Jobs sind nicht reservierte, fällige Einträge der Tabelle `jobs`; ältester > 1 min gelb, > 5 min rot. Fehlgeschlagene Jobs werden über den Failed-Job-Provider nur **gezählt**. Ohne Worker ist der Status rot, wenn Jobs warten, sonst gelb; fehlender Scheduler ist gelb. Bei `QUEUE_CONNECTION=sync` (E2E) ist kein Worker nötig.
+- **Oberfläche:** `/status` lädt die Teil-Prop `system` alle 10 s nach (höchstens 5 min, dann Pause mit „Aktualisieren“). Zusätzlich zeigt das App-Layout einen dezenten Hinweis, wenn Jobs warten und seit über 2 min kein Worker-Lebenszeichen kam. Die Prop `workerMissing` ist eine Inertia-**once**-Prop: Sie wird beim ersten Seitenaufruf und danach höchstens einmal je Minute berechnet, nicht bei jeder Navigation.
+
 ### 12.3 Neubewertung nach Consumer-Änderungen
 
 Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurücknehmen lösen `ComparisonVerdictService` aus. Er berechnet Impact und Urteil der betroffenen Vergleiche neu, **synchron** im Request. Grund: Die Daten liegen schon als Fingerprints bzw. Änderungen vor, die Berechnung ist schnell.
@@ -511,12 +519,13 @@ Anlegen, Speichern oder Löschen eines Consumers sowie Akzeptieren und Zurückne
 | POST                | `…/consumers/{consumer}/migration-note`                 | `MigrationNoteController@store` | `feature:ai_notes`, `can:update`, 20/Tag |
 | POST/GET/PUT/DELETE | `/apis/{slug}/consumers…`                               | `ConsumerController`            | `can:update`                             |
 | GET                 | `/apis/{slug}/tree?parent=…` bzw. `?q=…`                | `ApiTreeController` (JSON)      | `can:view`, 120/min                      |
+| GET                 | `/status`, `/status.json`                               | `SystemStatusController`        | auth; JSON 60/min, 503 bei `error`       |
 
 Alle `/apis/{slug}/…`-Routen nutzen **gescopte Route-Bindings**: Ein Vergleich, Consumer oder eine Änderung wird nur innerhalb der eigenen API gefunden.
 
 ### 13.2 Einstellungen (`routes/settings.php`)
 
-Profil (GET/PATCH), Export (GET, 5/min), CI-Tokens (GET, POST 10/min, DELETE mit `can:delete`), Konto löschen (DELETE, Passwort), Sicherheit (GET mit Passwortbestätigung), Passwort (PUT, 6/min), Darstellung (GET) sowie `/.well-known/passkey-endpoints`.
+Profil (GET/PATCH), Export (GET, 5/min), CI-Tokens (GET, POST 10/min, DELETE mit `can:delete`, POST `…/rotate` mit `can:rotate` und 10/min), Konto löschen (DELETE, Passwort), Sicherheit (GET mit Passwortbestätigung), Passwort (PUT, 6/min), Darstellung (GET) sowie `/.well-known/passkey-endpoints`.
 
 ### 13.3 API (`routes/api.php`, zustandslos)
 
@@ -532,8 +541,8 @@ Login (5/min je E-Mail+IP), Registrierung, Logout, Passwort-Reset, 2FA-Challenge
 
 - **Authentifizierung:** Laravel Fortify. Registrierung und Passwort-Reset sind aktiv; 2FA (TOTP mit Wiederherstellungscodes) und Passkeys sind optional pro Konto. Die **E-Mail-Verifizierung ist bewusst aus** (E-04: lokal kein Mailserver). Die Middleware `verified` lässt deshalb jeden angemeldeten Benutzer durch, und Reset-Mails landen mit `MAIL_MAILER=log` im Log.
 - **Rollen:** keine. Es gibt kein Admin-Konto und keine Teams.
-- **Besitzmodell:** Jede API gehört genau einem Benutzer. `ApiPolicy` erlaubt `view`/`update` nur dem Besitzer und antwortet Fremden mit **404 statt 403**, damit nicht erkennbar ist, ob eine API existiert. `CiTokenPolicy` regelt das Widerrufen von Tokens.
-- **CI-Zugriff:** über Bearer-Token je API statt Sitzung. Die Middleware `AuthenticateCiToken` sucht den SHA-256-Hash, ignoriert widerrufene Tokens und prüft die Zuordnung zur API.
+- **Besitzmodell:** Jede API gehört genau einem Benutzer. `ApiPolicy` erlaubt `view`/`update` nur dem Besitzer und antwortet Fremden mit **404 statt 403**, damit nicht erkennbar ist, ob eine API existiert. `CiTokenPolicy` regelt Widerrufen und Rotieren von Tokens (Fremde: 404).
+- **CI-Zugriff:** über Bearer-Token je API statt Sitzung. Die Middleware `AuthenticateCiToken` sucht den SHA-256-Hash, ignoriert widerrufene und abgelaufene Tokens (Scope `usable`) und prüft die Zuordnung zur API.
 - **Demo-Login:** nur, wenn `CONTRACTLENS_DEMO_LOGIN=true` **und** `APP_ENV` gleich `local` oder `e2e` ist. Die Sitzung wird beim Login erneuert.
 - **Passwortregeln:** in Produktion streng (`Password::defaults`), sonst Laravel-Standard.
 
@@ -541,21 +550,22 @@ Login (5/min je E-Mail+IP), Registrierung, Logout, Passwort-Reset, 2FA-Challenge
 
 ## 15. Sicherheit und Datenschutz
 
-| Bereich            | Mechanismus                                                                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Isolation          | Policies mit 404, gescopte Bindings, Token-Prüfung gegen die API                                                                                                                                              |
-| Uploads            | 2 MB, Endungen `.json/.yaml/.yml`, UTF-8 und kein NUL-Byte, Label-Regex; YAML ohne Objekte, Konstanten und Tags; Grenzen für Tiefe, Knoten, Aliase und `$ref`; nur interne `$ref` (kein SSRF über Referenzen) |
-| Speicherung        | Dateien privat unter UUID-Namen, nie öffentlich ausgeliefert                                                                                                                                                  |
-| Geheimnisse        | CI-Tokens nur als SHA-256; Klartext einmalig; Passwort, 2FA und Passkey-Daten nicht im Export; `$hidden` an Modellen                                                                                          |
-| Ausgabe            | React rendert Texte escaped; Changelog wird Markdown-sicher escaped und mit `Content-Disposition: attachment` geliefert                                                                                       |
-| Header             | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS bei HTTPS (`SecurityHeaders`, global)                              |
-| CSRF               | Laravel-Standard für Web-Routen; CI-API zustandslos                                                                                                                                                           |
-| Rate Limits        | Login 5/min, 2FA 5/min, Passkeys 10/min, Uploads 10/min, Baum 120/min, Export 5/min, Passwort 6/min, Token-Erzeugung 10/min, Retry 10/min, Demo 10/min, CI 30/min je Token + 60/min je IP, KI 20/Tag          |
-| Feature-Schalter   | serverseitig durchgesetzt (`EnsureFeatureEnabled`)                                                                                                                                                            |
-| Logging            | `SpecLog` schreibt nur erlaubte Felder (IDs, Kennzahlen, Ergebnis), nie Inhalte aus Spezifikationen, Consumer-Namen oder Benutzer-IDs bei Löschung                                                            |
-| Externe Ressourcen | keine Web-Fonts, keine CDNs; KI standardmäßig ohne Netzwerk                                                                                                                                                   |
-| Betroffenenrechte  | Konto-Export (JSON inkl. Rohtext der Spezifikationen) und vollständige Löschung (Datenbank-Kaskade, Dateien nach dem Commit, Sitzungen anderer Geräte)                                                        |
-| Datenbank          | `DB::prohibitDestructiveCommands` in Produktion                                                                                                                                                               |
+| Bereich            | Mechanismus                                                                                                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Isolation          | Policies mit 404, gescopte Bindings, Token-Prüfung gegen die API                                                                                                                                                                                |
+| Uploads            | 2 MB, Endungen `.json/.yaml/.yml`, UTF-8 und kein NUL-Byte, Label-Regex; YAML ohne Objekte, Konstanten und Tags; Grenzen für Tiefe, Knoten, Aliase und `$ref`; nur interne `$ref` (kein SSRF über Referenzen)                                   |
+| Speicherung        | Dateien privat unter UUID-Namen, nie öffentlich ausgeliefert                                                                                                                                                                                    |
+| Geheimnisse        | CI-Tokens nur als SHA-256; Klartext einmalig; Ablauf (Standard 90 Tage) und Rotation mit 24 h Übergangszeit begrenzen die Wirkung geleakter Tokens; Passwort, 2FA und Passkey-Daten nicht im Export; `$hidden` an Modellen                      |
+| Betriebsstatus     | `/status` und `/status.json` nur angemeldet; nur Zeitpunkte und Zahlen, keine Job-Payloads, Queue-Inhalte oder Exception-Texte                                                                                                                  |
+| Ausgabe            | React rendert Texte escaped; Changelog wird Markdown-sicher escaped und mit `Content-Disposition: attachment` geliefert                                                                                                                         |
+| Header             | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS bei HTTPS (`SecurityHeaders`, global)                                                                |
+| CSRF               | Laravel-Standard für Web-Routen; CI-API zustandslos                                                                                                                                                                                             |
+| Rate Limits        | Login 5/min, 2FA 5/min, Passkeys 10/min, Uploads 10/min, Baum 120/min, Export 5/min, Passwort 6/min, Token-Erzeugung 10/min, Token-Rotation 10/min, Status-JSON 60/min, Retry 10/min, Demo 10/min, CI 30/min je Token + 60/min je IP, KI 20/Tag |
+| Feature-Schalter   | serverseitig durchgesetzt (`EnsureFeatureEnabled`)                                                                                                                                                                                              |
+| Logging            | `SpecLog` schreibt nur erlaubte Felder (IDs, Kennzahlen, Ergebnis), nie Inhalte aus Spezifikationen, Consumer-Namen oder Benutzer-IDs bei Löschung                                                                                              |
+| Externe Ressourcen | keine Web-Fonts, keine CDNs; KI standardmäßig ohne Netzwerk                                                                                                                                                                                     |
+| Betroffenenrechte  | Konto-Export (JSON inkl. Rohtext der Spezifikationen) und vollständige Löschung (Datenbank-Kaskade, Dateien nach dem Commit, Sitzungen anderer Geräte)                                                                                          |
+| Datenbank          | `DB::prohibitDestructiveCommands` in Produktion                                                                                                                                                                                                 |
 
 Hinweis für jede öffentliche Vorführung: `APP_DEBUG=false` setzen.
 
@@ -563,22 +573,25 @@ Hinweis für jede öffentliche Vorführung: `APP_DEBUG=false` setzen.
 
 ## 16. Fehlerbehandlung und Zustände
 
-| Situation                                 | Verhalten                                                                                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Validierungsfehler im Formular            | Inline-Fehler am Feld; Spezifikationsfehler als Liste mit Zeile bzw. Pfad; doppelte Spezifikation → Hinweis auf die vorhandene Version |
-| Spezifikation fachlich ungültig           | Version `failed` mit Meldung in der Zeitleiste; neu hochladen                                                                          |
-| Unerwarteter Analysefehler                | Version `failed` mit allgemeiner Meldung (`failed()`-Hook)                                                                             |
-| Vergleich fehlgeschlagen                  | Alert mit Meldung und Button **Erneut starten** auf Diff- und Impact-Seite                                                             |
-| Worker abgebrochen, Vergleich hängt       | Reaper setzt ihn nach 15 min auf `failed` → Erneut starten                                                                             |
-| Kein Queue-Worker                         | Hinweis nach 30 s; Polling pausiert nach 3 min mit „Erneut prüfen“                                                                     |
-| Server- oder Netzwerkfehler beim Polling  | Polling stoppt, Hinweis statt Fehler-Modal im Takt                                                                                     |
-| KI-Ausgabe ungültig oder Timeout          | einmal wiederholen, dann Standardtexte; Kennzeichnung in der UI                                                                        |
-| Baum lädt nicht                           | Fehlerzeile mit „Erneut versuchen“ (per Tastatur bedienbar); Suche zeigt einen eigenen Fehlertext statt „keine Treffer“                |
-| Fremder Zugriff                           | 404                                                                                                                                    |
-| Zu viele Anfragen                         | 429 (Web: Fehlerseite bzw. Toast; CI: `rate_limited`)                                                                                  |
-| Destruktive Aktionen                      | Bestätigungsdialog, gegen Doppelklick gesperrt                                                                                         |
-| Kopieren nicht möglich (http, verweigert) | sichtbare Meldung statt stillem Scheitern                                                                                              |
-| Leere Zustände                            | jeweils mit Erklärung und nächster Aktion (Dashboard, Versionen, Consumer, Vergleich, Impact)                                          |
+| Situation                                       | Verhalten                                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Validierungsfehler im Formular                  | Inline-Fehler am Feld; Spezifikationsfehler als Liste mit Zeile bzw. Pfad; doppelte Spezifikation → Hinweis auf die vorhandene Version                                         |
+| Spezifikation fachlich ungültig                 | Version `failed` mit Meldung in der Zeitleiste; neu hochladen                                                                                                                  |
+| Unerwarteter Analysefehler                      | Version `failed` mit allgemeiner Meldung (`failed()`-Hook)                                                                                                                     |
+| Vergleich fehlgeschlagen                        | Alert mit Meldung und Button **Erneut starten** auf Diff- und Impact-Seite                                                                                                     |
+| Worker abgebrochen, Vergleich hängt             | Reaper setzt ihn nach 15 min auf `failed` → Erneut starten                                                                                                                     |
+| Kein Queue-Worker                               | Hinweis nach 30 s; Polling pausiert nach 3 min mit „Erneut prüfen“; App-weiter Hinweis mit Link auf `/status`, wenn Jobs warten und seit > 2 min kein Worker-Lebenszeichen kam |
+| Scheduler läuft nicht                           | `/status` zeigt gelb mit Befehl `php artisan schedule:work`                                                                                                                    |
+| CI-Token abgelaufen                             | 401 `invalid_token` wie bei falschem Token; Tokens-Seite markiert „abgelaufen“, Warnung ab 14 Tagen Restlaufzeit                                                               |
+| Rotieren eines widerrufenen/abgelaufenen Tokens | Fehler-Toast, nichts wird angelegt                                                                                                                                             |
+| Server- oder Netzwerkfehler beim Polling        | Polling stoppt, Hinweis statt Fehler-Modal im Takt                                                                                                                             |
+| KI-Ausgabe ungültig oder Timeout                | einmal wiederholen, dann Standardtexte; Kennzeichnung in der UI                                                                                                                |
+| Baum lädt nicht                                 | Fehlerzeile mit „Erneut versuchen“ (per Tastatur bedienbar); Suche zeigt einen eigenen Fehlertext statt „keine Treffer“                                                        |
+| Fremder Zugriff                                 | 404                                                                                                                                                                            |
+| Zu viele Anfragen                               | 429 (Web: Fehlerseite bzw. Toast; CI: `rate_limited`)                                                                                                                          |
+| Destruktive Aktionen                            | Bestätigungsdialog, gegen Doppelklick gesperrt                                                                                                                                 |
+| Kopieren nicht möglich (http, verweigert)       | sichtbare Meldung statt stillem Scheitern                                                                                                                                      |
+| Leere Zustände                                  | jeweils mit Erklärung und nächster Aktion (Dashboard, Versionen, Consumer, Vergleich, Impact)                                                                                  |
 
 ---
 
@@ -642,6 +655,8 @@ composer run dev                   # Server, Queue-Worker, Vite
 
 Ohne `composer run dev` müssen Server und Worker getrennt laufen: `php artisan serve` und `php artisan queue:work --tries=1 --timeout=120`. Für die Bereinigung hängender Vergleiche zusätzlich `php artisan schedule:work`.
 
+Ob Worker und Scheduler laufen, zeigt **`/status`** (Sidebar unten). Für ein Monitoring liefert `GET /status.json` (angemeldet) `status` (`ok`/`warning`/`error`), `worker`/`scheduler` (`last_seen_at`, `age_seconds`), `pending` (`count`, `oldest_age_seconds`) und `failed` (`count`); bei `error` antwortet der Endpunkt mit HTTP 503. Die Lebenszeichen liegen im Cache (`CACHE_STORE=database`); ein `cache:clear` setzt sie zurück, bis Worker bzw. Scheduler sich wieder melden (≤ 30 s bzw. ≤ 1 min).
+
 ### 19.3 Wichtige Umgebungsvariablen
 
 | Variable                                          | Bedeutung                                    |
@@ -681,7 +696,9 @@ Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `
 
 - APIs und Versionen lassen sich nicht einzeln löschen oder bearbeiten, nur über die Kontolöschung (bewusste Entscheidung, Playbook §2.3).
 - Der CI-Endpunkt unterscheidet unbekannte API (404) und falsches Token (401). Ob ein Slug existiert, ist damit erkennbar; der Zufallsanteil im Slug erschwert das Raten.
-- Der Reaper wirkt nur bei laufendem Scheduler.
+- Der Reaper wirkt nur bei laufendem Scheduler. Ob er läuft, zeigt `/status`.
+- Systemstatus: Die Lebenszeichen sagen nur, dass **ein** Worker bzw. Scheduler lebt, nicht wie viele und nicht auf welcher Queue. Ein Job, der länger als 2 min läuft, kann den Worker kurz als „nicht gesehen“ erscheinen lassen (Timeout ist 120 s). `/status.json` braucht eine Sitzung; für ein externes Monitoring ohne Login gibt es noch keinen Token-Zugang.
+- CI-Tokens: Die Laufzeit eines rotierten Tokens wird aus `created_at`/`expires_at` abgeleitet und auf 30/90/180 Tage gerundet. Abgelaufene Tokens bleiben als Datensatz erhalten (wie widerrufene). Es gibt keine Benachrichtigung vor dem Ablauf außer der Warnung auf der Tokens-Seite.
 - Feature-Schalter nur in der Konfigurationsdatei, nicht über `.env`.
 - Baum-Performance: Bei 2 000 Operationen lädt die Consumer-Seite in ca. 1,8–2,8 s statt < 1 s (OP-5).
 - Auf langsamen Rechnern bricht `composer test` PHPUnit nach 300 s ab; dann `php artisan test` direkt nutzen.

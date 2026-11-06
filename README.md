@@ -122,7 +122,7 @@ TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, 
 - Upload: Größe, Endung, UTF-8/NUL-Prüfung; YAML ohne Objekte/Konstanten/Tags; Tiefen- und Knotenlimits; `$ref` nur intern
 - Rate Limits: Uploads 10/min, CI 30/min, KI-Hinweise 20/Tag, Baum 120/min, Export 5/min, Demo-Login 10/min
 - Logging ohne Inhalte aus Spezifikationen (Positivliste), Spezifikationen privat unter `storage/app/private`
-- CI-Tokens nur als sha256 gespeichert, Klartext einmalig angezeigt
+- CI-Tokens nur als sha256 gespeichert, Klartext einmalig angezeigt; Ablauf nach 30/90/180 Tagen (Standard 90) oder unbefristet, Rotation mit 24 h Übergangszeit
 - keine Web-Fonts, keine CDNs
 - Sicherheits-Header (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS bei HTTPS) für alle Antworten
 - Feature-Schalter werden serverseitig durchgesetzt: abgeschaltete Zusatzmodule antworten mit 404
@@ -130,7 +130,7 @@ TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, 
 
 ## CI-Nutzung
 
-Token unter Einstellungen → CI-Tokens erzeugen, dann:
+Token unter Einstellungen → CI-Tokens erzeugen (Laufzeit 30, 90 oder 180 Tage, Standard 90, oder „ohne Ablauf“), dann:
 
 ```bash
 curl -sS -X POST "http://127.0.0.1:8000/api/ci/order-service-k3m9qa/check" \
@@ -140,6 +140,10 @@ jq -e '.verdict == "pass" or .verdict == "review"' result.json   # block (oder k
 ```
 
 Bei Erfolg antwortet der Endpunkt immer mit 200, das Urteil steht im Body ([Schema](docs/schemas/ci-check-result.schema.json)). Fehler: 401 `invalid_token`, 404 `not_found`, 409 `no_base_version`, 422 `invalid_spec` (mit `issues`), 429 `rate_limited`. Gespeichert wird nichts.
+
+**Ablauf und Rotation:** Ein abgelaufenes Token erhält **dieselbe** Antwort wie ein falsches oder widerrufenes (401 `invalid_token`); der CI-Vertrag ändert sich dadurch nicht. Die Tokens-Seite zeigt das Ablaufdatum, warnt ab 14 Tagen Restlaufzeit und markiert abgelaufene Tokens. **Rotieren** erzeugt ein neues Token mit gleichem Namen, gleicher API und gleicher Laufzeit (Klartext einmalig sichtbar); das alte gilt noch 24 Stunden, damit du das Secret in der Pipeline austauschen kannst. Läuft das alte ohnehin früher ab, bleibt das frühere Datum. Tokens von vor der Ablauf-Funktion bleiben unbefristet.
+
+**Systemstatus:** Unter `/status` (Sidebar unten) siehst du, wann Queue-Worker und Scheduler zuletzt aktiv waren, wie viele Jobs warten und wie viele fehlgeschlagen sind (nur die Anzahl). `GET /status.json` liefert dasselbe für ein Monitoring (angemeldet, HTTP 503 bei Status `error`).
 
 ## KI-Hinweis
 
