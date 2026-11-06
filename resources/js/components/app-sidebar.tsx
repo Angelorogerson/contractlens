@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Boxes, LayoutGrid, Settings } from 'lucide-react';
+import { Activity, BookOpen, Boxes, LayoutGrid, Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { t } from '@/i18n';
-import { dashboard, rules } from '@/routes';
+import { dashboard, rules, status } from '@/routes';
 import { show as apiShow } from '@/routes/apis';
 import { edit as profileEdit } from '@/routes/profile';
 import type { NavItem } from '@/types';
@@ -41,6 +41,15 @@ const settingsNavItems: NavItem[] = [
         title: t('nav.settings'),
         href: profileEdit(),
         icon: Settings,
+    },
+];
+
+// Funktion 10: Systemstatus unten in der Sidebar (Betrieb, nicht Fachlichkeit)
+const footerNavItems: NavItem[] = [
+    {
+        title: t('nav.status'),
+        href: status(),
+        icon: Activity,
     },
 ];
 
@@ -106,6 +115,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                <NavMain items={footerNavItems} />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

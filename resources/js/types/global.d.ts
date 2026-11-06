@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             sidebarApis: { name: string; slug: string }[];
             sidebarApisMore: boolean;
+            /** Funktion 10: once-Prop – Jobs warten, aber kein Worker-Lebenszeichen seit > 2 min */
+            workerMissing?: boolean;
             [key: string]: unknown;
         };
     }

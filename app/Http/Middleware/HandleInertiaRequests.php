@@ -4,9 +4,12 @@ namespace App\Http\Middleware;
 
 use App\Models\Api;
 use App\Models\User;
+use App\Services\SystemStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -48,6 +51,21 @@ class HandleInertiaRequests extends Middleware
             // UI-1: eigene APIs in der Sidebar, max. 20, danach „Alle anzeigen“ → Dashboard
             'sidebarApis' => fn (): array => $this->sidebarApis($request)->take(20)->values()->all(),
             'sidebarApisMore' => fn (): bool => $this->sidebarApis($request)->count() > 20,
+        ];
+    }
+
+    /**
+     * Funktion 10: Hinweis „Jobs warten, aber kein Worker“. Als once-Prop wird er nur beim ersten
+     * Seitenaufruf und danach höchstens einmal je Minute berechnet, nicht bei jeder Navigation.
+     *
+     * @return array<string, callable|OnceProp>
+     */
+    public function shareOnce(Request $request): array
+    {
+        return [
+            ...parent::shareOnce($request),
+            'workerMissing' => Inertia::once(fn (): bool => $request->user() instanceof User
+                && app(SystemStatusService::class)->workerMissing())->until(60),
         ];
     }
 

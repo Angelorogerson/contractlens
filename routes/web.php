@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\MigrationNoteController;
+use App\Http\Controllers\SystemStatusController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -80,6 +81,15 @@ Route::middleware('auth')->scopeBindings()->group(function () {
 
     Route::get('apis/{api:slug}/tree', ApiTreeController::class)
         ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1']);
+});
+
+// Funktion 10: Systemstatus (Worker, Scheduler, Warteschlange) als Seite und als JSON-Healthcheck.
+// Nur für angemeldete Benutzer; enthält nur Zeitpunkte und Zahlen, keine Payloads.
+Route::middleware('auth')->group(function () {
+    Route::get('status', [SystemStatusController::class, 'show'])->name('status');
+    Route::get('status.json', [SystemStatusController::class, 'json'])
+        ->middleware('throttle:60,1')
+        ->name('status.json');
 });
 
 require __DIR__.'/settings.php';
