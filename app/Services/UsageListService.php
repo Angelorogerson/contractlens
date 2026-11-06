@@ -44,7 +44,7 @@ final class UsageListService
      */
     public function resolve(ApiVersion $version, string $text): array
     {
-        $fps = $version->fingerprintsObject();
+        $fps = self::displayFingerprints($version);
         $candidates = [];
         $invalid = [];
         $lines = self::lines($text);
@@ -82,11 +82,31 @@ final class UsageListService
      */
     public function export(Consumer $consumer, ?ApiVersion $version): string
     {
-        $fps = $version?->fingerprintsObject();
+        $prefixes = $consumer->usages()->orderBy('id')->pluck('location_prefix');
 
-        return $consumer->usages()->orderBy('id')->pluck('location_prefix')
+        // Ohne Nutzung kein Grund, das (große) Fingerprint-JSON zu laden (OP-5)
+        if ($prefixes->isEmpty()) {
+            return '';
+        }
+
+        $fps = $version === null ? null : self::displayFingerprints($version);
+
+        return $prefixes
             ->map(fn (mixed $p): string => $fps === null ? (string) $p : RuleHelpers::displayLocation((string) $p, $fps, $fps))
             ->implode("\n");
+    }
+
+    /**
+     * Fingerprints für Anzeige und Auflösung. `latestParsedHead()` lädt die Spalte bewusst nicht mit (OP-5),
+     * dann gezielt nachladen. Fehlt bei einem alten Format die Rohdatei, gelten die gespeicherten Orte weiter.
+     */
+    private static function displayFingerprints(ApiVersion $version): Fingerprints
+    {
+        $source = array_key_exists('fingerprints', $version->getAttributes())
+            ? $version
+            : ApiVersion::query()->findOrFail($version->id);
+
+        return $source->fingerprintsForDisplay();
     }
 
     /**

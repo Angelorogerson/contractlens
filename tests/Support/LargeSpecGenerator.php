@@ -49,9 +49,12 @@ final class LargeSpecGenerator
     {
         $path = dirname(__DIR__).'/Fixtures/generated/large-'.$operations.'.yaml';
 
-        if (! is_file($path)) {
+        // Eine vorhandene Datei (gitignored) kann von einem älteren Generator stammen: nur wiederverwenden, wenn identisch
+        $yaml = self::yaml($operations);
+
+        if (! is_file($path) || file_get_contents($path) !== $yaml) {
             @mkdir(dirname($path), 0777, true);
-            file_put_contents($path, self::yaml($operations));
+            file_put_contents($path, $yaml);
         }
 
         return $path;

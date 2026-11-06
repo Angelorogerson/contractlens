@@ -191,6 +191,32 @@ Y;
         $this->assertSame(1, $v2->refresh()->fingerprints['format'] ?? null);
     }
 
+    /**
+     * Integration A × B × E: Consumer-Seite, Listen-Import und -Export funktionieren mit der Kopf-Version ohne
+     * Fingerprint-Spalte und auch dann, wenn eine alte Version nicht mehr neu normalisiert werden kann.
+     */
+    public function test_consumer_page_and_usage_list_work_with_outdated_version_and_missing_file(): void
+    {
+        [$api, , $v2] = $this->twoVersions();
+        $consumer = $this->demoConsumer($api, 'Mobile-App', 'Team Mobile', ['GET /orders']);
+        $user = $api->user;
+
+        $this->actingAs($user)->get(route('apis.consumers.edit', [$api, $consumer]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('usageExport', 'GET /orders'));
+
+        $this->downgrade($v2);
+        Storage::disk('local')->delete($v2->storage_path);
+
+        $this->actingAs($user)->get(route('apis.consumers.edit', [$api, $consumer]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('usageExport', 'GET /orders'));
+        $this->actingAs($user)->postJson(route('apis.consumers.usage.resolve', [$api, $consumer]), ['text' => "GET /orders\nGET /gibt-es-nicht"])
+            ->assertOk()
+            ->assertJsonPath('resolved', ['GET /orders']);
+        $this->actingAs($user)->get(route('apis.consumers.usage.download', [$api, $consumer]))->assertOk();
+    }
+
     public function test_refingerprint_command_updates_outdated_versions_and_reports_missing_files(): void
     {
         [, $v1, $v2] = $this->twoVersions();

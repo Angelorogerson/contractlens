@@ -278,9 +278,12 @@ final class ApiTreeService
     private function buildAndStore(ApiVersion $version, string $key): array
     {
         [$tree, $search] = $this->build($version);
-        $this->store()->putMany([$key.':tree' => $tree, $key.':search' => $search], (int) config('contractlens.tree.cache_ttl', 86_400));
-        $this->tree[$key] = $tree;
-        $this->search[$key] = $search;
+        // Hat build() alte Fingerprints neu normalisiert, ist updated_at gestiegen: unter dem neuen Schlüssel ablegen,
+        // damit der nächste Request ihn trifft (sonst würde einmal unnötig neu gebaut).
+        $storeKey = self::cacheKey($version);
+        $this->store()->putMany([$storeKey.':tree' => $tree, $storeKey.':search' => $search], (int) config('contractlens.tree.cache_ttl', 86_400));
+        $this->tree[$key] = $this->tree[$storeKey] = $tree;
+        $this->search[$key] = $this->search[$storeKey] = $search;
 
         return [$tree, $search];
     }
@@ -303,13 +306,19 @@ final class ApiTreeService
         $source = array_key_exists('fingerprints', $version->getAttributes())
             ? $version
             : ApiVersion::query()->findOrFail($version->id);
+        $fingerprints = $source->fingerprintsForDisplay();
+
+        if ($source !== $version && $source->updated_at != $version->updated_at) {
+            $version->setAttribute('updated_at', $source->updated_at);
+            $version->syncOriginalAttribute('updated_at');
+        }
 
         $nodes = [];
         $children = [];
         $search = [];
         $ancestors = [];
 
-        foreach ($source->fingerprintsForDisplay()->all() as $location => $fp) {
+        foreach ($fingerprints->all() as $location => $fp) {
             $location = (string) $location;
             $segments = Location::segments($location);
 

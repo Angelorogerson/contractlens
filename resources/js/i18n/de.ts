@@ -733,6 +733,7 @@ export const de = {
                 item_never: ':name (nie bestätigt)',
                 item_days: ':name (vor :days Tagen)',
             },
+        },
         // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen
         acceptances: {
             opt_in: {
