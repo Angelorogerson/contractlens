@@ -3,6 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { t } from '@/i18n';
+import {
+    appendPage,
+    initialRootLevel,
+    levelFromResponse,
+    setSizeOf,
+} from '@/lib/tree-paging';
+import type { TreeLevel, TreePageResponse } from '@/lib/tree-paging';
 import { isLockedByAncestor, stateOf, toggle } from '@/lib/tree-selection';
 import { cn } from '@/lib/utils';
 import { tree } from '@/routes/apis';
@@ -18,8 +25,8 @@ type Row = {
 
 export async function fetchTree(
     apiSlug: string,
-    query: { parent: string } | { q: string },
-): Promise<{ nodes: TreeNode[]; truncated?: boolean }> {
+    query: { parent?: string; offset?: number } | { q: string },
+): Promise<TreePageResponse> {
     const response = await fetch(tree.url(apiSlug, { query }), {
         headers: { Accept: 'application/json' },
         credentials: 'same-origin',
@@ -49,68 +56,128 @@ function labelKey(location: string): string {
     return (hash >>> 0).toString(36);
 }
 
+/** Schlüssel der ersten Ebene in den Seiten-Zuständen (Locations sind nie leer). */
+const ROOT = '';
+
 /**
  * Baumauswahl der Nutzung nach APG Tree View (10.4.7): role tree/treeitem/group, roving tabindex,
  * ↑/↓, →/←, Pos1/Ende, Leertaste; Kinder werden beim Aufklappen nachgeladen und zwischengespeichert.
+ * Große Ebenen kommen seitenweise (OP-5): „Mehr laden“ hängt die nächste Seite an, setzt den Fokus auf
+ * den ersten neuen Eintrag und meldet das Ergebnis über eine Live-Region.
  */
 export function UsageTree({
     apiSlug,
     roots,
     selected,
     onChange,
+    rootsHasMore,
 }: {
     apiSlug: string;
+    /** Erste Seite der Wurzeln (höchstens `TREE_PAGE_SIZE`). */
     roots: TreeNode[];
     selected: string[];
     onChange: (selected: string[]) => void;
+    /** Ob es weitere Wurzeln gibt; ohne Angabe gilt eine volle erste Seite als „vielleicht mehr“. */
+    rootsHasMore?: boolean;
 }) {
-    const [children, setChildren] = useState<Map<string, TreeNode[]>>(
-        new Map(),
-    );
+    const [levels, setLevels] = useState<Map<string, TreeLevel>>(new Map());
+    const [extraRoots, setExtraRoots] = useState<{
+        base: string;
+        level: TreeLevel;
+    } | null>(null);
     const [expanded, setExpanded] = useState<Set<string>>(new Set());
     const [loading, setLoading] = useState<Set<string>>(new Set());
     const [failed, setFailed] = useState<Set<string>>(new Set());
+    const [loadingMore, setLoadingMore] = useState<Set<string>>(new Set());
+    const [moreFailed, setMoreFailed] = useState<Set<string>>(new Set());
+    const [announcement, setAnnouncement] = useState('');
     const [focused, setFocused] = useState<string | null>(
         roots[0]?.location ?? null,
     );
     const refs = useRef(new Map<string, HTMLLIElement>());
     const moveFocus = useRef(false);
 
+    // Nachgeladene Wurzelseiten gelten nur, solange die erste Seite dieselbe ist (z. B. nach dem Speichern)
+    const rootsBase = `${roots.length}:${roots[0]?.location ?? ''}`;
+    const rootLevel =
+        extraRoots?.base === rootsBase
+            ? extraRoots.level
+            : initialRootLevel(roots, rootsHasMore);
+    const levelOf = (key: string): TreeLevel | undefined =>
+        key === ROOT ? rootLevel : levels.get(key);
+
     useEffect(() => {
         if (moveFocus.current && focused !== null) {
             refs.current.get(focused)?.focus();
             moveFocus.current = false;
         }
-    }, [focused, expanded, children]);
+    }, [focused, expanded, levels, extraRoots]);
 
     const load = useCallback(
         async (location: string) => {
             setLoading((s) => new Set(s).add(location));
-            setFailed((s) => {
-                const next = new Set(s);
-                next.delete(location);
-
-                return next;
-            });
+            setFailed((s) => without(s, location));
 
             try {
-                const { nodes } = await fetchTree(apiSlug, {
+                const response = await fetchTree(apiSlug, {
                     parent: location,
                 });
-                setChildren((m) => new Map(m).set(location, nodes));
+                setLevels((m) =>
+                    new Map(m).set(location, levelFromResponse(response)),
+                );
             } catch {
                 setFailed((s) => new Set(s).add(location));
             } finally {
-                setLoading((s) => {
-                    const next = new Set(s);
-                    next.delete(location);
-
-                    return next;
-                });
+                setLoading((s) => without(s, location));
             }
         },
         [apiSlug],
     );
+
+    const loadMore = async (key: string) => {
+        const level = levelOf(key);
+
+        if (!level || level.next === null || loadingMore.has(key)) {
+            return;
+        }
+
+        setLoadingMore((s) => new Set(s).add(key));
+        setMoreFailed((s) => without(s, key));
+
+        try {
+            const response = await fetchTree(
+                apiSlug,
+                key === ROOT
+                    ? { offset: level.next }
+                    : { parent: key, offset: level.next },
+            );
+            const next = appendPage(level, response);
+
+            if (key === ROOT) {
+                setExtraRoots({ base: rootsBase, level: next });
+            } else {
+                setLevels((m) => new Map(m).set(key, next));
+            }
+
+            const added = next.nodes.length - level.nodes.length;
+
+            if (added > 0) {
+                setAnnouncement(
+                    t('pages.consumer.load_more_done', {
+                        count: added,
+                        shown: next.nodes.length,
+                        total: next.total ?? next.nodes.length,
+                    }),
+                );
+                moveFocus.current = true;
+                setFocused(next.nodes[level.nodes.length].location);
+            }
+        } catch {
+            setMoreFailed((s) => new Set(s).add(key));
+        } finally {
+            setLoadingMore((s) => without(s, key));
+        }
+    };
 
     const setOpen = (node: TreeNode, open: boolean) => {
         setExpanded((s) => {
@@ -125,33 +192,29 @@ export function UsageTree({
             return next;
         });
 
-        if (
-            open &&
-            !children.has(node.location) &&
-            !loading.has(node.location)
-        ) {
+        if (open && !levels.has(node.location) && !loading.has(node.location)) {
             void load(node.location);
         }
     };
 
     const rows: Row[] = [];
-    const walk = (nodes: TreeNode[], level: number, parent: string | null) =>
-        nodes.forEach((node, i) => {
+    const walk = (level: TreeLevel, depth: number, parent: string | null) =>
+        level.nodes.forEach((node, i) => {
             rows.push({
                 node,
-                level,
+                level: depth,
                 parent,
-                setsize: nodes.length,
+                setsize: setSizeOf(level),
                 posinset: i + 1,
             });
 
-            const kids = children.get(node.location);
+            const kids = levels.get(node.location);
 
             if (expanded.has(node.location) && kids) {
-                walk(kids, level + 1, node.location);
+                walk(kids, depth + 1, node.location);
             }
         });
-    walk(roots, 1, null);
+    walk(rootLevel, 1, null);
 
     const select = (node: TreeNode) => {
         if (!isLockedByAncestor(selected, node.location)) {
@@ -160,7 +223,7 @@ export function UsageTree({
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-        // Eigene Buttons im Baum (z. B. „Erneut versuchen“) behalten ihre normale Tastaturbedienung
+        // Eigene Buttons im Baum (z. B. „Erneut versuchen“, „Mehr laden“) behalten ihre normale Tastaturbedienung
         if (
             event.target !== event.currentTarget &&
             (event.target as HTMLElement).closest('button')
@@ -231,12 +294,49 @@ export function UsageTree({
         event.preventDefault();
     };
 
-    const renderNodes = (nodes: TreeNode[], level: number) =>
-        nodes.map((node, i) => {
+    /** Zeile „Mehr laden“ am Ende einer unvollständigen Ebene (Tab-erreichbarer Button im Baum). */
+    const renderMore = (key: string, level: TreeLevel, depth: number) => {
+        if (level.next === null) {
+            return null;
+        }
+
+        const busy = loadingMore.has(key);
+
+        return (
+            <li
+                role="none"
+                className="flex flex-wrap items-center gap-2 py-1 text-sm"
+                style={{ paddingLeft: `${(depth - 1) * 1.25 + 0.5}rem` }}
+            >
+                <button
+                    type="button"
+                    aria-disabled={busy || undefined}
+                    onClick={() => void loadMore(key)}
+                    className="rounded-sm px-1 text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-disabled:opacity-60"
+                >
+                    {level.total !== null
+                        ? t('pages.consumer.load_more_count', {
+                              shown: level.nodes.length,
+                              total: level.total,
+                          })
+                        : t('pages.consumer.load_more')}
+                </button>
+                {busy && <Skeleton className="h-4 w-24" />}
+                {moreFailed.has(key) && (
+                    <span className="text-red-600 dark:text-red-400">
+                        {t('pages.consumer.load_error')}
+                    </span>
+                )}
+            </li>
+        );
+    };
+
+    const renderNodes = (level: TreeLevel, depth: number) =>
+        level.nodes.map((node, i) => {
             const state = stateOf(selected, node.location);
             const locked = isLockedByAncestor(selected, node.location);
             const open = expanded.has(node.location);
-            const kids = children.get(node.location);
+            const kids = levels.get(node.location);
             const CheckIcon = checkIcons[state];
             const labelId = `tree-label-${labelKey(node.location)}`;
 
@@ -252,8 +352,8 @@ export function UsageTree({
                         }
                     }}
                     role="treeitem"
-                    aria-level={level}
-                    aria-setsize={nodes.length}
+                    aria-level={depth}
+                    aria-setsize={setSizeOf(level)}
                     aria-posinset={i + 1}
                     aria-expanded={node.has_children ? open : undefined}
                     aria-checked={
@@ -278,7 +378,7 @@ export function UsageTree({
                             setFocused(node.location);
                             select(node);
                         }}
-                        style={{ paddingLeft: `${(level - 1) * 1.25}rem` }}
+                        style={{ paddingLeft: `${(depth - 1) * 1.25}rem` }}
                         className={cn(
                             'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent/50',
                             locked && 'cursor-default opacity-70',
@@ -335,7 +435,7 @@ export function UsageTree({
                                     role="none"
                                     className="flex flex-col gap-1 py-1"
                                     style={{
-                                        paddingLeft: `${level * 1.25}rem`,
+                                        paddingLeft: `${depth * 1.25}rem`,
                                     }}
                                 >
                                     <Skeleton className="h-6 w-2/3" />
@@ -347,7 +447,7 @@ export function UsageTree({
                                     role="none"
                                     className="flex items-center gap-2 py-1 text-sm text-red-600 dark:text-red-400"
                                     style={{
-                                        paddingLeft: `${level * 1.25}rem`,
+                                        paddingLeft: `${depth * 1.25}rem`,
                                     }}
                                 >
                                     {t('pages.consumer.load_error')}
@@ -360,7 +460,8 @@ export function UsageTree({
                                     </button>
                                 </li>
                             )}
-                            {kids && renderNodes(kids, level + 1)}
+                            {kids && renderNodes(kids, depth + 1)}
+                            {kids && renderMore(node.location, kids, depth + 1)}
                         </ul>
                     )}
                 </li>
@@ -368,16 +469,29 @@ export function UsageTree({
         });
 
     return (
-        <ul
-            role="tree"
-            aria-multiselectable="true"
-            aria-label={t('pages.consumer.tree_label')}
-            onKeyDown={onKeyDown}
-            className="flex flex-col rounded-lg border p-2"
-        >
-            {renderNodes(roots, 1)}
-        </ul>
+        <div className="flex flex-col">
+            <ul
+                role="tree"
+                aria-multiselectable="true"
+                aria-label={t('pages.consumer.tree_label')}
+                onKeyDown={onKeyDown}
+                className="flex flex-col rounded-lg border p-2"
+            >
+                {renderNodes(rootLevel, 1)}
+                {renderMore(ROOT, rootLevel, 1)}
+            </ul>
+            <p aria-live="polite" className="sr-only">
+                {announcement}
+            </p>
+        </div>
     );
+}
+
+function without(set: Set<string>, key: string): Set<string> {
+    const next = new Set(set);
+    next.delete(key);
+
+    return next;
 }
 
 /**
