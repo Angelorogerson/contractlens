@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Api;
 use App\Models\ApiVersion;
 use App\Models\Change;
+use App\Models\ChangeAcceptance;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
@@ -24,7 +25,7 @@ final class AccountExportService
     public function export(User $user): array
     {
         $apis = $user->apis()
-            ->with(['versions' => fn ($q) => $q->orderBy('id'), 'consumers.usages', 'comparisons' => fn ($q) => $q->orderBy('id'), 'comparisons.base', 'comparisons.target', 'comparisons.changes'])
+            ->with(['versions' => fn ($q) => $q->orderBy('id'), 'consumers.usages', 'comparisons' => fn ($q) => $q->orderBy('id'), 'comparisons.base', 'comparisons.target', 'comparisons.changes', 'acceptances' => fn ($q) => $q->orderBy('id')])
             ->orderBy('id')
             ->get();
 
@@ -40,6 +41,16 @@ final class AccountExportService
                 'slug' => $api->slug,
                 'description' => $api->description,
                 'created_at' => $api->created_at?->toIso8601String(),
+                // K16: Opt-in und Signatur-Akzeptanzen (Begründungen sind Nutzertext)
+                'carry_acceptances' => $api->carry_acceptances,
+                'acceptances' => $api->acceptances->map(fn (ChangeAcceptance $a): array => [
+                    'code' => $a->code,
+                    'display_location' => $a->display_location,
+                    'reason' => $a->reason,
+                    'accepted_at' => $a->accepted_at->toIso8601String(),
+                    'expires_at' => $a->expires_at?->toIso8601String(),
+                    'revoked_at' => $a->revoked_at?->toIso8601String(),
+                ])->values()->all(),
                 'versions' => $api->versions->map(fn (ApiVersion $v): array => [
                     'label' => $v->label,
                     'status' => $v->status->value,

@@ -14,6 +14,7 @@ return [
     'affected' => 'Betroffen: :consumers',
     'no_affected' => 'kein registrierter Consumer',
     'reason' => 'Begründung: :reason',
+    'carried' => '_übernommen aus früherem Vergleich_',
     'banner' => [
         'block' => 'Blockieren – :breaking Breaking Changes betreffen :consumers Consumer',
         'review' => 'Prüfen – :breaking Breaking Changes ohne registrierten Betroffenen, :potential potenzielle Änderungen',

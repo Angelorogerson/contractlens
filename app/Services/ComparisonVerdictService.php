@@ -22,11 +22,15 @@ use Illuminate\Support\Collection;
  */
 final class ComparisonVerdictService
 {
+    public function __construct(private readonly CarriedAcceptanceService $carried) {}
+
     /**
      * Berechnet das Urteil neu und speichert verdict, breaking_count und potential_count.
+     * K16: vorher übernommene Akzeptanzen abgleichen (nur mit Opt-in der API, sonst wie bisher).
      */
     public function refresh(Comparison $comparison): VerdictResult
     {
+        $this->carried->apply($comparison);
         $result = $this->evaluate($comparison)['result'];
 
         $comparison->update([
@@ -46,6 +50,28 @@ final class ComparisonVerdictService
     {
         $api->comparisons()->where('status', ComparisonStatus::Done)->get()
             ->each(fn (Comparison $comparison): VerdictResult => $this->refresh($comparison));
+    }
+
+    /**
+     * K16: Vergleiche neu bewerten, deren übernommene Akzeptanz abgelaufen ist (Ablauf ohne Scheduler).
+     *
+     * @param  list<int>  $apiIds
+     * @return int Zahl der neu bewerteten Vergleiche
+     */
+    public function refreshExpiredCarries(array $apiIds): int
+    {
+        $refreshed = 0;
+
+        foreach ($this->carried->comparisonsWithExpiredCarries($apiIds) as $id) {
+            $comparison = Comparison::query()->find($id);
+
+            if ($comparison !== null && $comparison->status === ComparisonStatus::Done) {
+                $this->refresh($comparison);
+                $refreshed++;
+            }
+        }
+
+        return $refreshed;
     }
 
     /**
@@ -72,7 +98,8 @@ final class ComparisonVerdictService
      */
     public function impactFor(Comparison $comparison): array
     {
-        $changes = $comparison->changes()->orderBy('id')->get()->values();
+        // K16: carriedAcceptance für Kennzeichnung (Diff-Ansicht, Changelog) gleich mitladen
+        $changes = $comparison->changes()->with('carriedAcceptance')->orderBy('id')->get()->values();
         $matrix = (new ImpactCalculator)->calculate(array_values($changes->map(fn (Change $c): DetectedChange => self::toDomain($c))->all()), self::usagesFor($comparison->api));
 
         return ['matrix' => $matrix, 'changes' => $changes];

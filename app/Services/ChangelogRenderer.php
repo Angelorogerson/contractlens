@@ -63,8 +63,13 @@ final class ChangelogRenderer
             $lines[] = '## '.self::text('changelog.sections.accepted').' ('.$accepted->count().')';
 
             foreach ($accepted as $change) {
+                // K16: übernommene Akzeptanzen kennzeichnen und die ursprüngliche Begründung zeigen
+                $carried = $change->carriedAcceptance;
+                $reason = $carried !== null ? $carried->reason : (string) $change->accepted_reason;
+
                 $lines[] = '- **'.self::text("changelog.rules.{$change->code}.title").'** – `'.self::location($change).'` – '
-                    .self::text('changelog.reason', ['reason' => self::escape((string) $change->accepted_reason)]);
+                    .($change->isCarried() ? self::text('changelog.carried').' – ' : '')
+                    .self::text('changelog.reason', ['reason' => self::escape($reason)]);
             }
         }
 

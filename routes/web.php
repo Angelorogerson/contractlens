@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\ApiTreeController;
+use App\Http\Controllers\CarriedAcceptanceController;
 use App\Http\Controllers\ChangeAcceptanceController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ComparisonController;
@@ -80,6 +81,13 @@ Route::middleware('auth')->scopeBindings()->group(function () {
 
     Route::get('apis/{api:slug}/tree', ApiTreeController::class)
         ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1']);
+
+    // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen (Opt-in je API, Modul `accept`).
+    // {acceptance} ist über Api::acceptances() gescopt – fremde oder unbekannte IDs ergeben 404.
+    Route::patch('apis/{api:slug}/carry-acceptances', [CarriedAcceptanceController::class, 'update'])
+        ->name('apis.carry-acceptances')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
+    Route::delete('apis/{api:slug}/acceptances/{acceptance}', [CarriedAcceptanceController::class, 'destroy'])
+        ->name('apis.acceptances.destroy')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
 });
 
 require __DIR__.'/settings.php';

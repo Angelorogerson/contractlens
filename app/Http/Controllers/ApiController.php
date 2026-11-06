@@ -10,6 +10,8 @@ use App\Models\ApiVersion;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
+use App\Services\CarriedAcceptanceService;
+use App\Services\ComparisonVerdictService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,16 +48,21 @@ class ApiController extends Controller
         return back(303);
     }
 
-    public function show(Api $api): Response
+    public function show(Api $api, ComparisonVerdictService $verdicts, CarriedAcceptanceService $carried): Response
     {
+        // K16: abgelaufene übernommene Akzeptanzen wieder öffnen, bevor Urteile angezeigt werden
+        $verdicts->refreshExpiredCarries([$api->id]);
+
         $comparisons = $api->comparisons()->with(['base', 'target'])->orderByDesc('id')->get();
         // Neuester Vergleich je Zielversion (nach einem nachgeholten Vergleich kann es zwei geben)
         $byTarget = $comparisons->unique('target_version_id')->keyBy('target_version_id');
         $latest = $comparisons->first();
 
         return Inertia::render('apis/show', [
-            'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description, 'ai_opt_in' => $api->ai_opt_in],
-            'features' => ['aiNotes' => (bool) config('contractlens.features.ai_notes')],
+            'api' => ['name' => $api->name, 'slug' => $api->slug, 'description' => $api->description, 'ai_opt_in' => $api->ai_opt_in, 'carry_acceptances' => $api->carry_acceptances],
+            'features' => ['aiNotes' => (bool) config('contractlens.features.ai_notes'), 'accept' => (bool) config('contractlens.features.accept')],
+            // K16: aktive Signatur-Akzeptanzen zum Widerrufen (nur mit Modul `accept`)
+            'carriedAcceptances' => fn (): array => config('contractlens.features.accept') ? $carried->listFor($api) : [],
             // F10: nur die Endpunkt-URL – das Token bleibt im Snippet ein Platzhalter
             'ciUrl' => config('contractlens.features.ci') ? route('ci.check', $api) : null,
             'versions' => fn (): array => $api->versions()->orderByDesc('id')->get()

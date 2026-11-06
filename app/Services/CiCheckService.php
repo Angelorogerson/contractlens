@@ -17,6 +17,8 @@ use App\Models\Api;
 
 /**
  * Release-Gate für Pipelines (6.3.5, E-37): synchron gegen die neueste geparste Version, ohne zu speichern.
+ * K16: Mit Opt-in der API zählen Änderungen mit aktiver Signatur-Akzeptanz als akzeptiert; ohne Opt-in
+ * sind wie bisher alle Änderungen offen.
  */
 final class CiCheckService
 {
@@ -24,6 +26,7 @@ final class CiCheckService
         private readonly SpecAnalysisService $analysis,
         private readonly DiffEngine $engine,
         private readonly ApiTreeService $tree,
+        private readonly CarriedAcceptanceService $carried,
     ) {}
 
     /**
@@ -44,8 +47,10 @@ final class CiCheckService
         $matrix = (new ImpactCalculator)->calculate($changes, ComparisonVerdictService::usagesFor($api));
         $consumers = $api->consumers()->orderBy('name')->get(['id', 'name']);
 
-        // E-37: Accepted-Status spielt im CI keine Rolle, alle Änderungen sind offen
-        $states = array_map(static fn (DetectedChange $c): ChangeState => new ChangeState($c, false), $changes);
+        // E-37: ohne Opt-in sind alle Änderungen offen; K16: mit Opt-in zählen aktive Signatur-Akzeptanzen
+        $active = $this->carried->activeFor($api);
+        $accepted = array_map(static fn (DetectedChange $c): bool => $active->has(CarriedAcceptanceService::signatureOf($c)), $changes);
+        $states = array_map(static fn (DetectedChange $c, bool $isAccepted): ChangeState => new ChangeState($c, $isAccepted), $changes, $accepted);
         $result = ComparisonVerdictService::calculator()->calculate($states, $matrix, $consumers->count());
 
         $names = $consumers->pluck('name', 'id')->map(fn (mixed $n): string => (string) $n)->all();
@@ -56,8 +61,14 @@ final class CiCheckService
             $affected = $matrix->affectedConsumers($index);
             $changeRows[] = [
                 ...$change->toArray(),
+                'accepted' => $accepted[$index],
                 'affected_consumers' => array_map(static fn (int $id): string => $names[$id] ?? '', $affected),
             ];
+
+            // Akzeptierte Änderungen zählen in den Consumer-Zahlen nicht mit (wie im Urteil)
+            if ($accepted[$index]) {
+                continue;
+            }
 
             foreach ($affected as $id) {
                 $perConsumer[$id] ??= ['breaking' => 0, 'potential' => 0];
@@ -95,6 +106,7 @@ final class CiCheckService
                 'potential' => $result->potentialOpen,
                 'compatible' => $result->compatibleOpen,
                 'breaking_affecting' => $result->breakingAffecting,
+                'accepted' => count(array_filter($accepted)),
             ],
             'changes' => $changeRows,
             'affected_consumers' => $affectedConsumers,
