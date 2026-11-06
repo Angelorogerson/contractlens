@@ -171,37 +171,174 @@ export const de = {
     },
     pages: {
         welcome: {
+            head: 'ContractLens – Breaking Changes und betroffene Consumer erkennen',
+            meta: 'ContractLens vergleicht zwei Versionen einer OpenAPI-Spezifikation, findet brechende Änderungen nach 12 festen Regeln und zeigt, welche Consumer sie treffen – mit Release-Urteil für App und CI.',
+            skip: 'Zum Inhalt springen',
+            nav: 'Hauptnavigation',
             hero: {
+                eyebrow: 'OpenAPI 3.0 und 3.1 · JSON und YAML',
                 title: 'Ein Feld ändert sich – wer bricht?',
-                lead: 'ContractLens vergleicht OpenAPI-Versionen, zeigt, welche Consumer von brechenden Änderungen betroffen sind, und liefert ein Release-Urteil – auch für die CI-Pipeline.',
+                lead: 'ContractLens vergleicht zwei Versionen deiner OpenAPI-Spezifikation, findet brechende Änderungen nach 12 festen Regeln und zeigt, welche Consumer sie wirklich treffen. Am Ende steht ein Release-Urteil – in der App und als JSON für deine CI-Pipeline.',
+                note: 'Deterministische Regeln statt Schätzung – jede Meldung nennt Regel, Ort und Betroffene.',
             },
-            steps: {
-                heading: 'So funktioniert es',
-                one: 'API anlegen und die aktuelle OpenAPI-Datei (v1) hochladen',
-                two: 'Neue Version (v2) hochladen – der Vergleich startet automatisch',
-                three: 'Consumer und ihre genutzten Felder markieren – das Urteil zeigt, wer bricht',
+            mock: {
+                hero_title: 'Order Service · Vergleich v1 → v2',
+                parsed: 'geparst',
+                compared: 'verglichen',
+                uploaded: 'hochgeladen',
+                first_version: 'erste Version – kein Vergleich nötig',
+                change: 'Änderung',
+                more: '+ :count weitere Änderungen',
+                affected: 'betrifft :name',
+                not_affected: 'betrifft :name nicht',
+                openapi_meta: 'OpenAPI 3.0.3 · 3 Operationen',
+                validation_note:
+                    'Ungültige Dateien werden abgelehnt – mit Zeile oder Pfad des Fehlers.',
+                consumer: 'Consumer',
+                tree_checked: 'genutzt',
+                tree_mixed: 'teilweise genutzt',
+                tree_unchecked: 'nicht genutzt',
+                usage_note:
+                    'Verglichen wird segmentweise: price trifft nicht priceNet.',
+                ci_label: 'Antwort des CI-Endpunkts (Auszug)',
             },
-            cards: {
-                engine: {
-                    title: 'Regelbasierte Diff-Engine',
-                    text: '12 feste Regeln erkennen Breaking Changes nach Schweregrad – deterministisch und mit Fixtures getestet.',
+            problem: {
+                eyebrow: 'Warum',
+                title: 'Diff-Listen sind lang. Die Frage ist kürzer.',
+                lead: 'Vor einem Release interessiert nicht jede Änderung, sondern: Wer ist betroffen, und darf die Version raus?',
+                before: {
+                    title: 'Ohne Nutzungswissen',
+                    text: 'Ein klassischer Diff meldet jede Änderung gleich laut – auch die, die niemand verwendet. Ob ein Team betroffen ist, bleibt Handarbeit.',
                 },
-                impact: {
-                    title: 'Consumer-Impact',
-                    text: 'Ein Nutzungsregister je Consumer zeigt, wen eine Änderung wirklich trifft: Impact-Matrix statt langer Diff-Liste.',
+                lens: {
+                    title: 'Mit Nutzungsregister',
+                    text: 'Je Consumer ist erfasst, welche Operationen und Felder er nutzt. ContractLens gleicht jede Änderung damit ab.',
+                },
+                after: {
+                    title: 'Ergebnis',
+                    text: 'Eine Impact-Matrix und ein klares Urteil: freigeben, prüfen oder blockieren – mit Begründung je Änderung.',
+                },
+            },
+            workflow: {
+                eyebrow: 'Ablauf',
+                heading: 'Von der Spezifikation zum Release-Urteil',
+                lead: 'Vier Schritte, die du in der App genauso wiederfindest. Gezeigt wird die mitgelieferte Demo „Order Service“.',
+                progress: 'Schritte des Ablaufs',
+                goto: 'Zu Schritt :n: :title',
+                upload: {
+                    kicker: 'Hochladen',
+                    title: 'Zwei Versionen hochladen',
+                    text: 'Datei hochladen oder Text einfügen – OpenAPI 3.0 oder 3.1, JSON oder YAML. Interne $ref werden aufgelöst. Jede neue Version wird automatisch mit der vorherigen verglichen.',
+                    window: 'Order Service · Versionen',
+                },
+                diff: {
+                    kicker: 'Vergleichen',
+                    title: '12 Regeln finden, was bricht',
+                    text: 'Eine deterministische Engine prüft Operationen, Parameter, Request- und Response-Felder, Enum-Werte und Statuscodes. Jede Änderung bekommt eine Regel und einen Schweregrad: breaking, potenziell breaking oder kompatibel.',
+                    window: 'Order Service · Diff v1 → v2',
+                },
+                usage: {
+                    kicker: 'Zuordnen',
+                    title: 'Nutzung je Consumer markieren',
+                    text: 'Für jedes Team, jede App oder jeden Dienst wählst du im Baum, welche Operationen und Felder genutzt werden – mit Tastatur und Suche. So zählt nur, was wirklich jemand verwendet.',
+                    window: 'Consumer bearbeiten · Nutzung',
+                },
+                verdict: {
+                    kicker: 'Entscheiden',
+                    title: 'Urteil für Release und CI',
+                    text: 'Die Impact-Matrix zeigt, welche Änderung wen trifft. Daraus folgt das Urteil – sichtbar in der App und als JSON-Antwort des CI-Endpunkts, damit die Pipeline bei „Blockieren“ anhält.',
+                    window: 'Order Service · Impact v1 → v2',
+                },
+            },
+            outcomes: {
+                eyebrow: 'Ergebnisse',
+                heading: 'Was am Ende vorliegt',
+                lead: 'Alles aus demselben Vergleich – ohne Kopieren zwischen Werkzeugen.',
+                changelog: {
+                    title: 'Changelog als Markdown',
+                    text: 'Gruppiert nach Schweregrad, mit Urteil und betroffenen Consumern – zum Herunterladen oder Kopieren.',
                 },
                 ci: {
-                    title: 'Release-Gate für CI',
-                    text: 'Ein JSON-Urteil (freigeben, prüfen, blockieren) für deine Pipeline.',
+                    title: 'Release-Gate in der Pipeline',
+                    text: 'Ein Token je API, ein Aufruf mit der neuen Spezifikation. Die Antwort enthält das Urteil; gespeichert wird dabei nichts.',
+                },
+                accept: {
+                    title: 'Bewusst akzeptieren',
+                    text: 'Eine Änderung ist gewollt? Mit Begründung akzeptieren – nur für diesen Vergleich, sichtbar im Changelog.',
+                    label: 'Begründung:',
+                    example:
+                        'Der 404-Fall wird von keinem Consumer ausgewertet.',
+                },
+                ai: {
+                    title: 'Migrationshinweis je Consumer',
+                    text: 'Optional und pro API einzeln einzuschalten. Standard sind regelbasierte Texte ohne Netzwerk; ein lokales Sprachmodell (Ollama) ist möglich und wird als KI-Vorschlag gekennzeichnet.',
+                    summary: '2 Änderungen betreffen diesen Consumer.',
                 },
             },
+            trust: {
+                eyebrow: 'Vertrauen',
+                heading: 'Was mit deinen Spezifikationen passiert',
+                lead: 'Nur Eigenschaften, die im Code umgesetzt und getestet sind – und ehrliche Grenzen.',
+                private: {
+                    title: 'Privat gespeichert',
+                    text: 'Hochgeladene Spezifikationen liegen außerhalb des öffentlichen Webverzeichnisses unter einem Zufallsnamen.',
+                },
+                isolation: {
+                    title: 'Nur für dein Konto',
+                    text: 'Jede API gehört genau einem Konto. Fremde Daten sind nicht abrufbar – auch nicht über erratene Adressen.',
+                },
+                logs: {
+                    title: 'Logs ohne Inhalte',
+                    text: 'Protokolliert werden nur IDs und Kennzahlen aus einer Positivliste, keine Inhalte aus Spezifikationen.',
+                },
+                tokens: {
+                    title: 'CI-Tokens gehasht',
+                    text: 'Tokens werden nur als Hash gespeichert und im Klartext genau einmal angezeigt.',
+                },
+                ai: {
+                    title: 'KI nur mit Opt-in',
+                    text: 'Migrationshinweise sind standardmäßig aus und laufen ohne Netzwerk. Consumer-Namen werden nie verarbeitet.',
+                },
+                deterministic: {
+                    title: 'Nachvollziehbare Regeln',
+                    text: '12 feste Regeln mit Fixture-Tests. Gleiche Eingabe, gleiches Ergebnis – jede Meldung ist erklärbar.',
+                },
+                export: {
+                    title: 'Export und Löschung',
+                    text: 'Alle eigenen Daten lassen sich exportieren; beim Löschen des Kontos werden auch die Dateien entfernt.',
+                },
+                fonts: {
+                    title: 'Keine Dritt-Ressourcen',
+                    text: 'Keine Web-Fonts und keine CDNs – die Oberfläche lädt nichts von fremden Servern.',
+                },
+                limits: {
+                    heading: 'Bewusste Grenzen',
+                    refs: 'Nur interne $ref, keine externen Dateien',
+                    versions: 'Kein Swagger 2.0 und keine OpenAPI 3.2',
+                    combinators:
+                        'oneOf und anyOf werden als „unbekannt“ geführt',
+                    additions:
+                        'Hinzufügungen (neue Operation, neues optionales Feld) werden nicht gemeldet',
+                    media: 'Nur JSON-Medientypen',
+                },
+            },
+            final: {
+                title: 'Das nächste Release mit Gewissheit',
+                text: 'Konto anlegen, zwei Versionen hochladen und sehen, wen eine Änderung trifft. Keine eigene Datei zur Hand? Das Beispiel „Order Service“ lässt sich beim Hochladen direkt einfügen.',
+                text_demo:
+                    'Die Demo öffnet die API „Order Service“ mit fertigem Vergleich – ohne Registrierung.',
+                text_user: 'Zurück zu deinen APIs und Vergleichen.',
+            },
+            footer: {
+                tagline: 'ContractLens – Breaking-Change-Radar für OpenAPI.',
+                nav: 'Fußzeile',
+            },
             optional: 'optional',
-            screenshot_alt:
-                'Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.',
             cta: {
-                register: 'Registrieren',
+                register: 'Kostenlos registrieren',
                 demo: 'Demo ansehen',
                 rules: 'Regeln & Begriffe',
+                dashboard: 'Zum Dashboard',
             },
         },
         dashboard: {

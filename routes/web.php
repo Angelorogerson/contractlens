@@ -19,7 +19,13 @@ use Laravel\Fortify\Features;
 Route::get('/', fn () => Inertia::render('welcome', [
     'demoLoginEnabled' => DemoLoginController::enabled(),
     'canRegister' => Features::enabled(Features::registration()),
-    'features' => ['ci' => (bool) config('contractlens.features.ci')],
+    // Die Landingpage zeigt nur Zusatzmodule, die auch eingeschaltet sind
+    'features' => [
+        'ci' => (bool) config('contractlens.features.ci'),
+        'changelog' => (bool) config('contractlens.features.changelog'),
+        'accept' => (bool) config('contractlens.features.accept'),
+        'aiNotes' => (bool) config('contractlens.features.ai_notes'),
+    ],
 ]))->name('home');
 
 // F11: Regeln, Urteilslogik und Begriffe – öffentlich, damit auch Gäste den Zweck verstehen
