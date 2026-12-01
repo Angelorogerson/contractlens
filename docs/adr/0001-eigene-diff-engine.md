@@ -16,4 +16,4 @@
   + Locations passen direkt zum Nutzungsregister
   − kleinerer Regelumfang (12 Regeln); Sonderfälle (oneOf, externe $ref) bewusst ausgeschlossen
   − Wartung der Regeln liegt bei mir
-- Belege: Fixture-Suite tests/Fixtures/specs (39 Fälle), Commit S-06 (rot, `570799b`) → S-13 (grün, `933dbed`)
+- Belege: Fixture-Suite tests/Fixtures/specs (39 Fälle), Commit S-06 (rot, `501387b`) → S-13 (grün, `09b7b4c`)

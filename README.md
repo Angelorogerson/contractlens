@@ -157,7 +157,7 @@ npx vitest run
 npx playwright test --project=chromium     # braucht .env.e2e (aus .env.e2e.example)
 ```
 
-TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, S-06) und mit S-13 (`933dbed`) grün.
+TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `501387b`, S-06) und mit S-13 (`09b7b4c`) grün.
 
 ## Sicherheit
 
