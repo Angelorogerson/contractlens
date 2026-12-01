@@ -160,8 +160,9 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
+    'features' => array_values(array_filter([
+        // Öffentliche Demo: CONTRACTLENS_REGISTRATION=false schaltet die Registrierung ab
+        env('CONTRACTLENS_REGISTRATION', true) ? Features::registration() : null,
         Features::resetPasswords(),
         // Features::emailVerification(),  // E-04: E-Mail-Verifizierung bleibt aus (lokal kein Mailserver)
         Features::twoFactorAuthentication([
@@ -172,6 +173,6 @@ return [
         Features::passkeys([
             'confirmPassword' => true,
         ]),
-    ],
+    ])),
 
 ];

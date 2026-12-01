@@ -2,6 +2,7 @@
 
 use App\Exceptions\CiCheckException;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\EnsureNotDemoAccount;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->append(SecurityHeaders::class);
-        $middleware->alias(['feature' => EnsureFeatureEnabled::class]);
+        $middleware->alias(['feature' => EnsureFeatureEnabled::class, 'not-demo' => EnsureNotDemoAccount::class]);
 
         $middleware->web(append: [
             HandleAppearance::class,

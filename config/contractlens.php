@@ -19,7 +19,17 @@ return [
     'worker_hint_seconds' => 30,
     // Schalter der optionalen Schritte: O-02 → ci, O-03 → changelog, O-04 → accept, O-05 → ai_notes
     'features' => ['accept' => true, 'changelog' => true, 'ai_notes' => true, 'ci' => true],
-    'demo' => ['login_enabled' => env('CONTRACTLENS_DEMO_LOGIN', false), 'email' => 'demo@contractlens.test'],
+    // Demo-Login (E-39). mode: shared = ein festes Demo-Konto (lokal, e2e); visitor = jeder Klick legt ein
+    // eigenes Konto mit den Demo-Daten an, das nach lifetime_hours gelöscht wird (öffentliche Demo).
+    'demo' => [
+        'login_enabled' => env('CONTRACTLENS_DEMO_LOGIN', false),
+        'email' => 'demo@contractlens.test',
+        'mode' => env('CONTRACTLENS_DEMO_MODE', 'shared'),
+        'lifetime_hours' => (int) env('CONTRACTLENS_DEMO_LIFETIME_HOURS', 24),
+        'max_visitors' => (int) env('CONTRACTLENS_DEMO_MAX_VISITORS', 200),
+    ],
+    // Selbstregistrierung (Fortify); für eine öffentliche Demo abschalten
+    'registration' => (bool) env('CONTRACTLENS_REGISTRATION', true),
     'ai' => [
         'driver' => env('CONTRACTLENS_AI_DRIVER', 'fake'),     // fake | ollama (O-06)
         'max_changes' => 30, 'daily_limit' => 20,

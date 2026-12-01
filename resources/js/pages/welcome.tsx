@@ -263,6 +263,9 @@ function Ctas({
     demoLoginEnabled: boolean;
     centered?: boolean;
 }) {
+    // Öffentliche Demo: zu viele offene Besucher-Konten (DemoAccountService)
+    const demoError = usePage().props.errors?.demo;
+
     return (
         <div
             className={
@@ -310,6 +313,11 @@ function Ctas({
                     {t('pages.welcome.cta.rules')}
                 </Link>
             </Button>
+            {demoError && (
+                <p role="alert" className="w-full text-sm text-destructive">
+                    {demoError}
+                </p>
+            )}
         </div>
     );
 }

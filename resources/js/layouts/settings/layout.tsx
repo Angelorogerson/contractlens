@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -38,6 +38,13 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    // Öffentliche Demo: Besucher-Konten können Passwort und Anmeldeverfahren nicht ändern
+    const isDemo = Boolean(usePage().props.auth?.user?.demo_expires_at);
+    const navItems = isDemo
+        ? sidebarNavItems.filter(
+              (item) => toUrl(item.href) !== toUrl(editSecurity()),
+          )
+        : sidebarNavItems;
 
     return (
         <div className="page-container">
@@ -52,7 +59,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label={t('settings.nav.label')}
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {navItems.map((item, index) => (
                             <Button
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"

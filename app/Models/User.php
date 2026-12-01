@@ -25,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
+ * @property Carbon|null $demo_expires_at Besucher-Demo-Konto: Zeitpunkt der automatischen Löschung
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -44,6 +45,11 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(Api::class);
     }
 
+    public function isDemo(): bool
+    {
+        return $this->demo_expires_at !== null;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -55,6 +61,7 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'demo_expires_at' => 'datetime',
         ];
     }
 }

@@ -31,6 +31,10 @@ return [
         'retried' => 'Vergleich wird erneut gestartet.',
         'not_retryable' => 'Nur fehlgeschlagene Vergleiche können erneut gestartet werden.',
     ],
+    'demo' => [
+        'full' => 'Gerade sind sehr viele Demo-Konten offen. Bitte versuche es in einigen Minuten noch einmal.',
+        'locked' => 'Im Demo-Konto lassen sich Kontodaten, Passwort und Anmeldeverfahren nicht ändern.',
+    ],
     'consumer' => [
         'created' => 'Consumer angelegt.',
         'updated' => 'Consumer gespeichert.',

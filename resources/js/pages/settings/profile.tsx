@@ -19,6 +19,8 @@ type PageProps = {
 // E-04 / AB-5: E-Mail-Verifizierung ist aus, deshalb kein Hinweis „unverifiziert“.
 export default function Profile() {
     const { auth } = usePage<PageProps>().props;
+    // Öffentliche Demo: Kontodaten sind gesperrt, das Konto wird automatisch gelöscht
+    const isDemo = Boolean(auth.user.demo_expires_at);
 
     return (
         <>
@@ -33,65 +35,75 @@ export default function Profile() {
                     description={t('settings.profile.description')}
                 />
 
-                <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">{t('auth.name')}</Label>
+                {isDemo ? (
+                    <p className="text-sm text-muted-foreground">
+                        {t('demo.settings_locked')}
+                    </p>
+                ) : (
+                    <Form
+                        {...ProfileController.update.form()}
+                        options={{
+                            preserveScroll: true,
+                        }}
+                        className="space-y-6"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="name">
+                                        {t('auth.name')}
+                                    </Label>
 
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder={t('auth.name_placeholder')}
-                                />
+                                    <Input
+                                        id="name"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user.name}
+                                        name="name"
+                                        required
+                                        autoComplete="name"
+                                        placeholder={t('auth.name_placeholder')}
+                                    />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.name}
+                                    />
+                                </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">{t('auth.email')}</Label>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="email">
+                                        {t('auth.email')}
+                                    </Label>
 
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder={t('auth.email')}
-                                />
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user.email}
+                                        name="email"
+                                        required
+                                        autoComplete="username"
+                                        placeholder={t('auth.email')}
+                                    />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.email}
+                                    />
+                                </div>
 
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-profile-button"
-                                >
-                                    {t('settings.profile.save')}
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
+                                <div className="flex items-center gap-4">
+                                    <Button
+                                        disabled={processing}
+                                        data-test="update-profile-button"
+                                    >
+                                        {t('settings.profile.save')}
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                )}
             </div>
 
             <div className="space-y-6">
@@ -109,7 +121,7 @@ export default function Profile() {
                 </Button>
             </div>
 
-            <DeleteUser />
+            {!isDemo && <DeleteUser />}
         </>
     );
 }

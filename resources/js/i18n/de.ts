@@ -784,6 +784,13 @@ export const de = {
     errors: {
         generic: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.',
     },
+    demo: {
+        banner_title: 'Demo-Konto',
+        banner_text:
+            'Probiere alles aus – hochladen, vergleichen, Consumer anlegen. Dieses Konto und alle Daten werden am :date automatisch gelöscht. Kontodaten und Passwort lassen sich hier nicht ändern.',
+        settings_locked:
+            'Das ist ein Demo-Konto: Name, E-Mail und Passwort lassen sich nicht ändern, und es wird automatisch gelöscht. Den Export deiner Daten kannst du trotzdem herunterladen.',
+    },
     auth: {
         email: 'E-Mail-Adresse',
         email_placeholder: 'name@beispiel.de',
