@@ -57,3 +57,10 @@ docker/.env.compose
 node_modules/
 /playwright/.cache/
 /playwright/.auth/
+
+# Produktions-Vorlage (ohne Geheimnisse)
+!.env.production.example
+
+# lokale Arbeitsnotizen, nicht veröffentlichen
+/playbook.txt
+/contactlensimplementierung.txt

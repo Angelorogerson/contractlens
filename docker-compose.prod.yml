@@ -1,0 +1,84 @@
+# ContractLens – Betrieb auf einem Linux-Server (Anleitung: docs/deployment.md)
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Alle Dienste starten nach einem Neustart des Servers von selbst (restart: unless-stopped).
+# Die lokale Entwicklung nutzt weiter docker-compose.yml (nur MariaDB).
+
+name: contractlens
+
+x-app: &app
+    build: .
+    image: contractlens:latest
+    env_file: ${CONTRACTLENS_ENV_FILE:-.env}
+    restart: unless-stopped
+    volumes:
+        - storage:/app/storage
+    depends_on:
+        mariadb:
+            condition: service_healthy
+    # Das FrankenPHP-Basisimage prüft die Caddy-Admin-API; Worker und Scheduler haben keinen Webserver.
+    # "web" setzt unten einen eigenen Healthcheck.
+    healthcheck:
+        disable: true
+
+services:
+    web:
+        <<: *app
+        command: ['web']
+        ports:
+            - '${HTTP_PORT:-80}:80'
+            - '${HTTPS_PORT:-443}:443'
+            - '${HTTPS_PORT:-443}:443/udp'
+        volumes:
+            - storage:/app/storage
+            - caddy-data:/data # Zertifikate
+            - caddy-config:/config
+        environment:
+            # Interner Port nur für den Healthcheck (nicht veröffentlicht), unabhängig von der Domain
+            CADDY_EXTRA_CONFIG: |
+                http://:8081 {
+                    root /app/public
+                    php_server
+                }
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:8081/up']
+            start_period: 60s
+            interval: 30s
+            timeout: 5s
+            retries: 3
+
+    worker:
+        <<: *app
+        command: ['worker']
+        depends_on:
+            web:
+                condition: service_healthy
+
+    scheduler:
+        <<: *app
+        command: ['scheduler']
+        depends_on:
+            web:
+                condition: service_healthy
+
+    mariadb:
+        image: mariadb:11.8
+        restart: unless-stopped
+        environment:
+            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD fehlt}
+            MARIADB_DATABASE: ${DB_DATABASE:-contractlens}
+            MARIADB_USER: ${DB_USERNAME:-contractlens}
+            MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+        volumes:
+            - mariadb-data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            start_period: 20s
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+volumes:
+    storage:
+    mariadb-data:
+    caddy-data:
+    caddy-config:
