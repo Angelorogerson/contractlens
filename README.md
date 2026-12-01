@@ -2,9 +2,13 @@
 
 Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 18 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
 
-<!-- CI-Badge: Platzhalter ersetzen, sobald das GitHub-Repository existiert (PROGRESS.md OP-3) -->
+<!-- CI-Badge und Live-Link: Platzhalter ersetzen, sobald GitHub-Repository und Server existieren (PROGRESS.md OP-3) -->
 
 [![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+
+**Live-Demo:** _Link folgt_ – „Demo ansehen“ legt ein eigenes Konto mit Beispieldaten an, ohne Registrierung; es wird nach 24 Stunden gelöscht.
+
+> **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is in German.
 
 ![Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.](docs/screenshots/impact-matrix.png)
 
@@ -41,6 +45,28 @@ Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslis
 - Fehlgeschlagene Vergleiche erneut starten; `php artisan contractlens:reap-stale` (stündlich geplant) löst hängende Vergleiche auf
 - CI-Aufruf zum Kopieren auf API- und Token-Seite, öffentliche Seite „Regeln & Begriffe“ (`/regeln`), betroffene Consumer auf dem Dashboard
 
+## Technologien
+
+| Bereich         | Eingesetzt                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Backend         | PHP 8.5, Laravel 13, Fortify (Login, 2FA, Passkeys), Datenbank-Queue, Scheduler                                              |
+| Frontend        | React 19 mit React Compiler, Inertia v3, TypeScript, Tailwind CSS 4, Wayfinder (typisierte Routen), Vite                     |
+| Daten           | MariaDB 11.8, private Ablage der Spezifikationen im Dateisystem                                                              |
+| Fachlicher Kern | eigene Diff-Engine ohne Framework-Abhängigkeit (`app/Domain/Spec`): Parser, Validator, Normalizer, 18 Regeln, Impact, Urteil |
+| Qualität        | PHPUnit (Unit, Feature, Fixture-Suite), Vitest, Playwright mit axe, PHPStan, Pint, GitHub Actions                            |
+| Betrieb         | Docker (FrankenPHP mit Caddy und automatischem HTTPS), Docker Compose mit Web, Worker, Scheduler und Datenbank               |
+
+## Mein Beitrag
+
+ContractLens ist ein Portfolio-Projekt von Angelo Rogerson Talom Zebaze. Idee, Fachkonzept und Entscheidungen stammen von mir; den Code hat ein KI-Codierassistent nach meinem Build-Playbook ([docs/BUILD_PLAYBOOK.md](docs/BUILD_PLAYBOOK.md)) umgesetzt, Schritt für Schritt mit Prüfungen an festen Haltepunkten.
+
+- **Problem und Abgrenzung:** Auswahl der 18 Regeln, ihre Schweregrade und Randfälle, die Urteilslogik und was bewusst nicht gemeldet wird
+- **Erwartete Ergebnisse:** die Fixtures, gegen die die Diff-Engine getestet wird (zuerst rot eingecheckt, dann grün)
+- **Entscheidungen:** Architektur (eigene Engine statt Bibliothek, [ADR 0001](docs/adr/0001-eigene-diff-engine.md)), Sicherheits- und Datenschutzvorgaben, Umfang von MVP und Zusatzmodulen
+- **Abnahme:** Prüfung an jedem Haltepunkt, Demo und Dokumentation
+
+Die Commits tragen einen Co-Author-Trailer des Assistenten. Das vollständige Arbeitsprotokoll steht in [PROGRESS.md](PROGRESS.md).
+
 ## Schnellstart (Windows, PowerShell)
 
 Voraussetzungen: PHP 8.4 oder 8.5 (mit `pdo_mysql`, `intl`, `mbstring`, `fileinfo`, `zip`; `upload_max_filesize` ≥ 4M), Composer, Node 22, Docker Desktop.
@@ -55,7 +81,16 @@ composer run dev                     # Server, Queue-Worker und Vite
 
 Ohne `composer run dev` brauchst du Server und Worker getrennt: `php artisan serve` und `php artisan queue:work --tries=1 --timeout=120`. Läuft kein Worker, zeigt die UI nach 30 s einen Hinweis.
 
-Demo-Login: `CONTRACTLENS_DEMO_LOGIN=true` in `.env` (wirkt nur bei `APP_ENV=local` oder `e2e`), dann „Demo ansehen“ auf der Startseite.
+Demo-Login: `CONTRACTLENS_DEMO_LOGIN=true` in `.env`, dann „Demo ansehen“ auf der Startseite. Lokal meldet der Knopf beim festen Demo-Konto aus dem Seeder an; mit `CONTRACTLENS_DEMO_MODE=visitor` bekommt jeder Besucher ein eigenes Konto, das nach 24 Stunden gelöscht wird.
+
+## Betrieb mit Docker (Linux-Server)
+
+```bash
+cp .env.production.example .env      # Domain, Datenbank-Passwörter und APP_KEY setzen
+docker compose -f docker-compose.prod.yml up -d --build --wait
+```
+
+Startet Web (FrankenPHP mit automatischem HTTPS), Queue-Worker, Scheduler und MariaDB; alle Dienste kommen nach einem Neustart von selbst wieder hoch. Schritt für Schritt: [docs/deployment.md](docs/deployment.md).
 
 ## Regeln
 
@@ -134,7 +169,8 @@ TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `570799b`, 
 - keine Web-Fonts, keine CDNs
 - Sicherheits-Header (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS bei HTTPS) für alle Antworten
 - Feature-Schalter werden serverseitig durchgesetzt: abgeschaltete Zusatzmodule antworten mit 404
-- **Bei jeder öffentlichen Demo `APP_DEBUG=false` setzen.**
+- Öffentliche Demo: eigenes befristetes Konto je Besucher, keine Selbstregistrierung, Kontodaten im Demo-Konto gesperrt, Obergrenze gleichzeitiger Demo-Konten
+- **Bei jeder öffentlichen Demo `APP_DEBUG=false` setzen** (Vorlage: `.env.production.example`).
 
 ## CI-Nutzung
 
@@ -159,10 +195,6 @@ Jede Änderung trägt `accepted` (bool), `counts.accepted` zählt die akzeptiert
 
 Migrationshinweise sind pro API abschaltbar (Opt-in, Standard aus). Verarbeitet werden nur die strukturierten Änderungen (Regel, Ort, vorher/nachher), keine Consumer-Namen und nicht die Spezifikation selbst. Standard ist ein lokaler Fake-Generator ohne Netzwerk. Optional kann ein lokales Ollama-Modell genutzt werden (`CONTRACTLENS_AI_DRIVER=ollama`, `OLLAMA_MODEL`). Jede Ausgabe wird gegen ein Schema und die Änderungs-IDs geprüft (keine doppelten IDs, keine Steuer- oder Bidi-Zeichen), sonst greifen Standardtexte – auch wenn der Job abbricht oder das Modell nicht antwortet (Timeout 30 s je Versuch). In der Oberfläche ist jede Ausgabe gekennzeichnet: „KI-Vorschlag – ungeprüft“ bei einem Sprachmodell, „regelbasierte Standardtexte“ beim Fake-Treiber oder Rückfall. Hinweis zur Datensparsamkeit: Pfade, Feldnamen und Enum-Werte der Änderungen sind Teil der Eingabe.
 
-## Entstehung und KI-Unterstützung
-
-Umgesetzt mit Unterstützung eines KI-Codierassistenten nach einem selbst erstellten Build-Playbook ([docs/BUILD_PLAYBOOK.md](docs/BUILD_PLAYBOOK.md)). Selbst verantwortet: Auswahl und Abgrenzung der Regeln, die erwarteten Ergebnisse aller Fixtures, die Entscheidungen im Entscheidungsprotokoll, die Prüfungen an den Haltepunkten sowie Demo und Doku. Die Commits tragen einen Co-Author-Trailer des Assistenten. Arbeitsprotokoll: [PROGRESS.md](PROGRESS.md).
-
 ## Lizenz
 
-Noch nicht festgelegt. `composer.json` enthält den Standardeintrag des Starter-Kits (MIT); die Entscheidung trifft die Autorin bzw. der Autor.
+[MIT](LICENSE) © 2026 Angelo Rogerson Talom Zebaze

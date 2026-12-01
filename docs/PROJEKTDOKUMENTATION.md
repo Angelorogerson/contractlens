@@ -99,7 +99,7 @@ Ebenfalls **bewusst ausgeschlossen** (Playbook §2.3 und `docs/features-2026-11.
 | Consumer     | Anlegen, Bearbeiten, Löschen; Nutzung im Baum mit Tastatur und Suche (`/`); Nutzung von anderem Consumer übernehmen; verwaiste Nutzungen erkennen; Nutzung als Liste importieren/exportieren und bestätigen, Hinweis auf veraltete Nutzung |
 | Impact       | Impact-Matrix (ab 768 px Tabelle, darunter Liste), Kurzinfo je Consumer zum Kopieren                                                                                                                                                       |
 | Hilfe        | Öffentliche Seite „Regeln & Begriffe“ (`/regeln`), Landingpage mit Ablauf und Grenzen                                                                                                                                                      |
-| Demo         | Demo-Login mit vorbereiteten Daten (nur lokal/e2e)                                                                                                                                                                                         |
+| Demo         | Demo-Login mit vorbereiteten Daten (lokal festes Konto, öffentlich befristet je Besucher)                                                                                                                                                  |
 
 ### 4.2 Zusatzmodule (Schalter in `config/contractlens.php` → `features`)
 
@@ -213,7 +213,9 @@ Profil → „Export“ lädt alle eigenen Daten als JSON. „Konto löschen“ 
 
 ### UC-10: Demo ansehen
 
-Die Demo-Daten erzeugt `php artisan migrate --seed` (`database/seeders/DemoSeeder.php`): Demo-Konto `demo@contractlens.test` (Zufallspasswort) mit der API „Order Service“ (v1 → v2) und den Consumern „Web-Shop“ und „Mobile-App“. Ein erneuter Seed löscht das alte Demo-Konto vollständig und legt es neu an. Mit `CONTRACTLENS_DEMO_LOGIN=true` bei `APP_ENV=local` oder `e2e` zeigt die Startseite „Demo ansehen“. Der Button meldet sich als dieses Konto an, ohne Passwort; fehlt das Konto, antwortet er mit 404. Erwartetes Urteil: „Blockieren – 2 Breaking Changes betreffen 1 Consumer“.
+Die Demo-Daten erzeugt `php artisan migrate --seed` (`database/seeders/DemoSeeder.php`): Demo-Konto `demo@contractlens.test` (Zufallspasswort) mit der API „Order Service“ (v1 → v2) und den Consumern „Web-Shop“ und „Mobile-App“. Ein erneuter Seed löscht das alte Demo-Konto vollständig und legt es neu an. Mit `CONTRACTLENS_DEMO_LOGIN=true` zeigt die Startseite „Demo ansehen“. Im Modus `CONTRACTLENS_DEMO_MODE=shared` (Standard, lokal und e2e) meldet der Button sich als dieses Konto an, ohne Passwort; fehlt das Konto, antwortet er mit 404. Erwartetes Urteil: „Blockieren – 2 Breaking Changes betreffen 1 Consumer“.
+
+**Öffentliche Demo** (`CONTRACTLENS_DEMO_MODE=visitor`, Stand 01.12.2026): Jeder Klick legt über `DemoAccountService` ein eigenes Konto mit denselben Demo-Daten an (`users.demo_expires_at` = jetzt + 24 h, Zufallspasswort, Adresse `demo-…@contractlens.test`). Ein Banner nennt den Löschzeitpunkt. Name, E-Mail, Passwort und Anmeldeverfahren lassen sich im Demo-Konto nicht ändern (Middleware `not-demo`, 403; in der Oberfläche ausgeblendet). `php artisan contractlens:purge-demo` (stündlich geplant) löscht abgelaufene Konten über die normale Kontolöschung samt Dateien. Höchstens `CONTRACTLENS_DEMO_MAX_VISITORS` (Standard 200) Demo-Konten sind gleichzeitig offen; danach zeigt die Startseite eine Meldung.
 
 ---
 
@@ -578,7 +580,8 @@ Login (5/min je E-Mail+IP), Registrierung, Logout, Passwort-Reset, 2FA-Challenge
 - **Rollen:** keine. Es gibt kein Admin-Konto und keine Teams.
 - **Besitzmodell:** Jede API gehört genau einem Benutzer. `ApiPolicy` erlaubt `view`/`update` nur dem Besitzer und antwortet Fremden mit **404 statt 403**, damit nicht erkennbar ist, ob eine API existiert. `CiTokenPolicy` regelt Widerrufen und Rotieren von Tokens (Fremde: 404).
 - **CI-Zugriff:** über Bearer-Token je API statt Sitzung. Die Middleware `AuthenticateCiToken` sucht den SHA-256-Hash, ignoriert widerrufene und abgelaufene Tokens (Scope `usable`) und prüft die Zuordnung zur API.
-- **Demo-Login:** nur, wenn `CONTRACTLENS_DEMO_LOGIN=true` **und** `APP_ENV` gleich `local` oder `e2e` ist. Die Sitzung wird beim Login erneuert.
+- **Demo-Login:** nur, wenn `CONTRACTLENS_DEMO_LOGIN=true` ist (seit 01.12.2026 auch in `production`, damit die öffentliche Demo funktioniert). Die Sitzung wird beim Login erneuert. Im Besucher-Modus bekommt jeder Besucher ein eigenes Konto; Besitz-Isolation gilt wie für jedes andere Konto.
+- **Registrierung:** abschaltbar mit `CONTRACTLENS_REGISTRATION=false` (öffentliche Demo); dann gibt es weder `/register` noch „Konto anlegen“.
 - **Passwortregeln:** in Produktion streng (`Password::defaults`), sonst Laravel-Standard.
 
 ---
@@ -694,24 +697,28 @@ Ob Worker und Scheduler laufen, zeigt **`/status`** (Sidebar unten). Für ein Mo
 
 ### 19.3 Wichtige Umgebungsvariablen
 
-| Variable                                          | Bedeutung                                    |
-| ------------------------------------------------- | -------------------------------------------- |
-| `APP_ENV`, `APP_DEBUG`, `APP_URL`                 | Laravel-Standard; Demo nur bei `local`/`e2e` |
-| `DB_*`                                            | MariaDB-Zugang (lokal Port 3307)             |
-| `QUEUE_CONNECTION=database`                       | Datenbank-Queue (E2E: `sync`)                |
-| `DB_QUEUE_RETRY_AFTER`                            | Standard 180 s                               |
-| `SESSION_DRIVER=database`, `CACHE_STORE=database` | Sitzungen und Cache in der Datenbank         |
-| `MAIL_MAILER=log`                                 | Mails nur im Log                             |
-| `CONTRACTLENS_DEMO_LOGIN`                         | Demo-Login an/aus                            |
-| `CONTRACTLENS_AI_DRIVER`                          | `fake` (Standard) oder `ollama`              |
-| `CONTRACTLENS_TREE_CACHE_STORE`                   | Cache-Store des Baum-Index (Standard `file`) |
-| `OLLAMA_BASE_URL`, `OLLAMA_MODEL`                 | lokales Ollama                               |
+| Variable                                             | Bedeutung                                    |
+| ---------------------------------------------------- | -------------------------------------------- |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL`                    | Laravel-Standard                             |
+| `DB_*`                                               | MariaDB-Zugang (lokal Port 3307)             |
+| `QUEUE_CONNECTION=database`                          | Datenbank-Queue (E2E: `sync`)                |
+| `DB_QUEUE_RETRY_AFTER`                               | Standard 180 s                               |
+| `SESSION_DRIVER=database`, `CACHE_STORE=database`    | Sitzungen und Cache in der Datenbank         |
+| `MAIL_MAILER=log`                                    | Mails nur im Log                             |
+| `CONTRACTLENS_DEMO_LOGIN`                            | Demo-Login an/aus                            |
+| `CONTRACTLENS_DEMO_MODE`                             | `shared` (festes Konto) oder `visitor`       |
+| `CONTRACTLENS_DEMO_LIFETIME_HOURS`, `…_MAX_VISITORS` | Lebensdauer (24) und Obergrenze (200)        |
+| `CONTRACTLENS_REGISTRATION`                          | Selbstregistrierung an/aus (Standard an)     |
+| `TRUSTED_PROXIES`                                    | IPs eines vorgelagerten Proxys               |
+| `CONTRACTLENS_AI_DRIVER`                             | `fake` (Standard) oder `ollama`              |
+| `CONTRACTLENS_TREE_CACHE_STORE`                      | Cache-Store des Baum-Index (Standard `file`) |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL`                    | lokales Ollama                               |
 
 Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `config/contractlens.php` (Abschnitte 4.2, 7.1, 7.6, 8).
 
 ### 19.4 Deployment
 
-**Es gibt kein Deployment.** Laut Projektentscheidung läuft ContractLens nur lokal und wird per Video vorgestellt. Die CI-Konfiguration ist vorbereitet, das GitHub-Repository fehlt noch.
+Seit 01.12.2026 gibt es ein Produktions-Setup für eine öffentliche Demo: `Dockerfile` (FrankenPHP mit Caddy, automatisches HTTPS), `docker-compose.prod.yml` mit den Diensten `web`, `worker`, `scheduler` und `mariadb` (alle `restart: unless-stopped`) und die Vorlage `.env.production.example`. Anleitung: [deployment.md](deployment.md). Lokal geprüft wurden Build, alle Dienste, Demo-Login, Upload über den Worker, `/status` und der Neustart; ein echtes HTTPS-Zertifikat und der Betrieb auf einem Linux-Server sind noch nicht geprüft. Das GitHub-Repository und die Live-URL fehlen noch.
 
 ---
 

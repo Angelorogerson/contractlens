@@ -6,12 +6,12 @@ Ziel: Ein Besucher öffnet eine URL, klickt „Demo ansehen“ und bekommt ein e
 
 Ein Docker-Image, vier Dienste (`docker-compose.prod.yml`):
 
-| Dienst | Aufgabe |
-| --- | --- |
-| `web` | FrankenPHP (PHP + Caddy): liefert die App aus, holt das HTTPS-Zertifikat automatisch, führt beim Start die Migrationen aus |
-| `worker` | `queue:work` – analysiert hochgeladene Versionen und vergleicht sie |
-| `scheduler` | `schedule:work` – löscht stündlich abgelaufene Demo-Konten, löst hängende Vergleiche auf, Lebenszeichen für `/status` |
-| `mariadb` | Datenbank, nur im internen Docker-Netz erreichbar |
+| Dienst      | Aufgabe                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `web`       | FrankenPHP (PHP + Caddy): liefert die App aus, holt das HTTPS-Zertifikat automatisch, führt beim Start die Migrationen aus |
+| `worker`    | `queue:work` – analysiert hochgeladene Versionen und vergleicht sie                                                        |
+| `scheduler` | `schedule:work` – löscht stündlich abgelaufene Demo-Konten, löst hängende Vergleiche auf, Lebenszeichen für `/status`      |
+| `mariadb`   | Datenbank, nur im internen Docker-Netz erreichbar                                                                          |
 
 Alle Dienste haben `restart: unless-stopped` und starten nach einem Neustart des Servers von selbst. Dauerhafte Daten liegen in Volumes: Datenbank (`mariadb-data`), hochgeladene Spezifikationen und Logs (`storage`), Zertifikate (`caddy-data`).
 
@@ -85,14 +85,14 @@ docker compose -f docker-compose.prod.yml exec web sh -c 'tail -n 50 storage/log
 
 ## Einstellungen für die Demo
 
-| Variable | Wirkung |
-| --- | --- |
-| `CONTRACTLENS_DEMO_LOGIN=true` | Knopf „Demo ansehen“ |
-| `CONTRACTLENS_DEMO_MODE=visitor` | eigenes Konto je Besucher (`shared` = ein gemeinsames Konto aus dem Seeder, nur lokal sinnvoll) |
-| `CONTRACTLENS_DEMO_LIFETIME_HOURS=24` | Lebensdauer eines Demo-Kontos |
-| `CONTRACTLENS_DEMO_MAX_VISITORS=200` | höchstens so viele gleichzeitig offene Demo-Konten; danach eine Meldung |
-| `CONTRACTLENS_REGISTRATION=false` | keine Selbstregistrierung |
-| `TRUSTED_PROXIES` | nur nötig, wenn vor dem Container noch ein weiterer Proxy oder Load-Balancer steht |
+| Variable                              | Wirkung                                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `CONTRACTLENS_DEMO_LOGIN=true`        | Knopf „Demo ansehen“                                                                            |
+| `CONTRACTLENS_DEMO_MODE=visitor`      | eigenes Konto je Besucher (`shared` = ein gemeinsames Konto aus dem Seeder, nur lokal sinnvoll) |
+| `CONTRACTLENS_DEMO_LIFETIME_HOURS=24` | Lebensdauer eines Demo-Kontos                                                                   |
+| `CONTRACTLENS_DEMO_MAX_VISITORS=200`  | höchstens so viele gleichzeitig offene Demo-Konten; danach eine Meldung                         |
+| `CONTRACTLENS_REGISTRATION=false`     | keine Selbstregistrierung                                                                       |
+| `TRUSTED_PROXIES`                     | nur nötig, wenn vor dem Container noch ein weiterer Proxy oder Load-Balancer steht              |
 
 ## Nicht automatisch geprüft
 

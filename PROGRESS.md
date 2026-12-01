@@ -70,7 +70,7 @@ Hinweis (Korrektur in S-36): Beginn und Ende sowie die Zeiten in den Log- und Ha
 
 - `php -v` → PHP 8.5.11 (cli, ZTS, scoop)
 - `php -m` → ctype, curl, fileinfo, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip vorhanden
-- `upload_max_filesize post_max_size` → `2M 8M` (**Abweichung**: verlangt ≥ 4M; Änderung durch den Menschen in `C:\Users\roger\scoop\apps\php\current\cli\php.ini`)
+- `upload_max_filesize post_max_size` → `2M 8M` (**Abweichung**: verlangt ≥ 4M; Änderung durch den Menschen in der `php.ini` der scoop-Installation)
 - `composer --version` → Composer 2.10.3
 - `node -v` / `npm -v` → v22.19.0 / 9.8.1
 - `git --version` → 2.51.1.windows.1
@@ -698,7 +698,7 @@ Was du jetzt tun sollst: HP-7 und HP-8 freigeben. Den Tag `v0.1.0` (`git tag -a 
 
 ## Abweichungen
 
-- AB-1 (S-01): Projektwurzel ist `C:\Users\roger\OneDrive\Desktop\Pratikum\Testprojekt\ContractLens` statt `C:\dev\contractlens` (E-01) – vom Menschen im Auftrag vorgegeben. Empfehlung aus E-01: OneDrive-Synchronisierung für diesen Ordner pausieren.
+- AB-1 (S-01): Projektwurzel liegt in einem OneDrive-Ordner statt in `C:\dev\contractlens` (E-01) – vom Menschen im Auftrag vorgegeben. Empfehlung aus E-01: OneDrive-Synchronisierung für diesen Ordner pausieren.
 - AB-2 (S-00): MariaDB-Port 3307 statt 3306 (Port belegt) – freigegeben am 2026-10-21.
 - AB-3 (alle HP): Haltepunkte werden laut Anweisung des Menschen nicht als Stopp behandelt, sondern als Bericht protokolliert – freigegeben am 2026-10-21.
 - AB-4 (S-04): Das Kit liefert `.github/workflows/tests.yml` (SQLite, `composer setup`). Er würde nach der MariaDB-Umstellung immer scheitern und doppelt laufen. Ersetzt durch `ci.yml` (gleicher Zweck, Regel 1.6).

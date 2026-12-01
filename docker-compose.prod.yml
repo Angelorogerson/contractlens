@@ -40,7 +40,15 @@ services:
                     php_server
                 }
         healthcheck:
-            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:8081/up']
+            test:
+                [
+                    'CMD',
+                    'curl',
+                    '-fsS',
+                    '-o',
+                    '/dev/null',
+                    'http://127.0.0.1:8081/up',
+                ]
             start_period: 60s
             interval: 30s
             timeout: 5s

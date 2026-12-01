@@ -36,7 +36,7 @@
 | Gemeinsame Grundlagen | `Projektideen/00_Uebersicht.md` (im Folgenden „Übersicht“, Kapitel Ü1–Ü5) |
 | Gelesene Dateien | `00_Uebersicht.md`, `01_ContractLens.md` (vollständig). `02_…` bis `10_…` sind vorhanden. Per Suche geprüft: Sie enthalten keine Vorgaben für ContractLens; nur `02_AccessGrid.md` erwähnt ContractLens in einem Vergleich. Zur Prüfung der Umgebung zusätzlich gelesen: `jobportal/composer.json`, `jobportal/serve.bat`, `jobportal/queue.bat`. Der Ordner `ContractLens/` ist leer. |
 | Externe Quellen | Offizielle Dokumentation, abgerufen am **21.10.2026**. Liste mit Links in [5.7](#k5-7). |
-| Lokale Umgebung (gemessen am 21.10.2026) | Windows 10 Home 10.0.19045; PHP 8.5.11 (scoop, `C:\Users\roger\scoop\shims\php.exe`) mit `pdo_mysql`, `mbstring`, `intl`, `fileinfo`, `zip`, `openssl`, `curl`; zusätzlich Herd-PHP 8.4 unter `%USERPROFILE%\.config\herd\bin\php84`; Composer 2.10.3; Node 22.19.0; npm 9.8.1; Docker 29.8.1 (Daemon lief zum Messzeitpunkt **nicht**); Git 2.51.1; Laravel-Installer **nicht** installiert. |
+| Lokale Umgebung (gemessen am 21.10.2026) | Windows 10 Home 10.0.19045; PHP 8.5.11 (scoop) mit `pdo_mysql`, `mbstring`, `intl`, `fileinfo`, `zip`, `openssl`, `curl`; zusätzlich Herd-PHP 8.4 unter `%USERPROFILE%\.config\herd\bin\php84`; Composer 2.10.3; Node 22.19.0; npm 9.8.1; Docker 29.8.1 (Daemon lief zum Messzeitpunkt **nicht**); Git 2.51.1; Laravel-Installer **nicht** installiert. |
 
 <a id="k0-1"></a>
 ### 0.1 Kennzeichnungen
@@ -497,7 +497,7 @@ Kategorien: **MVP**, **Zusatz** (optional, [14](#k14)), **Aus** (ausgeschlossen)
 | Port 8000 | `php artisan serve` | frei | `Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue` → keine Ausgabe |
 
 Hinweise:
-- Die php.ini der scoop-Installation liegt unter `C:\Users\roger\scoop\apps\php\current\cli\php.ini` (gemessen mit `php --ini`). Sind die Upload-Werte zu klein, ändert **der Mensch** die Datei. Der Agent zeigt nur an, was zu ändern ist (Regel 12 in [1.2](#k1-2)).
+- Die php.ini der scoop-Installation liegt im scoop-Verzeichnis unter `apps\php\current\cli\php.ini` (gemessen mit `php --ini`). Sind die Upload-Werte zu klein, ändert **der Mensch** die Datei. Der Agent zeigt nur an, was zu ändern ist (Regel 12 in [1.2](#k1-2)).
 - Herd-PHP 8.4 wird nicht verwendet (W-9). Liegt Herd vor scoop im `PATH`, ist `php -v` die maßgebliche Prüfung.
 
 <a id="k5-3"></a>
