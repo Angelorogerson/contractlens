@@ -75,6 +75,12 @@ final class SpecParser
                 throw new SpecLimitException('spec.limit.yaml_aliases');
             }
 
+            // symfony/yaml ≥ 7.4.23 / 8.1.11 begrenzt selbst, wie viele Knoten Aliase erzeugen dürfen
+            // (Billion Laughs) – fachlich dasselbe wie unser Knotenlimit.
+            if (preg_match('/^Maximum number of nodes expanded by collection aliases/', $e->getMessage()) === 1) {
+                throw new SpecLimitException('spec.limit.nodes');
+            }
+
             if (preg_match('/^Maximum nesting depth/', $e->getMessage()) === 1) {
                 throw new SpecLimitException('spec.limit.depth');
             }
