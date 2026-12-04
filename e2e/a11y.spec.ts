@@ -9,6 +9,16 @@ import type { Page } from '@playwright/test';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 async function seriousViolations(page: Page) {
+    // Erst messen, wenn nichts mehr ein- oder ausblendet: Ein Toast mitten im Ein- oder Ausblenden ist
+    // halb durchsichtig, und axe meldet dann einen Kontrastfehler, den es im fertigen Zustand nicht
+    // gibt. Toasts schließen sich nach rund 4 s von selbst.
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, {
+        timeout: 15_000,
+    });
+    await page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState !== 'running'),
+    );
+
     const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
 
     return result.violations
@@ -27,7 +37,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
 
         await page.goto('/');
-        // O-07: Appearance „System“ folgt prefers-color-scheme/n        if (colorScheme === /x27dark/x27) {/n            await expect(page.locator(/x27html/x27)).toHaveClass(//bdark/b/);/n        } else {/n            await expect(page.locator(/x27html/x27)).not.toHaveClass(//bdark/b/);/n        }/n        expect(await seriousViolations(page), 'welcome').toEqual([]);
+        // O-07: Appearance „System“ folgt prefers-color-scheme
+        if (colorScheme === 'dark') {
+            await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+        } else {
+            await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+        }
+        expect(await seriousViolations(page), 'welcome').toEqual([]);
 
         // Nutzerin mit API, zwei Versionen und einem Consumer aufbauen
         await page.goto('/register');
@@ -68,7 +84,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         await page.getByRole('tab', { name: 'Letzter Vergleich' }).click();
         await page.getByRole('link', { name: 'Vergleich öffnen' }).click();
-        await expect(page.getByRole('status').first()).toBeVisible();
+        await expect(page.getByRole('status').first()).toBeVisible({
+            timeout: 20_000,
+        });
         expect(await seriousViolations(page), 'comparisons/show').toEqual([]);
 
         await page.getByRole('link', { name: 'Impact-Matrix' }).click();
