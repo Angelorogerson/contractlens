@@ -2,9 +2,9 @@
 
 Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 18 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
 
-<!-- CI-Badge und Live-Link: Platzhalter ersetzen, sobald GitHub-Repository und Server existieren (PROGRESS.md OP-3) -->
+<!-- Live-Link: Platzhalter ersetzen, sobald der Server läuft -->
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/Angelorogerson/contractlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelorogerson/contractlens/actions/workflows/ci.yml)
 
 **Live-Demo:** _Link folgt_ – „Demo ansehen“ legt ein eigenes Konto mit Beispieldaten an, ohne Registrierung; es wird nach 24 Stunden gelöscht.
 
