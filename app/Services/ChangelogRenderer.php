@@ -96,6 +96,17 @@ final class ChangelogRenderer
     {
         $text = __($key, $params);
 
-        return is_string($text) ? $text : $key;
+        if (! is_string($text)) {
+            return $key;
+        }
+
+        // Einzahl oder Mehrzahl wie im Frontend (resources/js/i18n/index.ts): {breaking|eins|mehrere}
+        return (string) preg_replace_callback(
+            '/\{(\w+)\|([^|}]*)\|([^}]*)\}/u',
+            fn (array $m): string => array_key_exists($m[1], $params)
+                ? ((int) $params[$m[1]] === 1 ? $m[2] : $m[3])
+                : $m[0],
+            $text,
+        );
     }
 }

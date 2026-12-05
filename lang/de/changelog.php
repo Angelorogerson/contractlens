@@ -16,8 +16,8 @@ return [
     'reason' => 'Begründung: :reason',
     'carried' => '_übernommen aus früherem Vergleich_',
     'banner' => [
-        'block' => 'Blockieren – :breaking Breaking Changes betreffen :consumers Consumer',
-        'review' => 'Prüfen – :breaking Breaking Changes ohne registrierten Betroffenen, :potential potenzielle Änderungen',
+        'block' => 'Blockieren – :breaking {breaking|Breaking Change betrifft|Breaking Changes betreffen} :consumers Consumer',
+        'review' => 'Prüfen – :breaking {breaking|Breaking Change|Breaking Changes} ohne registrierten Betroffenen, :potential {potential|potenzielle Änderung|potenzielle Änderungen}',
         'pass' => 'Freigeben – keine offenen brechenden Änderungen für registrierte Consumer',
     ],
     'rules' => [
