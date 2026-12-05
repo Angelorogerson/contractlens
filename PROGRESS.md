@@ -2,6 +2,8 @@
 
 Playbook-Stand: 21.10.2026 · Aktueller Schritt: S-37 · Letzter Haltepunkt: –
 
+**Projektstatus (05.12.2026): Version 1.0, abgeschlossen.** Alle Playbook-Schritte, die Stabilisierung und die zwölf Zusatzfunktionen sind in `main`. Ausprobieren ohne Server: `docker compose -f docker-compose.demo.yml up -d --build`. Die verbleibenden offenen Punkte unten sind bewusst nicht umgesetzt (siehe `docs/PROJEKTDOKUMENTATION.md` §20.3).
+
 ## Schrittstatus
 
 > Hinweis (01.12.2026): Vor der Veröffentlichung wurden Autor und Committer aller Commits vereinheitlicht. Dadurch haben sich alle Commit-Hashes geändert; die Hashes in dieser Tabelle und im Protokoll beziehen sich auf den Stand davor. Jeder Commit ist über das Präfix seiner Nachricht (z. B. `S-06:`) wiederzufinden: `git log --oneline --grep "^S-06:"`.

@@ -746,19 +746,24 @@ Seit 01.12.2026 gibt es ein Produktions-Setup für eine öffentliche Demo: `Dock
 - Baum-Performance (OP-5, erledigt 2026-11-06): Wurzeln und Kinder kommen seitenweise (200), der Baum-Index liegt je Version im Cache (Datei-Store, Schlüssel mit `Fingerprints::FORMAT`, Index-Revision, Version, `spec_hash`, `updated_at`) und wird nach der Analyse vorgewärmt. Bei 2 000 Operationen: `consumers.edit` ca. 0,2–0,4 s statt 2,5–5,1 s, Props 29 KB statt 280 KB, Teil-Requests 0,1–0,3 s statt 1,2–2,4 s (Messtest `TreePerformanceTest`). Restgrenze: Fehlt der Index (Cache geleert), braucht der erste Aufruf weiter ca. 2 s; die Suche liefert höchstens 50 Treffer ohne Paging.
 - Auf langsamen Rechnern bricht `composer test` PHPUnit nach 300 s ab; dann `php artisan test` direkt nutzen.
 
-### 20.3 Offene Punkte (aus `PROGRESS.md`, Aufgaben für den Menschen)
+### 20.3 Projektstatus und bewusst offene Punkte (Stand 05.12.2026)
 
-- OP-3/OP-9: GitHub-Repository anlegen, pushen, CI-Lauf prüfen, Badge-Platzhalter `OWNER/REPO` ersetzen
-- OP-8: Lizenz festlegen
-- OP-10: Video aufnehmen (`docs/video-script.md`)
-- OP-7: Ollama mit echtem Modell testen
-- OP-4/OP-6: Fixture-Erwartungen und Changelog-Snapshot von Hand prüfen
-- OP-1: `upload_max_filesize` auf mindestens 4M setzen
-- Die Branches `stabilisierung`, `features` und `landingpage` sind noch nicht nach `main` übernommen.
+**Version 1.0 ist abgeschlossen.** Code, Tests und Doku liegen öffentlich auf GitHub (`Angelorogerson/contractlens`), die CI ist grün, Lizenz MIT. Ausprobieren ohne Server: `docker compose -f docker-compose.demo.yml up -d --build` (Port 8088), Ablauf wie im Betrieb (Web, Worker, Scheduler, MariaDB).
 
-### 20.4 Zurückgestellte Ideen (`docs/features-2026-11.md`)
+Erledigt seit dem ersten Stand: GitHub-Repository und CI (OP-3/OP-9), Lizenz (OP-8), alle Branches in `main`, Sicherheits-Updates der Abhängigkeiten, Besucher-Demo, Docker-Betrieb.
 
-Mehrere Änderungen auf einmal akzeptieren; Akzeptanzen in Folgevergleiche übernehmen; 13. Regel für Enum-Einengung; Löschen und Bearbeiten von APIs/Versionen.
+Bewusst nicht umgesetzt:
+
+- **Öffentliches Hosting:** kein Server, um keine laufenden Kosten und keine Daten Dritter zu haben. Das Setup dafür liegt bereit ([deployment.md](deployment.md)).
+- **Echter Lauf mit Ollama (OP-7):** nur mit simulierten Antworten getestet; Standard ist der Fake-Generator.
+- **Handprüfung der Fixture-Erwartungen und des Changelog-Snapshots (OP-4/OP-6).**
+- **Video (OP-10):** optional, Skript in `docs/video-script.md`.
+- **Mailversand:** `MAIL_MAILER=log`, „Passwort vergessen“ schreibt den Link nur ins Log.
+- `upload_max_filesize` lokal (OP-1): betrifft nur die lokale PHP-Installation; das Docker-Image setzt 4 MB.
+
+### 20.4 Zurückgestellte Ideen
+
+Mehrere Änderungen auf einmal akzeptieren; Löschen und Bearbeiten einzelner APIs und Versionen; Vergleich frei wählbarer Versionspaare; Hinzufügungen melden (neue Operationen und Felder).
 
 ---
 

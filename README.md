@@ -2,13 +2,11 @@
 
 Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende Änderungen nach 18 festen Regeln und zeigt, **welche Consumer** sie treffen – mit Release-Urteil freigeben / prüfen / blockieren.
 
-<!-- Live-Link: Platzhalter ersetzen, sobald der Server läuft -->
-
 [![CI](https://github.com/Angelorogerson/contractlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelorogerson/contractlens/actions/workflows/ci.yml)
 
-**Live-Demo:** _Link folgt_ – „Demo ansehen“ legt ein eigenes Konto mit Beispieldaten an, ohne Registrierung; es wird nach 24 Stunden gelöscht.
+**Status:** Version 1.0, abgeschlossen (Dezember 2026) · **Ausprobieren:** mit Docker in einem Befehl, siehe [Selbst ausprobieren](#selbst-ausprobieren)
 
-> **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is in German.
+> **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is in German. **Try it:** `docker compose -f docker-compose.demo.yml up -d --build`, then open http://localhost:8088 and click „Demo ansehen“.
 
 ![Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.](docs/screenshots/impact-matrix.png)
 
@@ -67,7 +65,21 @@ ContractLens ist ein Portfolio-Projekt von Angelo Rogerson Talom Zebaze. Idee, F
 
 Die Commits tragen einen Co-Author-Trailer des Assistenten. Das vollständige Arbeitsprotokoll steht in [PROGRESS.md](PROGRESS.md).
 
-## Schnellstart (Windows, PowerShell)
+## Selbst ausprobieren
+
+Nur [Docker Desktop](https://www.docker.com/products/docker-desktop/) wird gebraucht – kein PHP, kein Node, keine Einrichtung:
+
+```bash
+git clone https://github.com/Angelorogerson/contractlens.git
+cd contractlens
+docker compose -f docker-compose.demo.yml up -d --build
+```
+
+Nach dem ersten Bauen (einige Minuten) <http://localhost:8088> öffnen und auf **„Demo ansehen“** klicken. Du bekommst ein eigenes Demo-Konto mit der API „Order Service“ (zwei Versionen, zwei Consumer) und dem Urteil „Blockieren“. Danach kannst du eigene OpenAPI-Dateien hochladen, Consumer anlegen und die Impact-Matrix ansehen.
+
+Es läuft derselbe Aufbau wie im Betrieb: Web (FrankenPHP), Queue-Worker, Scheduler und MariaDB. Beenden mit `docker compose -f docker-compose.demo.yml down` (mit `-v` werden auch die Demo-Daten gelöscht). Ist Port 8088 belegt, vorne `DEMO_PORT=9090` setzen.
+
+## Schnellstart für die Entwicklung (Windows, PowerShell)
 
 Voraussetzungen: PHP 8.4 oder 8.5 (mit `pdo_mysql`, `intl`, `mbstring`, `fileinfo`, `zip`; `upload_max_filesize` ≥ 4M), Composer, Node 22, Docker Desktop.
 
@@ -83,14 +95,14 @@ Ohne `composer run dev` brauchst du Server und Worker getrennt: `php artisan ser
 
 Demo-Login: `CONTRACTLENS_DEMO_LOGIN=true` in `.env`, dann „Demo ansehen“ auf der Startseite. Lokal meldet der Knopf beim festen Demo-Konto aus dem Seeder an; mit `CONTRACTLENS_DEMO_MODE=visitor` bekommt jeder Besucher ein eigenes Konto, das nach 24 Stunden gelöscht wird.
 
-## Betrieb mit Docker (Linux-Server)
+## Betrieb auf einem Server (optional)
 
 ```bash
 cp .env.production.example .env      # Domain, Datenbank-Passwörter und APP_KEY setzen
 docker compose -f docker-compose.prod.yml up -d --build --wait
 ```
 
-Startet Web (FrankenPHP mit automatischem HTTPS), Queue-Worker, Scheduler und MariaDB; alle Dienste kommen nach einem Neustart von selbst wieder hoch. Schritt für Schritt: [docs/deployment.md](docs/deployment.md).
+Startet Web (FrankenPHP mit automatischem HTTPS), Queue-Worker, Scheduler und MariaDB; alle Dienste kommen nach einem Neustart von selbst wieder hoch. Schritt für Schritt: [docs/deployment.md](docs/deployment.md). Lokal geprüft; auf einem öffentlichen Server ist ContractLens derzeit nicht gehostet.
 
 ## Regeln
 

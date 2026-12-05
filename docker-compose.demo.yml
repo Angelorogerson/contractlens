@@ -1,0 +1,119 @@
+# ContractLens – lokale Demo mit einem Befehl, ohne Einrichtung
+#
+#   docker compose -f docker-compose.demo.yml up -d --build
+#   → http://localhost:8088 öffnen und „Demo ansehen“ klicken
+#   (anderer Port, falls 8088 belegt ist: DEMO_PORT=9090 vor den Befehl setzen)
+#
+#   Beenden:            docker compose -f docker-compose.demo.yml down
+#   Beenden und löschen: docker compose -f docker-compose.demo.yml down -v
+#
+# Gleiches Image und gleiche Dienste wie im Betrieb (docker-compose.prod.yml): Web, Queue-Worker,
+# Scheduler und MariaDB. Der Anwendungsschlüssel wird beim ersten Start lokal erzeugt.
+# Das Datenbank-Passwort unten ist absichtlich fest: Die Datenbank ist nur im internen Docker-Netz
+# erreichbar und enthält nur Demo-Daten. Für einen öffentlichen Server docker-compose.prod.yml nutzen.
+
+name: contractlens-demo
+
+x-app: &app
+    build: .
+    image: contractlens:latest
+    restart: unless-stopped
+    environment: &env
+        APP_NAME: ContractLens
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        APP_URL: http://localhost:${DEMO_PORT:-8088}
+        APP_LOCALE: de
+        APP_FALLBACK_LOCALE: en
+        CONTRACTLENS_AUTO_KEY: 'true'
+        SERVER_NAME: ':80'
+        LOG_CHANNEL: stack
+        LOG_STACK: daily
+        LOG_LEVEL: warning
+        DB_CONNECTION: mariadb
+        DB_HOST: mariadb
+        DB_PORT: '3306'
+        DB_DATABASE: contractlens
+        DB_USERNAME: contractlens
+        DB_PASSWORD: contractlens-demo-local
+        SESSION_DRIVER: database
+        SESSION_SECURE_COOKIE: 'false'
+        QUEUE_CONNECTION: database
+        CACHE_STORE: database
+        MAIL_MAILER: log
+        CONTRACTLENS_DEMO_LOGIN: 'true'
+        CONTRACTLENS_DEMO_MODE: visitor
+        CONTRACTLENS_REGISTRATION: 'false'
+        CONTRACTLENS_AI_DRIVER: fake
+    volumes:
+        - storage:/app/storage
+    depends_on:
+        mariadb:
+            condition: service_healthy
+    # Das FrankenPHP-Basisimage prüft die Caddy-Admin-API; Worker und Scheduler haben keinen Webserver.
+    healthcheck:
+        disable: true
+
+services:
+    web:
+        <<: *app
+        command: ['web']
+        ports:
+            - '127.0.0.1:${DEMO_PORT:-8088}:80'
+        environment:
+            <<: *env
+            # Interner Port nur für den Healthcheck
+            CADDY_EXTRA_CONFIG: |
+                http://:8081 {
+                    root /app/public
+                    php_server
+                }
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'curl',
+                    '-fsS',
+                    '-o',
+                    '/dev/null',
+                    'http://127.0.0.1:8081/up',
+                ]
+            start_period: 60s
+            interval: 15s
+            timeout: 5s
+            retries: 5
+
+    worker:
+        <<: *app
+        command: ['worker']
+        depends_on:
+            web:
+                condition: service_healthy
+
+    scheduler:
+        <<: *app
+        command: ['scheduler']
+        depends_on:
+            web:
+                condition: service_healthy
+
+    mariadb:
+        image: mariadb:11.8
+        restart: unless-stopped
+        environment:
+            MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+            MARIADB_DATABASE: contractlens
+            MARIADB_USER: contractlens
+            MARIADB_PASSWORD: contractlens-demo-local
+        volumes:
+            - mariadb-data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            start_period: 20s
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+volumes:
+    storage:
+    mariadb-data:
