@@ -64,3 +64,6 @@ node_modules/
 # lokale Arbeitsnotizen, nicht veröffentlichen
 /playbook.txt
 /contactlensimplementierung.txt
+
+# Demo-Video: Ausgabe und Einzelbilder
+/video/out/

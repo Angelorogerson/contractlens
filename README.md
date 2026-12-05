@@ -6,6 +6,8 @@ Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende �
 
 **Status:** Version 1.0, abgeschlossen (Dezember 2026) · **Ausprobieren:** mit Docker in einem Befehl, siehe [Selbst ausprobieren](#selbst-ausprobieren)
 
+**Demo-Video:** _Link folgt_ (90 Sekunden; Langfassung 3 Minuten) – Drehbuch und Erzeugung: [docs/video-script.md](docs/video-script.md)
+
 > **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is in German. **Try it:** `docker compose -f docker-compose.demo.yml up -d --build`, then open http://localhost:8088 and click „Demo ansehen“.
 
 ![Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.](docs/screenshots/impact-matrix.png)

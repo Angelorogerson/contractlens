@@ -66,6 +66,7 @@ export default defineConfig({
             // Fixtures und Demo-Specs müssen byte-genau bleiben (teils absichtlich ungültig)
             'tests/Fixtures/**',
             'database/seeders/demo/**',
+            'video/v3.yaml',
             'docs/BUILD_PLAYBOOK.md',
             // ADR nach Vorlage 15.6: „+“/„−“-Zeilen sind Inhalt, keine Listenzeichen
             'docs/adr/**',
