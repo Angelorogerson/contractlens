@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * Öffentlicher Bereitschafts-Check: nur drei Wörter, keine Zahlen, Versionen oder Fehlertexte.
- * /up prüft bewusst keine Datenbank, damit der Host-Check die Datenbank nicht dauernd weckt.
+ * Der Host-Check nutzt /livez bzw. /up und prüft bewusst keine Datenbank, sonst hielte er sie dauernd wach.
  */
 class HealthController extends Controller
 {

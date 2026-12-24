@@ -7,10 +7,15 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { handleRequestErrors } from '@/lib/request-errors';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'ContractLens';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) =>
+        !title
+            ? appName
+            : title.includes(appName)
+              ? title
+              : `${title} - ${appName}`,
     layout: (name) => {
         switch (true) {
             case ['welcome', 'rules', 'legal'].includes(name):
