@@ -73,13 +73,14 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: oklch(0.5 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    /* mindestens 3:1 zum Hintergrund, damit Feldgrenzen erkennbar sind (WCAG 1.4.11) */
+    --input: oklch(0.64 0 0);
     --ring: var(--color-indigo-500);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
@@ -94,7 +95,7 @@
     --sidebar-accent: oklch(0.97 0 0);
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar-ring: var(--ring);
     --severity-breaking: var(--color-red-700);
     --severity-breaking-bg: var(--color-red-50);
     --severity-potential: var(--color-amber-800);
@@ -118,10 +119,10 @@
     --muted-foreground: oklch(0.708 0 0);
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --destructive: oklch(0.5 0.19 26);
+    --destructive-foreground: oklch(0.72 0.18 22);
     --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
+    --input: oklch(0.52 0 0);
     --ring: var(--color-indigo-400);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -135,7 +136,7 @@
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --sidebar-ring: var(--ring);
     --severity-breaking: var(--color-red-300);
     --severity-breaking-bg: color-mix(
         in oklch,
@@ -201,6 +202,11 @@
 }
 
 @layer base {
+    html {
+        /* Anker und fokussierte Elemente nicht unter der festen Kopfzeile verstecken */
+        scroll-padding-top: 5rem;
+    }
+
     * {
         @apply border-border;
     }

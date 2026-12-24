@@ -22,7 +22,7 @@ import { VerdictBanner } from '@/components/contractlens/verdict-banner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useStatusPoll } from '@/hooks/use-status-poll';
-import { t } from '@/i18n';
+import { formatDateTime, t } from '@/i18n';
 import {
     filterChanges,
     filterToQuery,
@@ -528,10 +528,7 @@ function ChangeEntry({
                             <span className="text-muted-foreground">
                                 {' ('}
                                 {t('pages.comparison.accepted_on', {
-                                    date: new Intl.DateTimeFormat('de-DE', {
-                                        dateStyle: 'medium',
-                                        timeStyle: 'short',
-                                    }).format(new Date(change.accepted_at)),
+                                    date: formatDateTime(change.accepted_at),
                                 })}
                                 {')'}
                             </span>

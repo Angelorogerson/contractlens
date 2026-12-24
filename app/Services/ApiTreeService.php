@@ -215,10 +215,11 @@ final class ApiTreeService
 
         foreach ($locations as $location) {
             [$label, $kind, $type, $required] = explode(self::FIELD, $tree['nodes'][$location]);
+            $label = self::translated($location, $label);
             $path = [];
 
             for ($parent = self::parentOf($location); $parent !== null; $parent = self::parentOf($parent)) {
-                array_unshift($path, isset($tree['nodes'][$parent]) ? (string) strstr($tree['nodes'][$parent], self::FIELD, true) : $parent);
+                array_unshift($path, isset($tree['nodes'][$parent]) ? self::translated($parent, (string) strstr($tree['nodes'][$parent], self::FIELD, true)) : $parent);
             }
 
             $nodes[] = [
@@ -347,6 +348,20 @@ final class ApiTreeService
             ],
             $search,
         ];
+    }
+
+    /**
+     * Gruppen und Array-Elemente in der Sprache der Anfrage; der Index im Cache gilt für alle Sprachen.
+     */
+    private static function translated(string $location, string $label): string
+    {
+        $segments = Location::segments($location);
+
+        return match (true) {
+            count($segments) === 2 && in_array($segments[1], ['param', 'response'], true) => (string) __('contractlens.tree.'.$segments[1]),
+            end($segments) === '[]' => (string) __('contractlens.tree.items'),
+            default => $label,
+        };
     }
 
     /**

@@ -36,9 +36,32 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @php($public = in_array($page['component'], ['welcome', 'rules', 'legal'], true))
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $public ? __("meta.{$page['component']}.title") : config('app.name') }}</title>
         </x-inertia::head>
+        @if ($public)
+            @php($url = rtrim(config('app.url'), '/').'/'.ltrim(request()->path(), '/'))
+            <meta name="description" content="{{ __("meta.{$page['component']}.description") }}">
+            <link rel="canonical" href="{{ $url }}">
+            @foreach (['de', 'en'] as $lang)
+                <link rel="alternate" hreflang="{{ $lang }}" href="{{ $url }}?lang={{ $lang }}">
+            @endforeach
+            <link rel="alternate" hreflang="x-default" href="{{ $url }}">
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="ContractLens">
+            <meta property="og:title" content="{{ __("meta.{$page['component']}.title") }}">
+            <meta property="og:description" content="{{ __("meta.{$page['component']}.description") }}">
+            <meta property="og:url" content="{{ $url }}">
+            <meta property="og:locale" content="{{ app()->getLocale() === 'de' ? 'de_DE' : 'en_GB' }}">
+            <meta property="og:image" content="{{ rtrim(config('app.url'), '/') }}/images/og.png">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta property="og:image:alt" content="{{ __('meta.image_alt') }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @else
+            <meta name="robots" content="noindex">
+        @endif
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />

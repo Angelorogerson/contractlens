@@ -11,6 +11,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Symfony schickt in Tests „en-us“ mit; die Texte der Tests sind deutsch
+        $this->withHeader('Accept-Language', 'de');
+
         // E-52: RefreshDatabase darf nie die Entwicklungsdatenbank leeren.
         // Erlaubt: *_test und parallele Test-Datenbanken wie *_test_a.
         $db = (string) config('database.connections.'.config('database.default').'.database');

@@ -74,6 +74,7 @@ class DemoLoginTest extends TestCase
 
     public function test_visitor_mode_creates_an_own_account_with_the_demo_data(): void
     {
+        $this->freezeTime();
         $this->visitorMode();
         $this->inEnvironment('production');
 

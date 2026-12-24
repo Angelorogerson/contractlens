@@ -13,7 +13,7 @@ final readonly class MigrationNoteInput
     /**
      * @param  list<array{change_id: int, code: string, rule: string, location: string, before: array<string, mixed>|null, after: array<string, mixed>|null}>  $changes
      */
-    public function __construct(public array $changes) {}
+    public function __construct(public array $changes, public string $locale = 'de') {}
 
     /**
      * @return list<int>
@@ -28,7 +28,10 @@ final readonly class MigrationNoteInput
      */
     public function toJson(): string
     {
-        return (string) json_encode(['changes' => $this->changes], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        // Deutsch ohne Zusatz, damit bereits gespeicherte Hinweise gültig bleiben
+        $language = $this->locale === 'de' ? [] : ['language' => $this->locale];
+
+        return (string) json_encode([...$language, 'changes' => $this->changes], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     public function hash(): string

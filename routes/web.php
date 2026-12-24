@@ -11,6 +11,7 @@ use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerUsageListController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\MigrationNoteController;
 use App\Http\Controllers\SystemStatusController;
@@ -33,6 +34,16 @@ Route::get('/', fn () => Inertia::render('welcome', [
 
 // F11: Regeln, Urteilslogik und Begriffe – öffentlich, damit auch Gäste den Zweck verstehen
 Route::get('regeln', fn () => Inertia::render('rules'))->name('rules');
+
+// Anbieterkennzeichnung und Datenschutz; Angaben kommen aus CONTRACTLENS_LEGAL_*, nie aus dem Repository
+foreach (['impressum' => 'imprint', 'datenschutz' => 'privacy'] as $path => $page) {
+    Route::get($path, fn () => Inertia::render('legal', ['page' => $page, 'operator' => config('contractlens.legal')]))->name("legal.{$page}");
+}
+
+Route::get('health', HealthController::class)
+    ->withoutMiddleware('web')
+    ->middleware('throttle:30,1,health')
+    ->name('health');
 
 Route::post('demo-login', DemoLoginController::class)
     ->middleware(['guest', 'throttle:demo-login'])

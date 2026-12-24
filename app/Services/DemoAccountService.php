@@ -95,7 +95,7 @@ final class DemoAccountService
 
         try {
             /** @var Api $api */
-            $api = $user->apis()->create(['name' => 'Order Service', 'description' => 'Bestellungen und Positionen']);
+            $api = $user->apis()->create(['name' => 'Order Service', 'description' => __('contractlens.demo.api_description')]);
 
             foreach ([1, 2] as $number) {
                 $raw = (string) file_get_contents(database_path("seeders/demo/order-service-v{$number}.yaml"));

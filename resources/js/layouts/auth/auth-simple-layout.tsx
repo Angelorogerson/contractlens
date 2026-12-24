@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { SiteLinks } from '@/components/site-links';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -10,7 +12,7 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden bg-background p-6 md:p-10">
+        <main className="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden bg-background p-6 md:p-10">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_65%)]"
@@ -38,8 +40,12 @@ export default function AuthSimpleLayout({
                         </div>
                         {children}
                     </div>
+                    <div className="flex flex-col items-center gap-4 text-xs text-muted-foreground">
+                        <LanguageSwitcher />
+                        <SiteLinks className="justify-center" />
+                    </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }

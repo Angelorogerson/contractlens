@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import { HeroMockup } from '@/components/landing/hero-mockup';
@@ -8,6 +9,8 @@ import type { LandingFeatures } from '@/components/landing/outcomes';
 import { Enter, Reveal } from '@/components/landing/parts';
 import { Trust } from '@/components/landing/trust';
 import { Workflow } from '@/components/landing/workflow';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { SiteLinks } from '@/components/site-links';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 import { dashboard, home, login, register, rules } from '@/routes';
@@ -33,9 +36,7 @@ export default function Welcome({
 
     return (
         <>
-            <Head title={t('pages.welcome.head')}>
-                <meta name="description" content={t('pages.welcome.meta')} />
-            </Head>
+            <Head title={t('pages.welcome.head')} />
             <div className="min-h-screen bg-background text-foreground">
                 <a
                     href="#inhalt"
@@ -65,6 +66,7 @@ export default function Welcome({
                                     {t('pages.welcome.cta.rules')}
                                 </Link>
                             </Button>
+                            <LanguageSwitcher />
                             {loggedIn ? (
                                 <Button asChild>
                                     <Link href={dashboard()}>
@@ -244,6 +246,7 @@ export default function Welcome({
                                     {t('welcome.login')}
                                 </FooterLink>
                             )}
+                            <SiteLinks />
                         </nav>
                     </div>
                 </footer>
@@ -265,6 +268,7 @@ function Ctas({
 }) {
     // Öffentliche Demo: zu viele offene Besucher-Konten (DemoAccountService)
     const demoError = usePage().props.errors?.demo;
+    const [starting, setStarting] = useState(false);
 
     return (
         <div
@@ -285,9 +289,27 @@ function Ctas({
                 <>
                     {demoLoginEnabled && (
                         <Button asChild size="lg">
-                            <Link href={demoLogin()} method="post" as="button">
-                                {t('pages.welcome.cta.demo')}
-                                <ArrowRight aria-hidden="true" />
+                            <Link
+                                href={demoLogin()}
+                                method="post"
+                                as="button"
+                                disabled={starting}
+                                onStart={() => setStarting(true)}
+                                onFinish={() => setStarting(false)}
+                            >
+                                {t(
+                                    starting
+                                        ? 'pages.welcome.cta.demo_loading'
+                                        : 'pages.welcome.cta.demo',
+                                )}
+                                {starting ? (
+                                    <LoaderCircle
+                                        aria-hidden="true"
+                                        className="animate-spin motion-reduce:animate-none"
+                                    />
+                                ) : (
+                                    <ArrowRight aria-hidden="true" />
+                                )}
                             </Link>
                         </Button>
                     )}
@@ -313,6 +335,11 @@ function Ctas({
                     {t('pages.welcome.cta.rules')}
                 </Link>
             </Button>
+            {!loggedIn && demoLoginEnabled && (
+                <p className="w-full text-sm text-muted-foreground">
+                    {t('pages.welcome.cta.demo_note')}
+                </p>
+            )}
             {demoError && (
                 <p role="alert" className="w-full text-sm text-destructive">
                     {demoError}

@@ -458,6 +458,8 @@ class CarriedAcceptanceTest extends TestCase
 
     public function test_opt_in_is_rate_limited(): void
     {
+        $this->freezeTime();   // langsame Umgebungen brauchen sonst länger als das Minutenfenster
+
         for ($i = 0; $i < 60; $i++) {
             $this->actingAs($this->user)->patch(route('apis.carry-acceptances', $this->api), ['carry_acceptances' => $i % 2 === 0])->assertStatus(303);
         }

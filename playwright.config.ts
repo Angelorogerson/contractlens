@@ -11,7 +11,12 @@ export default defineConfig({
     workers: 1,
     // php artisan serve ist einprozessig und E2E nutzt die sync-Queue; auf ausgelasteten Maschinen reichen 5 s nicht
     expect: { timeout: 10_000 },
-    use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
+    use: {
+        baseURL: `http://127.0.0.1:${port}`,
+        trace: 'retain-on-failure',
+        // Die App folgt der Browsersprache; e2e/english.spec.ts stellt auf Englisch um
+        locale: 'de-DE',
+    },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
     webServer: {
         command: `php artisan serve --host=127.0.0.1 --port=${port}`,

@@ -1,10 +1,10 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { CopyButton } from '@/components/contractlens/copy-button';
 import { Button } from '@/components/ui/button';
 import { useStatusPoll } from '@/hooks/use-status-poll';
-import { t } from '@/i18n';
+import { formatTime, t } from '@/i18n';
 import { formatAge, formatDuration, levelMeta } from '@/lib/system-status';
 import type { StatusLevel, SystemStatus } from '@/lib/system-status';
 import { cn } from '@/lib/utils';
@@ -48,7 +48,9 @@ function StatusCard({
     action?: string;
     command?: string;
 }) {
-    const showAction = level !== 'ok' && action && command;
+    // Demo-Besucher betreiben den Server nicht: Befehle wären für sie nutzlos
+    const isDemo = Boolean(usePage().props.auth.user?.demo_expires_at);
+    const showAction = level !== 'ok' && action && command && !isDemo;
 
     return (
         <section
@@ -148,9 +150,7 @@ export default function Status({ system }: { system: SystemStatus }) {
                     <span>
                         ·{' '}
                         {t('pages.status.checked_at', {
-                            time: new Intl.DateTimeFormat('de-DE', {
-                                timeStyle: 'medium',
-                            }).format(new Date(system.checked_at)),
+                            time: formatTime(system.checked_at),
                         })}
                     </span>
                 </div>

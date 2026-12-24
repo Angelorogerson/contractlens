@@ -51,6 +51,18 @@ return [
     ],
     // Selbstregistrierung (Fortify); für eine öffentliche Demo abschalten
     'registration' => (bool) env('CONTRACTLENS_REGISTRATION', true),
+    // Impressum und Datenschutz (Pflichtangaben des Betreibers); contractlens:preflight meldet Lücken
+    'legal' => [
+        'name' => env('CONTRACTLENS_LEGAL_NAME'),
+        'street' => env('CONTRACTLENS_LEGAL_STREET'),
+        'city' => env('CONTRACTLENS_LEGAL_CITY'),
+        'country' => env('CONTRACTLENS_LEGAL_COUNTRY'),
+        'email' => env('CONTRACTLENS_LEGAL_EMAIL'),
+        'phone' => env('CONTRACTLENS_LEGAL_PHONE'),
+        // Namen und Sitz der Hosting-Dienstleister, z. B. „Render Services, Inc., USA“
+        'hosting' => env('CONTRACTLENS_LEGAL_HOSTING'),
+    ],
+    'source_url' => env('CONTRACTLENS_SOURCE_URL', 'https://github.com/Angelorogerson/contractlens'),
     'ai' => [
         'driver' => env('CONTRACTLENS_AI_DRIVER', 'fake'),     // fake | ollama (O-06)
         'max_changes' => 30, 'daily_limit' => 20,
