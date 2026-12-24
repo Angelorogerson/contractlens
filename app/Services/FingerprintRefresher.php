@@ -10,7 +10,6 @@ use App\Domain\Spec\SpecException;
 use App\Enums\VersionStatus;
 use App\Exceptions\FingerprintsUnavailableException;
 use App\Models\ApiVersion;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Hält gespeicherte Fingerprints auf dem aktuellen Format (Fingerprints::FORMAT).
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final class FingerprintRefresher
 {
-    public function __construct(private readonly SpecAnalysisService $analysis) {}
+    public function __construct(private readonly SpecAnalysisService $analysis, private readonly SpecStore $files) {}
 
     public function isOutdated(ApiVersion $version): bool
     {
@@ -52,8 +51,7 @@ final class FingerprintRefresher
      */
     public function refresh(ApiVersion $version): void
     {
-        $disk = Storage::disk('local');
-        $raw = $disk->exists($version->storage_path) ? $disk->get($version->storage_path) : null;
+        $raw = $this->files->get($version->storage_path);
 
         if ($raw === null) {
             SpecLog::event('version.refingerprint_failed', ['api_id' => $version->api_id, 'version_id' => $version->id, 'error_key' => 'source_missing', 'outcome' => 'failed']);

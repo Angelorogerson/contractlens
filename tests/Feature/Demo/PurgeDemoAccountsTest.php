@@ -19,8 +19,8 @@ class PurgeDemoAccountsTest extends TestCase
         $service = app(DemoAccountService::class);
 
         $expired = $service->createVisitor();
-        $expired->forceFill(['demo_expires_at' => now()->subMinute()])->save();
         $active = $service->createVisitor();
+        $expired->forceFill(['demo_expires_at' => now()->subMinute()])->save();
         $regular = User::factory()->create();
 
         $this->assertCount(4, Storage::disk('local')->allFiles('specs'));

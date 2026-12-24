@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 /**
  * Öffentliche Demo: löscht abgelaufene Besucher-Demo-Konten mit allen APIs, Versionen, Dateien und Sitzungen
- * (über die normale Kontolöschung). Stündlich geplant (routes/console.php).
+ * (über die normale Kontolöschung). Alle zehn Minuten geplant (routes/console.php), außerdem beim Start des Containers.
  */
 #[Signature('contractlens:purge-demo')]
 #[Description('Löscht abgelaufene Besucher-Demo-Konten')]
@@ -23,7 +23,7 @@ class PurgeDemoAccounts extends Command
         User::query()
             ->whereNotNull('demo_expires_at')
             ->where('demo_expires_at', '<=', now())
-            ->each(function (User $user) use ($deletion, &$count): void {
+            ->eachById(function (User $user) use ($deletion, &$count): void {
                 $deletion->delete($user);
                 $count++;
             });

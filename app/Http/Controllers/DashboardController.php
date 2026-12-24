@@ -21,7 +21,11 @@ class DashboardController extends Controller
 
         // eager mit latestOfMany: keine N+1-Abfragen
         $apis = $user->apis()
-            ->with(['latestVersion', 'latestComparison'])
+            ->with([
+                // ohne das große Fingerprint-JSON
+                'latestVersion' => fn ($q) => $q->select(['api_versions.id', 'api_versions.api_id', 'api_versions.label', 'api_versions.status', 'api_versions.created_at']),
+                'latestComparison',
+            ])
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->get()

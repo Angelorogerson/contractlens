@@ -207,7 +207,7 @@ class CarriedAcceptanceTest extends TestCase
             $carried = $this->change($follow, $code);
             $this->assertNotNull($carried->accepted_at);
             $this->assertNotNull($carried->carried_acceptance_id);
-            $this->assertStringStartsWith('[übernommen]', (string) $carried->accepted_reason);
+            $this->assertStringStartsWith('[übernommen]', (string) $carried->displayReason());
             $this->assertStringContainsString('Mit Team Mobile abgestimmt', (string) $carried->accepted_reason);
         }
 
@@ -458,7 +458,7 @@ class CarriedAcceptanceTest extends TestCase
 
     public function test_opt_in_is_rate_limited(): void
     {
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             $this->actingAs($this->user)->patch(route('apis.carry-acceptances', $this->api), ['carry_acceptances' => $i % 2 === 0])->assertStatus(303);
         }
 

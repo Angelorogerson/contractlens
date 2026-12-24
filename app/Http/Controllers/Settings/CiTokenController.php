@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCiTokenRequest;
 use App\Models\Api;
 use App\Models\CiToken;
 use App\Models\User;
+use App\Services\AccountQuota;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,8 +48,11 @@ class CiTokenController extends Controller
         ]);
     }
 
-    public function store(StoreCiTokenRequest $request): RedirectResponse
+    public function store(StoreCiTokenRequest $request, AccountQuota $quota): RedirectResponse
     {
+        /** @var User $user */
+        $user = $request->user();
+        $quota->assert($user, 'tokens', 'name');
         $plain = self::plainToken();
         $lifetime = $request->lifetimeDays();
 
@@ -69,10 +73,18 @@ class CiTokenController extends Controller
      * Das alte Token gilt noch 24 h (Übergangszeit für die Pipeline); läuft es ohnehin früher ab,
      * bleibt das frühere Datum.
      */
-    public function rotate(CiToken $ciToken): RedirectResponse
+    public function rotate(CiToken $ciToken, AccountQuota $quota): RedirectResponse
     {
         if ($ciToken->revoked_at !== null || $ciToken->isExpired()) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('contractlens.token.not_rotatable')]);
+
+            return back(303);
+        }
+
+        $full = $quota->exceeded($ciToken->api->user, 'tokens');
+
+        if ($full !== null) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $full]);
 
             return back(303);
         }

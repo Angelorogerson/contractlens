@@ -10,7 +10,24 @@ return [
         'max_schema_depth' => 32,
         'yaml_max_aliases' => 128,
         'max_issues' => 20,
+        // Rechenschritte beim Auflösen von $ref/allOf: verschachtelte allOf verdoppeln die Arbeit je Ebene
+        'max_schema_work' => 250_000,
+        // Gesamtgröße der Fingerprints: ein langer Enum hinter vielen $ref vervielfacht sich sonst
+        'max_fingerprint_bytes' => 8 * 1024 * 1024,
+        // wie die Spalte changes.location
+        'max_location_length' => 1024,
     ],
+    // Ablage der Rohdateien: disk | database (für Hosts ohne dauerhafte Platte, ADR 0003)
+    'spec_store' => env('CONTRACTLENS_SPEC_STORE', 'disk'),
+    // Obergrenzen je Konto (AccountQuota)
+    'quota' => [
+        'demo' => ['apis' => 5, 'versions' => 12, 'consumers' => 12, 'tokens' => 5],
+        'user' => ['apis' => 50, 'versions' => 500, 'consumers' => 500, 'tokens' => 100],
+    ],
+    // Nur setzen, wenn ein vorgeschalteter Dienst den Header immer selbst überschreibt (Cloudflare: CF-Connecting-IP)
+    'client_ip_header' => env('CONTRACTLENS_CLIENT_IP_HEADER'),
+    // „Passwort vergessen“ braucht einen Mailversand; ohne ihn abschalten
+    'password_reset' => (bool) env('CONTRACTLENS_PASSWORD_RESET', true),
     'verdict' => ['block_min_affecting' => 1, 'review_min_potential' => 1],
     // F9: usage_stale_days – ab diesem Alter gilt eine bestätigte Nutzung als veraltet (nur Hinweis)
     'consumer' => ['max_prefixes' => 500, 'usage_stale_days' => 90],
@@ -27,6 +44,10 @@ return [
         'mode' => env('CONTRACTLENS_DEMO_MODE', 'shared'),
         'lifetime_hours' => (int) env('CONTRACTLENS_DEMO_LIFETIME_HOURS', 24),
         'max_visitors' => (int) env('CONTRACTLENS_DEMO_MAX_VISITORS', 200),
+        // neue Demo-Konten je IP-Adresse und Tag
+        'daily_per_ip' => (int) env('CONTRACTLENS_DEMO_DAILY_PER_IP', 20),
+        // erst nach dieser Zeit ohne Aktivität darf ein Konto bei vollem Kontingent weichen
+        'evict_idle_minutes' => 30,
     ],
     // Selbstregistrierung (Fortify); für eine öffentliche Demo abschalten
     'registration' => (bool) env('CONTRACTLENS_REGISTRATION', true),

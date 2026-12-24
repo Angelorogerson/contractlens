@@ -10,6 +10,7 @@ use App\Jobs\CompareVersionsJob;
 use App\Models\Api;
 use App\Models\ApiVersion;
 use App\Models\Comparison;
+use App\Support\StoredMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -83,7 +84,7 @@ class AnalyzeVersionJobTest extends TestCase
 
         $version->refresh();
         $this->assertSame(VersionStatus::Failed, $version->status);
-        $this->assertStringContainsString('Swagger/OpenAPI 2.0 wird nicht unterstützt', (string) $version->error_message);
+        $this->assertStringContainsString('Swagger/OpenAPI 2.0 wird nicht unterstützt', (string) StoredMessage::render($version->error_message));
 
         $failed = DB::table('failed_jobs')->get();
         $this->assertCount(1, $failed);
@@ -112,6 +113,6 @@ class AnalyzeVersionJobTest extends TestCase
 
         $version->refresh();
         $this->assertSame(VersionStatus::Failed, $version->status);
-        $this->assertSame('Die Analyse ist unerwartet fehlgeschlagen. Bitte lade die Datei erneut hoch.', $version->error_message);
+        $this->assertSame('Die Analyse ist unerwartet fehlgeschlagen. Bitte lade die Datei erneut hoch.', StoredMessage::render($version->error_message));
     }
 }

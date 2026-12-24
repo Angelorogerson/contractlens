@@ -11,7 +11,6 @@ use App\Models\ChangeAcceptance;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Konto-Export (E-43): Metadaten und Rohtext der eigenen Spezifikationen,
@@ -19,13 +18,15 @@ use Illuminate\Support\Facades\Storage;
  */
 final class AccountExportService
 {
+    public function __construct(private readonly SpecStore $files) {}
+
     /**
      * @return array<string, mixed>
      */
     public function export(User $user): array
     {
         $apis = $user->apis()
-            ->with(['versions' => fn ($q) => $q->orderBy('id'), 'consumers.usages', 'comparisons' => fn ($q) => $q->orderBy('id'), 'comparisons.base', 'comparisons.target', 'comparisons.changes', 'acceptances' => fn ($q) => $q->orderBy('id')])
+            ->with(['versions' => fn ($q) => $q->select(ApiVersion::HEAD_COLUMNS)->orderBy('id'), 'consumers.usages', 'comparisons' => fn ($q) => $q->orderBy('id'), 'comparisons.base:id,label', 'comparisons.target:id,label', 'comparisons.changes', 'acceptances' => fn ($q) => $q->orderBy('id')])
             ->orderBy('id')
             ->get();
 
@@ -57,7 +58,7 @@ final class AccountExportService
                     'openapi_version' => $v->openapi_version,
                     'spec_hash' => $v->spec_hash,
                     'created_at' => $v->created_at?->toIso8601String(),
-                    'spec_raw' => Storage::disk('local')->exists($v->storage_path) ? Storage::disk('local')->get($v->storage_path) : null,
+                    'spec_raw' => $this->files->get($v->storage_path),
                 ])->values()->all(),
                 'consumers' => $api->consumers->map(fn (Consumer $c): array => [
                     'name' => $c->name,

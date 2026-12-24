@@ -33,9 +33,6 @@ final class ApiTreeService
     /** Erhöhen, wenn sich der Aufbau des Index ändert. */
     public const INDEX_REVISION = 1;
 
-    /** Spalten der Version ohne das große Fingerprint-JSON. */
-    private const HEAD_COLUMNS = ['id', 'api_id', 'label', 'spec_hash', 'status', 'operation_count', 'created_at', 'updated_at'];
-
     /** Trenner der Felder eines Knotens bzw. der Orte einer Kinderliste im Cache (kommen in Namen praktisch nicht vor). */
     private const FIELD = "\x1F";
 
@@ -60,7 +57,7 @@ final class ApiTreeService
      */
     public function latestParsedHead(Api $api): ?ApiVersion
     {
-        return $api->versions()->where('status', VersionStatus::Parsed)->orderByDesc('id')->first(self::HEAD_COLUMNS);
+        return $api->versions()->where('status', VersionStatus::Parsed)->orderByDesc('id')->first(ApiVersion::HEAD_COLUMNS);
     }
 
     /**

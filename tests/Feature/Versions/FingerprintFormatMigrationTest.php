@@ -16,6 +16,7 @@ use App\Models\Comparison;
 use App\Services\ApiTreeService;
 use App\Services\SpecUploadService;
 use App\Services\UploadedSpec;
+use App\Support\StoredMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -144,7 +145,7 @@ Y;
         $this->assertSame(ComparisonStatus::Failed, $comparison->status);
         $this->assertSame(
             'Version „v1“ muss für die neuen Regeln neu analysiert werden, ihre Spezifikationsdatei fehlt aber. Lade die Version erneut hoch.',
-            $comparison->error_message,
+            StoredMessage::render($comparison->error_message),
         );
         $this->assertSame(1, $v1->refresh()->fingerprints['format'] ?? null, 'nichts überschrieben');
     }

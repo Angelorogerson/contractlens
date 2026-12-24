@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Domain\Spec\Parsing\SpecFormat;
 use App\Models\Api;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -30,9 +31,13 @@ final class DemoAccountService
      */
     public function createVisitor(): User
     {
-        $open = User::query()->whereNotNull('demo_expires_at')->where('demo_expires_at', '>', now())->count();
+        // Der Scheduler schläft auf manchen Hosts mit; deshalb räumt auch jeder neue Besuch etwas auf.
+        User::query()->whereNotNull('demo_expires_at')->where('demo_expires_at', '<=', now())->limit(5)->get()
+            ->each(fn (User $expired) => $this->deletion->delete($expired));
 
-        if ($open >= (int) config('contractlens.demo.max_visitors')) {
+        $open = User::query()->whereNotNull('demo_expires_at')->count();
+
+        if ($open >= (int) config('contractlens.demo.max_visitors') && ! $this->evictOldestIdle()) {
             throw ValidationException::withMessages(['demo' => __('contractlens.demo.full')]);
         }
 
@@ -53,6 +58,30 @@ final class DemoAccountService
         }
 
         return $user;
+    }
+
+    /**
+     * Volles Kontingent: das älteste Konto ohne Aktivität weicht, damit einzelne Besucher die Demo nicht sperren.
+     */
+    private function evictOldestIdle(): bool
+    {
+        $idleSince = now()->subMinutes((int) config('contractlens.demo.evict_idle_minutes'));
+
+        $user = User::query()
+            ->whereNotNull('demo_expires_at')
+            ->where('created_at', '<', $idleSince)
+            ->whereNotIn('id', DB::table('sessions')->whereNotNull('user_id')
+                ->where('last_activity', '>=', $idleSince->getTimestamp())->select('user_id'))
+            ->orderBy('id')
+            ->first();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $this->deletion->delete($user);
+
+        return true;
     }
 
     /**
@@ -81,6 +110,8 @@ final class DemoAccountService
             foreach ($consumers as [$name, $contact, $prefixes]) {
                 $consumer = $api->consumers()->create(['name' => $name, 'contact_note' => $contact]);
                 $this->usages->sync($consumer, $prefixes);
+                // die Demo-Nutzung ist gerade festgelegt worden, also bestätigt
+                $consumer->forceFill(['usage_confirmed_at' => now()])->save();
             }
         } finally {
             config(['queue.default' => $queue]);

@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Models\ApiVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Kontolöschung (11.12): Pfade vorher sammeln, in der Transaktion löschen (Kaskade), Dateien erst nach dem Commit.
@@ -15,6 +14,8 @@ use Illuminate\Support\Facades\Storage;
  */
 final class AccountDeletionService
 {
+    public function __construct(private readonly SpecStore $files) {}
+
     public function delete(User $user): void
     {
         $paths = ApiVersion::query()->whereIn('api_id', $user->apis()->pluck('id'))->pluck('storage_path');
@@ -25,7 +26,7 @@ final class AccountDeletionService
             $user->delete();
         });
 
-        Storage::disk('local')->delete($paths->all());
+        $this->files->delete(array_values($paths->map(fn (mixed $p): string => (string) $p)->all()));
         // bewusst kein SpecLog-Ereignis: die Nutzer-ID gehört nicht ins Log
     }
 }

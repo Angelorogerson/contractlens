@@ -10,7 +10,6 @@ use App\Models\Change;
 use App\Models\ChangeAcceptance;
 use App\Models\Comparison;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /**
  * K16 / Funktion 7: Akzeptanzen per Opt-in in Folgevergleiche und den CI-Check übernehmen.
@@ -142,7 +141,7 @@ final class CarriedAcceptanceService
             if ($acceptance !== null) {
                 $change->fill([
                     'accepted_at' => $acceptance->accepted_at,
-                    'accepted_reason' => Str::limit((string) __('contractlens.acceptance.carried_reason', ['reason' => $acceptance->reason]), 500, ''),
+                    'accepted_reason' => $acceptance->reason,
                     'carried_acceptance_id' => $acceptance->id,
                 ]);
             } elseif ($change->isCarried()) {

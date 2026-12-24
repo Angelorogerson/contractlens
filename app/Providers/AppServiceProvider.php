@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
                 (string) config('contractlens.ai.ollama.base_url'),
                 self::ollamaModel(),
                 (int) config('contractlens.ai.ollama.timeout', 60),
-                (array) json_decode((string) file_get_contents(base_path('docs/schemas/migration-note.schema.json')), true),
+                (array) json_decode((string) file_get_contents(resource_path('schemas/migration-note.schema.json')), true),
             ),
             default => throw new \InvalidArgumentException('Unbekannter KI-Treiber: '.(is_scalar(config('contractlens.ai.driver')) ? config('contractlens.ai.driver') : '?')),
         });
@@ -96,6 +96,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ai-notes', fn (Request $request): Limit => Limit::perDay((int) config('contractlens.ai.daily_limit', 20))->by('ai:'.$request->user()?->id));
         // Funktion 11: Rotieren von CI-Tokens, 10/min je Benutzer
         RateLimiter::for('token-rotate', fn (Request $request): Limit => Limit::perMinute(10)->by('token-rotate:'.$request->user()?->id));
+        // alle übrigen Schreibzugriffe auf APIs, Consumer, Akzeptanzen und Tokens
+        RateLimiter::for('writes', fn (Request $request): Limit => Limit::perMinute(60)->by('writes:'.$request->user()?->id));
+        RateLimiter::for('demo-login', fn (Request $request): array => [
+            Limit::perMinute(10)->by('demo:'.$request->ip()),
+            Limit::perDay((int) config('contractlens.demo.daily_per_ip', 20))->by('demo-day:'.$request->ip()),
+        ]);
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }
 

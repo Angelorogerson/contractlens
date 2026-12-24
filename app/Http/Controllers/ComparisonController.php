@@ -10,6 +10,7 @@ use App\Models\Consumer;
 use App\Services\ChangelogRenderer;
 use App\Services\ComparisonVerdictService;
 use App\Services\UsageFreshness;
+use App\Support\StoredMessage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,7 +36,7 @@ class ComparisonController extends Controller
      */
     public static function pageProps(Api $api, Comparison $comparison, ComparisonVerdictService $verdicts): array
     {
-        $comparison->loadMissing(['base', 'target']);
+        $comparison->loadMissing(['base:id,label', 'target:id,label']);
         // K16: abgelaufene übernommene Akzeptanzen vor der Anzeige wieder öffnen (kein Scheduler nötig)
         if ($verdicts->refreshExpiredCarries([$api->id]) > 0) {
             $comparison->refresh();
@@ -51,7 +52,7 @@ class ComparisonController extends Controller
                 'verdict' => $comparison->verdict?->value,
                 'breaking_count' => $comparison->breaking_count,
                 'potential_count' => $comparison->potential_count,
-                'error_message' => $comparison->error_message,
+                'error_message' => StoredMessage::render($comparison->error_message),
                 'base' => ['id' => $comparison->base->id, 'label' => $comparison->base->label],
                 'target' => ['id' => $comparison->target->id, 'label' => $comparison->target->label],
                 'created_at' => $comparison->created_at?->toIso8601String(),
@@ -66,7 +67,7 @@ class ComparisonController extends Controller
                 'before' => $c->before,
                 'after' => $c->after,
                 'accepted_at' => $c->accepted_at?->toIso8601String(),
-                'accepted_reason' => $c->accepted_reason,
+                'accepted_reason' => $c->displayReason(),
                 // K16: aus früherem Vergleich übernommen (Signatur-Akzeptanz der API)
                 'accepted_carried' => $c->isCarried(),
                 'carried_expires_at' => $c->carriedAcceptance?->expires_at?->toIso8601String(),

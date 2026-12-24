@@ -10,9 +10,11 @@ use App\Models\ApiVersion;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
+use App\Services\AccountQuota;
 use App\Services\CarriedAcceptanceService;
 use App\Services\ComparisonVerdictService;
 use App\Services\UsageFreshness;
+use App\Support\StoredMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,10 +27,11 @@ class ApiController extends Controller
         return Inertia::render('apis/create');
     }
 
-    public function store(StoreApiRequest $request): RedirectResponse
+    public function store(StoreApiRequest $request, AccountQuota $quota): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
+        $quota->assert($user, 'apis', 'name');
         $api = $user->apis()->create($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('contractlens.api.created')]);
@@ -54,7 +57,7 @@ class ApiController extends Controller
         // K16: abgelaufene übernommene Akzeptanzen wieder öffnen, bevor Urteile angezeigt werden
         $verdicts->refreshExpiredCarries([$api->id]);
 
-        $comparisons = $api->comparisons()->with(['base', 'target'])->orderByDesc('id')->get();
+        $comparisons = $api->comparisons()->with(['base:id,label', 'target:id,label'])->orderByDesc('id')->get();
         // Neuester Vergleich je Zielversion (nach einem nachgeholten Vergleich kann es zwei geben)
         $byTarget = $comparisons->unique('target_version_id')->keyBy('target_version_id');
         $latest = $comparisons->first();
@@ -66,14 +69,14 @@ class ApiController extends Controller
             'carriedAcceptances' => fn (): array => config('contractlens.features.accept') ? $carried->listFor($api) : [],
             // F10: nur die Endpunkt-URL – das Token bleibt im Snippet ein Platzhalter
             'ciUrl' => config('contractlens.features.ci') ? route('ci.check', $api) : null,
-            'versions' => fn (): array => $api->versions()->orderByDesc('id')->get()
+            'versions' => fn (): array => $api->versions()->orderByDesc('id')->get(ApiVersion::HEAD_COLUMNS)
                 ->map(fn (ApiVersion $v): array => [
                     'id' => $v->id,
                     'label' => $v->label,
                     'status' => $v->status->value,
                     'openapi_version' => $v->openapi_version,
                     'operation_count' => $v->operation_count,
-                    'error_message' => $v->error_message,
+                    'error_message' => StoredMessage::render($v->error_message),
                     'created_at' => $v->created_at?->toIso8601String(),
                     'comparison' => self::comparisonSummary($byTarget->get($v->id)),
                 ])->values()->all(),

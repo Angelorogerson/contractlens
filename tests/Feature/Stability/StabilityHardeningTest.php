@@ -13,6 +13,7 @@ use App\Models\Comparison;
 use App\Models\User;
 use App\Services\MigrationNoteService;
 use App\Services\SpecAnalysisService;
+use App\Services\SpecStore;
 use App\Services\SpecUploadService;
 use App\Services\UploadedSpec;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,10 +47,10 @@ class StabilityHardeningTest extends TestCase
         $v2 = $this->uploadDemoVersion($api, 2);
 
         // v2 wird vor v1 fertig (zwei Worker, kurz hintereinander hochgeladen)
-        (new AnalyzeVersionJob($v2))->handle(app(SpecAnalysisService::class));
+        (new AnalyzeVersionJob($v2))->handle(app(SpecAnalysisService::class), app(SpecStore::class));
         $this->assertSame(0, Comparison::query()->count());
 
-        (new AnalyzeVersionJob($v1))->handle(app(SpecAnalysisService::class));
+        (new AnalyzeVersionJob($v1))->handle(app(SpecAnalysisService::class), app(SpecStore::class));
 
         $comparison = Comparison::query()->sole();
         $this->assertSame([$v1->id, $v2->id], [$comparison->base_version_id, $comparison->target_version_id]);
@@ -67,9 +68,9 @@ class StabilityHardeningTest extends TestCase
         $v3 = app(SpecUploadService::class)->store($api, new UploadedSpec($raw, SpecFormat::Yaml, hash('sha256', $raw)), 'v3');
 
         $analysis = app(SpecAnalysisService::class);
-        (new AnalyzeVersionJob($v1))->handle($analysis);
-        (new AnalyzeVersionJob($v3))->handle($analysis);   // v3 vor v2 fertig: v1 → v3
-        (new AnalyzeVersionJob($v2))->handle($analysis);   // holt v2 → v3 nach
+        (new AnalyzeVersionJob($v1))->handle($analysis, app(SpecStore::class));
+        (new AnalyzeVersionJob($v3))->handle($analysis, app(SpecStore::class));   // v3 vor v2 fertig: v1 → v3
+        (new AnalyzeVersionJob($v2))->handle($analysis, app(SpecStore::class));   // holt v2 → v3 nach
 
         $newest = Comparison::query()->where('target_version_id', $v3->id)->orderByDesc('id')->firstOrFail();
         $this->assertSame($v2->id, $newest->base_version_id);
@@ -88,7 +89,7 @@ class StabilityHardeningTest extends TestCase
 
         Queue::fake();
         $v2->update(['status' => VersionStatus::Pending]);
-        (new AnalyzeVersionJob($v2))->handle(app(SpecAnalysisService::class));
+        (new AnalyzeVersionJob($v2))->handle(app(SpecAnalysisService::class), app(SpecStore::class));
 
         Queue::assertNotPushed(CompareVersionsJob::class);
         $this->assertSame(1, Comparison::query()->count());

@@ -13,6 +13,7 @@ use App\Domain\Spec\SpecException;
 use App\Domain\Spec\Validation\SpecValidationException;
 use App\Domain\Spec\Validation\SpecValidator;
 use App\Domain\Spec\Validation\ValidatedSpec;
+use App\Support\StoredMessage;
 
 /**
  * Bindeglied zur Domain: Parser → Limits → Validator (→ Normalizer).
@@ -47,24 +48,31 @@ final class SpecAnalysisService
      */
     public static function messages(SpecException $e): array
     {
-        if ($e instanceof SpecValidationException) {
-            return array_map(static function ($issue): string {
-                $text = (string) __($issue->messageKey, $issue->params);
+        return explode("\n", (string) StoredMessage::render(self::storedMessage($e)));
+    }
 
-                return $issue->path === '' ? $text : $issue->path.': '.$text;
-            }, $e->issues());
+    /**
+     * Dieselben Meldungen sprachneutral für die Datenbank (der Worker kennt die Sprache der Person nicht).
+     */
+    public static function storedMessage(SpecException $e): string
+    {
+        if ($e instanceof SpecValidationException) {
+            return StoredMessage::encode(array_map(static fn ($issue): array => [
+                'key' => $issue->messageKey,
+                'params' => $issue->params,
+                'prefix' => $issue->path === '' ? '' : $issue->path.': ',
+            ], $e->issues()));
         }
 
-        $text = (string) __($e->getMessageKey(), $e->getParams());
+        $params = $e->getParams();
 
         if ($e instanceof SpecSyntaxException) {
-            $line = $e->getParams()['line'] ?? null;
-            $unknown = __('spec.upload.line_unknown');
-
             // E-13: JSON liefert keine Zeilennummer
-            return [__('spec.upload.line', ['line' => $line ?? (is_string($unknown) ? $unknown : '?')]).' '.$text];
+            return isset($params['line'])
+                ? StoredMessage::encode([['key' => $e->getMessageKey().'_line', 'params' => $params]])
+                : StoredMessage::encode([['key' => $e->getMessageKey(), 'params' => $params]]);
         }
 
-        return [$text];
+        return StoredMessage::encode([['key' => $e->getMessageKey(), 'params' => $params]]);
     }
 }

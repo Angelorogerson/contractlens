@@ -4,7 +4,10 @@ namespace App\Http\Requests;
 
 use App\Domain\Spec\Parsing\SpecFormat;
 use App\Domain\Spec\SpecException;
+use App\Enums\VersionStatus;
 use App\Models\Api;
+use App\Models\User;
+use App\Services\AccountQuota;
 use App\Services\SpecAnalysisService;
 use App\Services\UploadedSpec;
 use Closure;
@@ -32,7 +35,7 @@ class StoreVersionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'label' => ['required', 'string', 'max:50', 'regex:/^[\w.\-]+$/u', Rule::unique('api_versions', 'label')->where('api_id', $this->api()->id)],
+            'label' => ['required', 'string', 'max:50', 'regex:/^[\w.\-]+$/u', Rule::unique('api_versions', 'label')->where('api_id', $this->api()->id)->whereNot('status', VersionStatus::Failed->value)],
             'spec_file' => ['nullable', 'required_without:spec_text', 'file', 'max:2048', 'extensions:json,yaml,yml'],
             'spec_text' => ['nullable', 'required_without:spec_file', 'string', 'max:2097152'],
         ];
@@ -60,6 +63,16 @@ class StoreVersionRequest extends FormRequest
                 return;
             }
 
+            // vor der teuren Prüfung der Datei
+            $user = $this->user();
+            $quota = $user instanceof User ? app(AccountQuota::class)->exceeded($user, 'versions') : null;
+
+            if ($quota !== null) {
+                $validator->errors()->add('spec', $quota);
+
+                return;
+            }
+
             $file = $this->file('spec_file');
             $raw = $file instanceof UploadedFile ? (string) $file->get() : (string) $this->input('spec_text', '');
 
@@ -83,7 +96,7 @@ class StoreVersionRequest extends FormRequest
             }
 
             $hash = hash('sha256', $raw);
-            $existing = $this->api()->versions()->where('spec_hash', $hash)->value('label');
+            $existing = $this->api()->versions()->where('spec_hash', $hash)->whereNot('status', VersionStatus::Failed)->value('label');
 
             if ($existing !== null) {
                 $validator->errors()->add('spec', __('spec.upload.duplicate', ['label' => $existing]));

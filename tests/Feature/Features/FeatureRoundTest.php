@@ -9,6 +9,7 @@ use App\Models\CiToken;
 use App\Models\Comparison;
 use App\Models\Consumer;
 use App\Models\User;
+use App\Support\StoredMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -104,7 +105,7 @@ class FeatureRoundTest extends TestCase
         Artisan::call('contractlens:reap-stale', ['--minutes' => 15]);
 
         $this->assertSame(ComparisonStatus::Failed, $this->comparison->refresh()->status);
-        $this->assertStringContainsString('erneut', (string) $this->comparison->error_message);
+        $this->assertStringContainsString('erneut', (string) StoredMessage::render($this->comparison->error_message));
         $this->assertSame(ComparisonStatus::Pending, $fresh->refresh()->status);
     }
 

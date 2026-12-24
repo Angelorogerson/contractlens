@@ -29,7 +29,8 @@ class AuthenticateCiToken
         // Funktion 11: abgelaufene Tokens bekommen bewusst dieselbe Antwort wie falsche oder
         // widerrufene (401 invalid_token) – der CI-Vertrag bleibt unverändert.
 
-        if (! $token instanceof CiToken) {
+        // Mit einem abgelaufenen Demo-Konto enden auch dessen Tokens, selbst wenn es noch nicht gelöscht ist.
+        if (! $token instanceof CiToken || $api->user->demo_expires_at?->isPast() === true) {
             return CiCheckException::response(401, 'invalid_token');
         }
 

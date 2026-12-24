@@ -5,14 +5,18 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -21,7 +25,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Unbekannte Adressen bekommen dieselbe Antwort wie bekannte, damit niemand Konten erraten kann.
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn () => new SuccessfulPasswordResetLinkRequestResponse(PasswordBroker::RESET_LINK_SENT));
     }
 
     /**
@@ -32,6 +37,26 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->throttleFortifyRoutes();
+    }
+
+    /**
+     * Fortify drosselt Login, 2FA, Passkeys und Passwort-Bestätigung. Reset und Registrierung bekommen hier eine Grenze.
+     */
+    private function throttleFortifyRoutes(): void
+    {
+        $this->app->booted(function (): void {
+            if ($this->app->routesAreCached()) {
+                return;   // route:cache hat die Middleware bereits übernommen
+            }
+
+            // Über alle Routen statt getByName(): Der Namensindex ist zu diesem Zeitpunkt noch nicht aufgebaut.
+            foreach (Route::getRoutes()->getRoutes() as $route) {
+                if (in_array($route->getName(), ['password.email', 'password.update', 'register.store'], true)) {
+                    $route->middleware('throttle:fortify');
+                }
+            }
+        });
     }
 
     /**
@@ -81,6 +106,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        RateLimiter::for('fortify', fn (Request $request) => Limit::perMinute(6)->by('fortify:'.$request->route()?->getName().':'.$request->ip()));
+
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
