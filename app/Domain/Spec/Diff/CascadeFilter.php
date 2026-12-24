@@ -9,7 +9,7 @@ use App\Domain\Spec\Model\Location;
 /**
  * Unterdrückt Folgeänderungen (E-23): Eine Änderung entfällt, wenn eine andere Änderung einer
  * auslösenden Regel an einem echten Segment-Präfix ihrer Location liegt. Gemeldet wird nur die
- * oberste Ursache. O(n²) ist bei der erwarteten Größe zulässig.
+ * oberste Ursache. Ursachen stehen in einer Menge, geprüft werden nur die Vorfahren jeder Location.
  */
 final class CascadeFilter
 {
@@ -22,11 +22,23 @@ final class CascadeFilter
      */
     public function filter(array $changes): array
     {
-        $causes = array_values(array_filter($changes, static fn (Change $c): bool => in_array($c->code, self::CAUSES, true)));
+        $causes = [];
+
+        foreach ($changes as $change) {
+            if (in_array($change->code, self::CAUSES, true)) {
+                $causes[implode("\0", Location::segments($change->location))] = true;
+            }
+        }
 
         return array_values(array_filter($changes, static function (Change $change) use ($causes): bool {
-            foreach ($causes as $cause) {
-                if ($cause->location !== $change->location && Location::isPrefix($cause->location, $change->location)) {
+            $segments = Location::segments($change->location);
+            array_pop($segments);
+            $ancestor = '';
+
+            foreach ($segments as $i => $segment) {
+                $ancestor .= ($i === 0 ? '' : "\0").$segment;
+
+                if (isset($causes[$ancestor])) {
                     return false;
                 }
             }

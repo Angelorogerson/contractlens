@@ -31,6 +31,11 @@ final class SpecLimits
                 throw new SpecLimitException('spec.limit.nodes');
             }
 
+            // JSON/YAML erlauben \u0000 als Escape; Postgres speichert das Zeichen nicht
+            if (is_string($node) && str_contains($node, "\0")) {
+                throw new SpecLimitException('spec.limit.nul');
+            }
+
             if (! is_array($node)) {
                 continue;
             }
@@ -39,7 +44,11 @@ final class SpecLimits
                 throw new SpecLimitException('spec.limit.depth');
             }
 
-            foreach ($node as $child) {
+            foreach ($node as $key => $child) {
+                if (is_string($key) && str_contains($key, "\0")) {
+                    throw new SpecLimitException('spec.limit.nul');
+                }
+
                 $stack->push([$child, $depth + 1]);
             }
         }

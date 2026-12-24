@@ -18,6 +18,9 @@ final readonly class Limits
         public int $maxSchemaDepth,
         public int $yamlMaxAliases,
         public int $maxIssues,
+        public int $maxSchemaWork = 250_000,
+        public int $maxFingerprintBytes = 8 * 1024 * 1024,
+        public int $maxLocationLength = 1024,
     ) {}
 
     /**
@@ -36,6 +39,9 @@ final readonly class Limits
             maxSchemaDepth: (int) ($config['max_schema_depth'] ?? $defaults->maxSchemaDepth),
             yamlMaxAliases: (int) ($config['yaml_max_aliases'] ?? $defaults->yamlMaxAliases),
             maxIssues: (int) ($config['max_issues'] ?? $defaults->maxIssues),
+            maxSchemaWork: (int) ($config['max_schema_work'] ?? $defaults->maxSchemaWork),
+            maxFingerprintBytes: (int) ($config['max_fingerprint_bytes'] ?? $defaults->maxFingerprintBytes),
+            maxLocationLength: (int) ($config['max_location_length'] ?? $defaults->maxLocationLength),
         );
     }
 
@@ -50,6 +56,9 @@ final readonly class Limits
             maxSchemaDepth: 32,
             yamlMaxAliases: 128,
             maxIssues: 20,
+            maxSchemaWork: 250_000,
+            maxFingerprintBytes: 8 * 1024 * 1024,
+            maxLocationLength: 1024,
         );
     }
 }

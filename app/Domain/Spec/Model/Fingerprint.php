@@ -105,6 +105,14 @@ final readonly class Fingerprint
     }
 
     /**
+     * Ungefähre Größe im gespeicherten JSON, für die Obergrenze je Spezifikation.
+     */
+    public function size(): int
+    {
+        return strlen((string) json_encode($this->toArray(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
      * Kopie mit den angebotenen JSON-Medientypen (Wurzel von Request-Body und Response).
      *
      * @param  list<string>|null  $media
