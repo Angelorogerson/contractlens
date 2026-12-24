@@ -1,6 +1,9 @@
 #!/bin/sh
-# Startet eine Rolle des ContractLens-Images: web (FrankenPHP), worker (Queue) oder scheduler.
-# Jede Rolle cacht zuerst Konfiguration, Routen und Views; nur "web" führt Migrationen aus.
+# Startet eine Rolle des ContractLens-Images:
+#   web        FrankenPHP (führt als einzige getrennte Rolle Migrationen aus)
+#   worker     Queue-Worker
+#   scheduler  Zeitplan
+#   all        alles in einem Container, für Hosts mit nur einem Dienst (docs/deployment-render.md)
 set -e
 
 cd /app
@@ -26,7 +29,46 @@ if [ -z "$APP_KEY" ]; then
     exit 1
 fi
 
+if [ ! -w storage ] || [ ! -w bootstrap/cache ]; then
+    echo "storage ist nicht beschreibbar: Das Image läuft ohne root. Bestehende Volumes einmalig umstellen (docs/deployment.md, Abschnitt Update)." >&2
+    exit 1
+fi
+
 mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+
+run_worker() {
+    # Beendet sich regelmäßig sauber und wird neu gestartet; --memory begrenzt schleichendes Wachstum.
+    exec php artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600 --memory=160
+}
+
+# Hält einen Hintergrundprozess am Leben, bis der Container beendet wird. Steigende Pause bei Abstürzen.
+supervise() {
+    name="$1"
+    shift
+    child=
+    trap 'trap - TERM; [ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait "$child" 2>/dev/null; exit 0' TERM INT
+    pause=1
+    while true; do
+        started=$(date +%s)
+        "$@" &
+        child=$!
+        wait "$child" && code=0 || code=$?
+        [ $(($(date +%s) - started)) -ge 60 ] && pause=1
+        echo "contractlens: $name beendet (Code $code), Neustart in ${pause}s" >&2
+        sleep "$pause" &
+        wait $! || true
+        [ "$pause" -lt 30 ] && pause=$((pause * 2))
+    done
+}
+
+# Minütlicher Zeitplan ohne dauerhaft laufenden zweiten PHP-Prozess (spart rund 60 MB)
+schedule_loop() {
+    while true; do
+        php artisan schedule:run --quiet || true
+        sleep 60 &
+        wait $!
+    done
+}
 
 case "$role" in
     web)
@@ -36,12 +78,39 @@ case "$role" in
         ;;
     worker)
         php artisan optimize
-        # Beendet sich nach einer Stunde sauber; Docker startet ihn neu (restart: unless-stopped).
-        exec php artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600
+        run_worker
         ;;
     scheduler)
         php artisan optimize
         exec php artisan schedule:work
+        ;;
+    all)
+        # Der Host beendet TLS und gibt den Port vor.
+        export SERVER_NAME="${SERVER_NAME:-:${PORT:-8080}}"
+        # Auf kleine Container ausgelegt (512 MB); per Umgebung überschreibbar
+        export FRANKENPHP_CONFIG="${FRANKENPHP_CONFIG:-num_threads 4}"
+        export GOMEMLIMIT="${GOMEMLIMIT:-64MiB}"
+        php artisan optimize
+        php artisan migrate --force
+        # Nachholen, was während des Schlafs liegen geblieben ist
+        php artisan contractlens:reap-stale || true
+        php artisan contractlens:purge-demo || true
+
+        (supervise worker php artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600 --memory=160) &
+        worker=$!
+        (trap 'exit 0' TERM INT; schedule_loop) &
+        scheduler=$!
+        frankenphp run --config /etc/frankenphp/Caddyfile &
+        web=$!
+
+        # Beim Stoppen darf der Worker seinen Job zu Ende bringen; fällt der Webserver aus, endet der Container.
+        trap 'kill -TERM "$web" "$worker" "$scheduler" 2>/dev/null' TERM INT
+        wait "$web" && code=0 || code=$?
+        kill -TERM "$web" "$worker" "$scheduler" 2>/dev/null || true
+        wait "$web" "$worker" 2>/dev/null || true
+        # 128+15: normal durch SIGTERM beendet
+        [ "$code" -eq 143 ] && code=0
+        exit "$code"
         ;;
     *)
         exec "$@"
