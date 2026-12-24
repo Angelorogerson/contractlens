@@ -372,7 +372,10 @@ function VerdictStage() {
                 <figcaption className="text-xs font-medium text-muted-foreground">
                     {t('pages.welcome.mock.ci_label')}
                 </figcaption>
-                <pre className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+                <pre
+                    tabIndex={0}
+                    className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed"
+                >
                     <code>{CI_RESULT}</code>
                 </pre>
             </figure>

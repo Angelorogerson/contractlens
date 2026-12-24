@@ -1,4 +1,4 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -27,6 +27,8 @@ export default function Login({
     canRegister,
     demoLoginEnabled,
 }: Props) {
+    const demoError = usePage().props.errors?.demo;
+
     return (
         <>
             <Head title={t('auth.login.head')} />
@@ -46,6 +48,11 @@ export default function Login({
                         {t('auth.login.demo')}
                     </Link>
                 </Button>
+            )}
+            {demoError && (
+                <p role="alert" className="text-center text-sm">
+                    {demoError}
+                </p>
             )}
 
             <PasskeyVerify />

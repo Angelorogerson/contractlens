@@ -12,6 +12,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 final class SpecUploadService
 {
@@ -49,6 +50,11 @@ final class SpecUploadService
             throw ValidationException::withMessages($existing !== null
                 ? ['spec' => __('spec.upload.duplicate', ['label' => $existing])]
                 : ['label' => __('validation.custom.label.unique')]);
+        } catch (Throwable $e) {
+            // z. B. Konto während des Uploads gelöscht: keine Datei ohne Besitzer zurücklassen
+            $this->files->delete([$path]);
+
+            throw $e;
         }
 
         $this->files->delete($replaced);

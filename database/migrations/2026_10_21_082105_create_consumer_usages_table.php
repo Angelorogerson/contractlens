@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
             // Locations sind case-sensitiv (Pfade): MariaDB braucht dafür eine binäre Kollation,
-            // Postgres vergleicht Text ohnehin genau
+            // Postgres und SQLite vergleichen Text ohnehin genau
             $prefix = $table->string('location_prefix', 512);
 
-            if (Schema::getConnection()->getDriverName() !== 'pgsql') {
+            if (in_array(Schema::getConnection()->getDriverName(), ['mariadb', 'mysql'], true)) {
                 $prefix->collation('utf8mb4_bin');
             }
 

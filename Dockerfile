@@ -11,7 +11,6 @@ FROM dunglas/frankenphp:1-php8.5-bookworm@sha256:76608c4ca1a1fb42fcc7bda36e50efb
 
 RUN install-php-extensions pdo_mysql pdo_pgsql intl zip pcntl opcache
 
-COPY docker/php/production.ini /usr/local/etc/php/conf.d/zz-contractlens.ini
 
 WORKDIR /app
 
@@ -56,6 +55,19 @@ RUN chmod +x /usr/local/bin/contractlens \
     && setcap -r /usr/local/bin/frankenphp \
     && mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs /data/caddy /config/caddy \
     && chown -R www-data:www-data storage bootstrap/cache /data /config
+
+# Bytecode vorab erzeugen; zur Laufzeit entstehende Dateien (Konfigurations-Cache, Views) gehören nicht hinein
+COPY docker/php/production.ini /usr/local/etc/php/conf.d/zz-contractlens.ini
+RUN mkdir -p /opt/opcache /tmp/warm \
+    && touch /tmp/warm/db.sqlite \
+    && APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" APP_URL=http://localhost DB_CONNECTION=sqlite DB_DATABASE=/tmp/warm/db.sqlite \
+       CACHE_STORE=database QUEUE_CONNECTION=database SESSION_DRIVER=database LOG_CHANNEL=stderr CONTRACTLENS_SPEC_STORE=database \
+       CONTRACTLENS_DEMO_LOGIN=true CONTRACTLENS_DEMO_MODE=visitor \
+       php -d opcache.file_cache_read_only=0 docker/php/warm-opcache.php \
+    && rm -rf /tmp/warm /opt/opcache/*/app/bootstrap/cache /opt/opcache/*/app/storage /opt/opcache/*/app/docker \
+    && find storage bootstrap/cache -type f ! -name .gitignore -delete \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R a+rX /opt/opcache
 
 USER www-data
 

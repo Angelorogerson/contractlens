@@ -1,0 +1,50 @@
+# ContractLens auf Render (Free) mit Postgres bei Neon – Anleitung: docs/deployment-render.md
+# Enthält keine Geheimnisse: Werte mit „sync: false“ fragt Render beim Anlegen ab.
+services:
+    - type: web
+      name: contractlens
+      runtime: docker
+      plan: free
+      region: frankfurt
+      dockerCommand: contractlens all
+      # /up prüft keine Datenbank, damit Neon zwischen Besuchen schlafen kann
+      healthCheckPath: /up
+      # Neue Stände erst nach grüner CI ausrollen
+      autoDeployTrigger: checksPass
+      envVars:
+          - { key: APP_NAME, value: ContractLens }
+          - { key: APP_ENV, value: production }
+          - { key: APP_DEBUG, value: 'false' }
+          - { key: APP_KEY, sync: false }
+          - { key: APP_URL, sync: false }
+          - { key: APP_LOCALE, value: de }
+          - { key: APP_FALLBACK_LOCALE, value: en }
+          - { key: LOG_CHANNEL, value: stderr }
+          - { key: LOG_LEVEL, value: warning }
+          - { key: DB_CONNECTION, value: pgsql }
+          - { key: DB_URL, sync: false }
+          - { key: DB_SSLMODE, value: require }
+          - { key: SESSION_DRIVER, value: database }
+          - { key: SESSION_ENCRYPT, value: 'true' }
+          - { key: SESSION_SECURE_COOKIE, value: 'true' }
+          - { key: QUEUE_CONNECTION, value: database }
+          - { key: CACHE_STORE, value: database }
+          - { key: MAIL_MAILER, value: log }
+          - { key: TRUSTED_PROXIES, value: '*' }
+          - { key: CONTRACTLENS_CLIENT_IP_HEADER, value: CF-Connecting-IP }
+          - { key: CONTRACTLENS_SPEC_STORE, value: database }
+          - { key: CONTRACTLENS_DEMO_LOGIN, value: 'true' }
+          - { key: CONTRACTLENS_DEMO_MODE, value: visitor }
+          - { key: CONTRACTLENS_DEMO_MAX_VISITORS, value: '100' }
+          - { key: CONTRACTLENS_REGISTRATION, value: 'false' }
+          - { key: CONTRACTLENS_PASSWORD_RESET, value: 'false' }
+          - { key: CONTRACTLENS_AI_DRIVER, value: fake }
+          - { key: CONTRACTLENS_LEGAL_NAME, sync: false }
+          - { key: CONTRACTLENS_LEGAL_STREET, sync: false }
+          - { key: CONTRACTLENS_LEGAL_CITY, sync: false }
+          - { key: CONTRACTLENS_LEGAL_COUNTRY, value: Deutschland }
+          - { key: CONTRACTLENS_LEGAL_EMAIL, sync: false }
+          - {
+                key: CONTRACTLENS_LEGAL_HOSTING,
+                value: 'Render Services, Inc. (USA), Rechenzentrum Frankfurt; Neon (Databricks, Inc., USA), Datenbank',
+            }

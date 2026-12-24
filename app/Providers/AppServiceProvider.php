@@ -9,6 +9,7 @@ use App\Domain\Spec\Diff\DefaultRules;
 use App\Domain\Spec\Diff\DiffEngine;
 use App\Domain\Spec\Limits;
 use App\Services\SystemHeartbeat;
+use App\Support\ClientAddress;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -90,8 +91,8 @@ class AppServiceProvider extends ServiceProvider
         // 30/min je Token-Hash, ohne Token je IP (6.3.5)
         // je Token und zusätzlich je IP: wechselnde (ungültige) Tokens öffnen sonst jedes Mal ein neues Kontingent
         RateLimiter::for('ci', fn (Request $request): array => [
-            Limit::perMinute(30)->by('ci:'.hash('sha256', (string) ($request->bearerToken() ?? $request->ip()))),
-            Limit::perMinute(60)->by('ci-ip:'.$request->ip()),
+            Limit::perMinute(30)->by('ci:'.hash('sha256', (string) ($request->bearerToken() ?? ClientAddress::key($request)))),
+            Limit::perMinute(60)->by('ci-ip:'.ClientAddress::key($request)),
         ]);
         RateLimiter::for('ai-notes', fn (Request $request): Limit => Limit::perDay((int) config('contractlens.ai.daily_limit', 20))->by('ai:'.$request->user()?->id));
         // Funktion 11: Rotieren von CI-Tokens, 10/min je Benutzer
@@ -99,8 +100,8 @@ class AppServiceProvider extends ServiceProvider
         // alle übrigen Schreibzugriffe auf APIs, Consumer, Akzeptanzen und Tokens
         RateLimiter::for('writes', fn (Request $request): Limit => Limit::perMinute(60)->by('writes:'.$request->user()?->id));
         RateLimiter::for('demo-login', fn (Request $request): array => [
-            Limit::perMinute(10)->by('demo:'.$request->ip()),
-            Limit::perDay((int) config('contractlens.demo.daily_per_ip', 20))->by('demo-day:'.$request->ip()),
+            Limit::perMinute(10)->by('demo:'.ClientAddress::key($request)),
+            Limit::perDay((int) config('contractlens.demo.daily_per_ip', 20))->by('demo-day:'.ClientAddress::key($request)),
         ]);
         RateLimiter::for('uploads', fn (Request $request): Limit => Limit::perMinute(10)->by('uploads:'.$request->user()?->id));
     }

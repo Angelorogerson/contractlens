@@ -22,7 +22,12 @@ return [
     // Obergrenzen je Konto (AccountQuota)
     'quota' => [
         'demo' => ['apis' => 5, 'versions' => 12, 'consumers' => 12, 'tokens' => 5],
-        'user' => ['apis' => 50, 'versions' => 500, 'consumers' => 500, 'tokens' => 100],
+        'user' => [
+            'apis' => (int) env('CONTRACTLENS_QUOTA_APIS', 50),
+            'versions' => (int) env('CONTRACTLENS_QUOTA_VERSIONS', 500),
+            'consumers' => (int) env('CONTRACTLENS_QUOTA_CONSUMERS', 500),
+            'tokens' => (int) env('CONTRACTLENS_QUOTA_TOKENS', 100),
+        ],
     ],
     // Nur setzen, wenn ein vorgeschalteter Dienst den Header immer selbst überschreibt (Cloudflare: CF-Connecting-IP)
     'client_ip_header' => env('CONTRACTLENS_CLIENT_IP_HEADER'),

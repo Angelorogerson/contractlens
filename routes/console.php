@@ -9,6 +9,9 @@ Schedule::command('contractlens:reap-stale')->everyTenMinutes()->withoutOverlapp
 // Öffentliche Demo: abgelaufene Besucher-Konten samt Dateien löschen
 Schedule::command('contractlens:purge-demo')->everyTenMinutes()->withoutOverlapping(10);
 
+// Abgelaufene Cache-Zeilen (Drosseln) und alte fehlgeschlagene Jobs
+Schedule::command('contractlens:housekeeping')->hourly()->withoutOverlapping(10);
+
 // Funktion 10: Lebenszeichen des Schedulers für die Seite „Systemstatus“ (/status)
 Schedule::call(fn () => app(SystemHeartbeat::class)->schedulerBeat())
     ->everyMinute()

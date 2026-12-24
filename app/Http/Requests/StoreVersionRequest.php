@@ -65,7 +65,9 @@ class StoreVersionRequest extends FormRequest
 
             // vor der teuren Prüfung der Datei
             $user = $this->user();
-            $quota = $user instanceof User ? app(AccountQuota::class)->exceeded($user, 'versions') : null;
+            // Ersetzt eine fehlgeschlagene Version: Die Zahl bleibt gleich
+            $replaces = $this->api()->versions()->where('status', VersionStatus::Failed)->where('label', (string) $this->input('label'))->exists();
+            $quota = $user instanceof User && ! $replaces ? app(AccountQuota::class)->exceeded($user, 'versions') : null;
 
             if ($quota !== null) {
                 $validator->errors()->add('spec', $quota);

@@ -70,6 +70,8 @@ function StatusCard({
                     <p>{action}</p>
                     <div className="flex items-start gap-2">
                         <pre
+                            tabIndex={0}
+                            role="region"
                             aria-label={t('pages.status.command_label')}
                             className="flex-1 overflow-x-auto rounded-md border bg-muted/50 p-2 font-mono text-xs"
                         >

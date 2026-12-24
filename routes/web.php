@@ -42,7 +42,6 @@ foreach (['impressum' => 'imprint', 'datenschutz' => 'privacy'] as $path => $pag
 
 Route::get('health', HealthController::class)
     ->withoutMiddleware('web')
-    ->middleware('throttle:30,1,health')
     ->name('health');
 
 Route::post('demo-login', DemoLoginController::class)

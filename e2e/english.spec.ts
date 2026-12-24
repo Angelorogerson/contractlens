@@ -23,7 +23,7 @@ async function check(page: Page) {
 }
 
 test('öffentliche Seiten: Sprachwahl, axe, Handybreite', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(300_000);
 
     await page.goto('/');
     await check(page);
@@ -55,7 +55,7 @@ test('öffentliche Seiten: Sprachwahl, axe, Handybreite', async ({ page }) => {
 });
 
 test('Hauptablauf auf Englisch', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(300_000);
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 

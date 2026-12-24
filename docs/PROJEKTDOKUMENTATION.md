@@ -332,7 +332,7 @@ Die Schwellen (`verdict.block_min_affecting`, `verdict.review_min_potential`) st
 **Generatoren** (`config/contractlens.php → ai.driver`):
 
 - `fake` (Standard): deterministisch aus Vorlagen, **ohne Netzwerk**.
-- `ollama`: lokales Modell über `OLLAMA_BASE_URL` und `OLLAMA_MODEL`. Der Prompt erklärt Spec-Werte ausdrücklich zu Daten und nicht zu Anweisungen. Timeout 30 s je Versuch, Verbindungsaufbau 5 s, keine Redirects, Antwort im JSON-Schema-Format (`docs/schemas/migration-note.schema.json`).
+- `ollama`: lokales Modell über `OLLAMA_BASE_URL` und `OLLAMA_MODEL`. Der Prompt erklärt Spec-Werte ausdrücklich zu Daten und nicht zu Anweisungen. Timeout 30 s je Versuch, Verbindungsaufbau 5 s, keine Redirects, Antwort im JSON-Schema-Format (`resources/schemas/migration-note.schema.json`).
 
 **Validierung.** Exakte Schlüssel (`summary`, `steps`), Längengrenzen, höchstens 30 Schritte, jede `change_id` muss aus der Eingabe stammen und darf nur einmal vorkommen. Steuer- und Bidi-Zeichen werden abgelehnt.
 
@@ -718,7 +718,9 @@ Fachliche Grenzen, Urteils-Schwellen, Feature-Schalter und KI-Limits stehen in `
 
 ### 19.4 Deployment
 
-Seit 01.12.2026 gibt es ein Produktions-Setup für eine öffentliche Demo: `Dockerfile` (FrankenPHP mit Caddy, automatisches HTTPS), `docker-compose.prod.yml` mit den Diensten `web`, `worker`, `scheduler` und `mariadb` (alle `restart: unless-stopped`) und die Vorlage `.env.production.example`. Anleitung: [deployment.md](deployment.md). Lokal geprüft wurden Build, alle Dienste, Demo-Login, Upload über den Worker, `/status` und der Neustart; ein echtes HTTPS-Zertifikat und der Betrieb auf einem Linux-Server sind noch nicht geprüft. Das GitHub-Repository und die Live-URL fehlen noch.
+Seit 01.12.2026 gibt es ein Produktions-Setup für eine öffentliche Demo: `Dockerfile` (FrankenPHP mit Caddy, automatisches HTTPS), `docker-compose.prod.yml` mit den Diensten `web`, `worker`, `scheduler` und `mariadb` (alle `restart: unless-stopped`) und die Vorlage `.env.production.example`. Anleitung: [deployment.md](deployment.md). Lokal geprüft wurden Build, alle Dienste, Demo-Login, Upload über den Worker, `/status` und der Neustart; ein echtes HTTPS-Zertifikat und der Betrieb auf einem Linux-Server sind noch nicht geprüft.
+
+Seit 24.12.2026 läuft dasselbe Image auch in einem einzigen Container mit Postgres (Rolle `all`, gedacht für Render Free und Neon): [deployment-render.md](deployment-render.md), Entscheidungen in [ADR 0002](adr/0002-render-und-postgres.md) und [ADR 0003](adr/0003-spec-ablage.md). Eine Live-URL gibt es noch nicht.
 
 ---
 
@@ -733,14 +735,14 @@ Seit 01.12.2026 gibt es ein Produktions-Setup für eine öffentliche Demo: `Dock
 - **Hinzufügungen** (neue Operation, neues optionales Feld, neuer Statuscode) werden nicht gemeldet
 - nur JSON-Medientypen; Parameter-Schemas werden flach verglichen
 - Vergleich immer nur „vorherige geparste Version → neue Version“, keine frei wählbaren Paare
-- Akzeptanzen gelten nur für einen Vergleich und nicht im CI-Endpunkt
+- Akzeptanzen gelten ohne Opt-in nur für einen Vergleich und nicht im CI-Endpunkt; mit Opt-in je API auch in Folgevergleichen und CI
 
 ### 20.2 Technische Einschränkungen
 
 - APIs und Versionen lassen sich nicht einzeln löschen oder bearbeiten, nur über die Kontolöschung (bewusste Entscheidung, Playbook §2.3).
 - Der CI-Endpunkt unterscheidet unbekannte API (404) und falsches Token (401). Ob ein Slug existiert, ist damit erkennbar; der Zufallsanteil im Slug erschwert das Raten.
 - Der Reaper wirkt nur bei laufendem Scheduler. Ob er läuft, zeigt `/status`.
-- Systemstatus: Die Lebenszeichen sagen nur, dass **ein** Worker bzw. Scheduler lebt, nicht wie viele und nicht auf welcher Queue. Ein Job, der länger als 2 min läuft, kann den Worker kurz als „nicht gesehen“ erscheinen lassen (Timeout ist 120 s). `/status.json` braucht eine Sitzung; für ein externes Monitoring ohne Login gibt es noch keinen Token-Zugang.
+- Systemstatus: Die Lebenszeichen sagen nur, dass **ein** Worker bzw. Scheduler lebt, nicht wie viele und nicht auf welcher Queue. Ein Job, der länger als 2 min läuft, kann den Worker kurz als „nicht gesehen“ erscheinen lassen (Timeout ist 120 s). `/status.json` braucht eine Sitzung; ohne Login gibt es `GET /health` mit drei Statuswörtern.
 - CI-Tokens: Die Laufzeit eines rotierten Tokens wird aus `created_at`/`expires_at` abgeleitet und auf 30/90/180 Tage gerundet. Abgelaufene Tokens bleiben als Datensatz erhalten (wie widerrufene). Es gibt keine Benachrichtigung vor dem Ablauf außer der Warnung auf der Tokens-Seite.
 - Feature-Schalter nur in der Konfigurationsdatei, nicht über `.env`.
 - Baum-Performance (OP-5, erledigt 2026-11-06): Wurzeln und Kinder kommen seitenweise (200), der Baum-Index liegt je Version im Cache (Datei-Store, Schlüssel mit `Fingerprints::FORMAT`, Index-Revision, Version, `spec_hash`, `updated_at`) und wird nach der Analyse vorgewärmt. Bei 2 000 Operationen: `consumers.edit` ca. 0,2–0,4 s statt 2,5–5,1 s, Props 29 KB statt 280 KB, Teil-Requests 0,1–0,3 s statt 1,2–2,4 s (Messtest `TreePerformanceTest`). Restgrenze: Fehlt der Index (Cache geleert), braucht der erste Aufruf weiter ca. 2 s; die Suche liefert höchstens 50 Treffer ohne Paging.
@@ -754,11 +756,11 @@ Erledigt seit dem ersten Stand: GitHub-Repository und CI (OP-3/OP-9), Lizenz (OP
 
 Bewusst nicht umgesetzt:
 
-- **Öffentliches Hosting:** kein Server, um keine laufenden Kosten und keine Daten Dritter zu haben. Das Setup dafür liegt bereit ([deployment.md](deployment.md)).
+- **Öffentliches Hosting:** seit 24.12.2026 vorbereitet, aber noch nicht bereitgestellt. Audit und Freigabestand: [audit/AUDIT-2026-12.md](audit/AUDIT-2026-12.md).
 - **Echter Lauf mit Ollama (OP-7):** nur mit simulierten Antworten getestet; Standard ist der Fake-Generator.
 - **Handprüfung der Fixture-Erwartungen und des Changelog-Snapshots (OP-4/OP-6).**
 - **Video (OP-10):** optional, Skript in `docs/video-script.md`.
-- **Mailversand:** `MAIL_MAILER=log`, „Passwort vergessen“ schreibt den Link nur ins Log.
+- **Mailversand:** `MAIL_MAILER=log`, „Passwort vergessen“ schreibt den Link nur ins Log und lässt sich mit `CONTRACTLENS_PASSWORD_RESET=false` abschalten.
 - `upload_max_filesize` lokal (OP-1): betrifft nur die lokale PHP-Installation; das Docker-Image setzt 4 MB.
 
 ### 20.4 Zurückgestellte Ideen

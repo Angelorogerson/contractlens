@@ -8,7 +8,7 @@ Vergleicht zwei Versionen einer OpenAPI-Spezifikation, klassifiziert brechende �
 
 **Demo-Video:** _Link folgt_ (90 Sekunden; Langfassung 3 Minuten) – Drehbuch und Erzeugung: [docs/video-script.md](docs/video-script.md)
 
-> **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is in German. **Try it:** `docker compose -f docker-compose.demo.yml up -d --build`, then open http://localhost:8088 and click „Demo ansehen“.
+> **In English:** ContractLens compares two versions of an OpenAPI spec, classifies breaking changes with 18 deterministic rules and shows **which API consumers are actually affected**, ending in a release verdict (pass / review / block) – in the web app and as JSON for CI pipelines. Built with Laravel 13, React 19 (Inertia), TypeScript and MariaDB; tested with PHPUnit, Vitest and Playwright. The UI is available in English and German. **Try it:** `docker compose -f docker-compose.demo.yml up -d --build`, then open http://localhost:8088 and click “Try the demo”.
 
 ![Impact-Matrix: Zeilen sind Änderungen, Spalten sind Consumer; betroffene Zellen sind markiert.](docs/screenshots/impact-matrix.png)
 
@@ -51,7 +51,7 @@ Ein Feld ändert sich – wer bricht? Diff-Werkzeuge liefern lange Änderungslis
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Backend         | PHP 8.5, Laravel 13, Fortify (Login, 2FA, Passkeys), Datenbank-Queue, Scheduler                                              |
 | Frontend        | React 19 mit React Compiler, Inertia v3, TypeScript, Tailwind CSS 4, Wayfinder (typisierte Routen), Vite                     |
-| Daten           | MariaDB 11.8, private Ablage der Spezifikationen im Dateisystem                                                              |
+| Daten           | MariaDB 11.8 oder PostgreSQL 17; Spezifikationen privat als Datei oder in der Datenbank                                      |
 | Fachlicher Kern | eigene Diff-Engine ohne Framework-Abhängigkeit (`app/Domain/Spec`): Parser, Validator, Normalizer, 18 Regeln, Impact, Urteil |
 | Qualität        | PHPUnit (Unit, Feature, Fixture-Suite), Vitest, Playwright mit axe, PHPStan, Pint, GitHub Actions                            |
 | Betrieb         | Docker (FrankenPHP mit Caddy und automatischem HTTPS), Docker Compose mit Web, Worker, Scheduler und Datenbank               |
@@ -104,7 +104,7 @@ cp .env.production.example .env      # Domain, Datenbank-Passwörter und APP_KEY
 docker compose -f docker-compose.prod.yml up -d --build --wait
 ```
 
-Startet Web (FrankenPHP mit automatischem HTTPS), Queue-Worker, Scheduler und MariaDB; alle Dienste kommen nach einem Neustart von selbst wieder hoch. Schritt für Schritt: [docs/deployment.md](docs/deployment.md). Lokal geprüft; auf einem öffentlichen Server ist ContractLens derzeit nicht gehostet.
+Startet Web (FrankenPHP mit automatischem HTTPS), Queue-Worker, Scheduler und MariaDB; alle Dienste kommen nach einem Neustart von selbst wieder hoch. Schritt für Schritt: [docs/deployment.md](docs/deployment.md). Für einen einzelnen Container mit Postgres (Render und Neon, ohne laufende Kosten): [docs/deployment-render.md](docs/deployment-render.md). Derzeit ist ContractLens nicht öffentlich gehostet; der Prüfstand dafür steht im [Audit](docs/audit/AUDIT-2026-12.md).
 
 ## Regeln
 
@@ -156,14 +156,14 @@ Randfälle und Fixture-Ordner: [docs/rules.md](docs/rules.md).
 
 ## Architektur
 
-Diagramm und Schichten: [docs/architecture.md](docs/architecture.md). Warum eine eigene Engine: [ADR 0001](docs/adr/0001-eigene-diff-engine.md).
+Diagramm und Schichten: [docs/architecture.md](docs/architecture.md). Entscheidungen: [eigene Engine](docs/adr/0001-eigene-diff-engine.md), [Hosting und Postgres](docs/adr/0002-render-und-postgres.md), [Ablage der Spezifikationen](docs/adr/0003-spec-ablage.md).
 
 ## Tests
 
 - **Unit:** Domain-Klassen und die Fixture-Suite `DiffEngineFixtureTest` mit 57 Fällen (54 Regel-Fixtures + 3 Engine-Fälle) unter `tests/Fixtures/specs`, dazu Normalizer- und Validierungs-Fixtures
-- **Feature:** Upload, Jobs, Policies, Rate Limits, CI-Endpunkt, Export/Löschung, KI-Hinweis (PHPUnit, MariaDB `contractlens_test`)
+- **Feature:** Upload, Jobs, Policies, Rate Limits, CI-Endpunkt, Export/Löschung, KI-Hinweis (PHPUnit gegen MariaDB, in der CI zusätzlich gegen PostgreSQL)
 - **Frontend:** Vitest für Location-, Filter- und Baum-Logik
-- **E2E:** Playwright-Hauptablauf und axe (hell und dunkel) in `e2e/`
+- **E2E:** Playwright-Hauptablauf und axe (hell und dunkel, Deutsch und Englisch, Handybreite) in `e2e/`
 
 ```powershell
 composer test                              # Pint, Typprüfung, PHPUnit
@@ -181,6 +181,8 @@ TDD-Nachweis: Die Fixture-Suite wurde zuerst rot eingecheckt (Commit `501387b`, 
 - Logging ohne Inhalte aus Spezifikationen (Positivliste), Spezifikationen privat unter `storage/app/private`
 - CI-Tokens nur als sha256 gespeichert, Klartext einmalig angezeigt; Ablauf nach 30/90/180 Tagen (Standard 90) oder unbefristet, Rotation mit 24 h Übergangszeit
 - keine Web-Fonts, keine CDNs
+- Content-Security-Policy mit Nonce; das Image läuft ohne root
+- Mengengrenzen je Konto (APIs, Versionen, Consumer, Tokens) und Rechengrenzen gegen verschachtelte Schemas
 - Sicherheits-Header (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS bei HTTPS) für alle Antworten
 - Feature-Schalter werden serverseitig durchgesetzt: abgeschaltete Zusatzmodule antworten mit 404
 - Öffentliche Demo: eigenes befristetes Konto je Besucher, keine Selbstregistrierung, Kontodaten im Demo-Konto gesperrt, Obergrenze gleichzeitiger Demo-Konten

@@ -688,15 +688,15 @@ Was du jetzt tun sollst: HP-7 und HP-8 freigeben. Den Tag `v0.1.0` (`git tag -a 
 
 ## Offene Punkte
 
-- [ ] OP-9 (S-36): CI-Badge im README: `OWNER/REPO` durch dein GitHub-Repository ersetzen, sobald es existiert (gehört zu OP-3); Links im README auf GitHub ansehen (Sichtprüfung)
-- [ ] OP-8 (S-36): Lizenz festlegen (README „Lizenz“; `composer.json` enthält den Kit-Standard MIT)
+- [x] OP-9 (S-36, erledigt): CI-Badge im README: `OWNER/REPO` durch dein GitHub-Repository ersetzen, sobald es existiert (gehört zu OP-3); Links im README auf GitHub ansehen (Sichtprüfung)
+- [x] OP-8 (S-36, erledigt: MIT): Lizenz festlegen (README „Lizenz“; `composer.json` enthält den Kit-Standard MIT)
 - [ ] OP-10 (S-36/DoD-9): Video nach `docs/video-script.md` aufnehmen (Mensch)
 - [ ] OP-7 (HP-6/O-06): Ollama installieren, ein lokales Modell wählen und laden (F-09, U-07), Datenschutzcheck; dann `OLLAMA_MODEL` in `.env` setzen, `CONTRACTLENS_AI_DRIVER=ollama`, `php artisan config:clear`, einen Migrationshinweis anfordern und Ergebnis (gültig oder Fallback) und Laufzeit protokollieren (Mensch)
 - [ ] OP-6 (O-03): Snapshot `tests/Fixtures/changelog/demo.md` von Hand prüfen und das heruntergeladene Demo-Changelog in einem Markdown-Viewer ansehen (Mensch, Sichtprüfung)
 - [x] OP-5 (S-30, U-06, erledigt mit F-12 am 2026-11-06, siehe unten): Bei 2 000 Operationen lädt `consumers/edit` lokal in 1,8 s (Antwort) bzw. 2,8 s (DOM) statt < 1 s. Vorschlag zur Freigabe: Wurzelknoten nicht als Prop, sondern wie die Kinder per Endpunkt nachladen und die erste Ebene ab z. B. 200 Operationen nur über die Suche anbieten, oder einen Index der Locations je Version cachen.
 
 - [ ] OP-4 (HP-2): alle 39 `expected.json` von Hand prüfen (Mensch, FACT Ü5)
-- [ ] OP-3 (HP-1): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
+- [x] OP-3 (HP-1, erledigt): GitHub-Repository anlegen, Remote setzen, pushen und CI-Lauf prüfen (Mensch, F-10)
 - [ ] OP-1 (S-00): `upload_max_filesize` in der scoop-php.ini auf mindestens `4M` setzen (Mensch, Regel 12)
 - [x] OP-2 (S-00): Docker Desktop gestartet (vom Agenten per Start der App am 2026-10-21)
 

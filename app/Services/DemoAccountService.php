@@ -8,6 +8,7 @@ use App\Domain\Spec\Parsing\SpecFormat;
 use App\Models\Api;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -44,7 +45,9 @@ final class DemoAccountService
         $user = User::query()->create([
             'name' => 'Demo',
             'email' => 'demo-'.Str::lower(Str::random(20)).'@contractlens.test',
-            'password' => Str::random(40),
+            // 40 zufällige Zeichen, mit denen sich nie jemand anmeldet: Der niedrigste Aufwand reicht und spart
+            // auf kleinen Hosts (0,1 CPU) rund 10 s Wartezeit beim Demo-Login
+            'password' => Hash::make(Str::random(40), ['rounds' => 4]),
         ]);
         $user->forceFill(['demo_expires_at' => now()->addHours((int) config('contractlens.demo.lifetime_hours'))])->save();
 

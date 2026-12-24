@@ -24,7 +24,9 @@ if [ -z "$APP_KEY" ] && [ "$CONTRACTLENS_AUTO_KEY" = "true" ]; then
     export APP_KEY
 fi
 
-if [ -z "$APP_KEY" ]; then
+case "$role" in web|worker|scheduler|all) needs_key=1 ;; *) needs_key= ;; esac
+
+if [ -n "$needs_key" ] && [ -z "$APP_KEY" ]; then
     echo "APP_KEY fehlt. Erzeugen mit: docker compose -f docker-compose.prod.yml run --rm --no-deps web php artisan key:generate --show" >&2
     exit 1
 fi
@@ -46,7 +48,7 @@ supervise() {
     name="$1"
     shift
     child=
-    trap 'trap - TERM; [ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait "$child" 2>/dev/null; exit 0' TERM INT
+    trap 'trap "" TERM INT; [ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait "$child" 2>/dev/null; exit 0' TERM INT
     pause=1
     while true; do
         started=$(date +%s)
@@ -63,6 +65,9 @@ supervise() {
 
 # Minütlicher Zeitplan ohne dauerhaft laufenden zweiten PHP-Prozess (spart rund 60 MB)
 schedule_loop() {
+    # Direkt nach dem Start gehört die CPU dem ersten Besucher
+    sleep 20 &
+    wait $!
     while true; do
         php artisan schedule:run --quiet || true
         sleep 60 &
@@ -91,10 +96,8 @@ case "$role" in
         export FRANKENPHP_CONFIG="${FRANKENPHP_CONFIG:-num_threads 4}"
         export GOMEMLIMIT="${GOMEMLIMIT:-64MiB}"
         php artisan optimize
-        php artisan migrate --force
-        # Nachholen, was während des Schlafs liegen geblieben ist
-        php artisan contractlens:reap-stale || true
-        php artisan contractlens:purge-demo || true
+        # Migrationen, dann nachholen, was während des Schlafs liegen geblieben ist
+        php artisan contractlens:boot
 
         (supervise worker php artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600 --memory=160) &
         worker=$!
@@ -104,9 +107,11 @@ case "$role" in
         web=$!
 
         # Beim Stoppen darf der Worker seinen Job zu Ende bringen; fällt der Webserver aus, endet der Container.
-        trap 'kill -TERM "$web" "$worker" "$scheduler" 2>/dev/null' TERM INT
+        stopping=
+        trap 'stopping=1; kill -TERM "$web" "$worker" "$scheduler" 2>/dev/null' TERM INT
         wait "$web" && code=0 || code=$?
-        kill -TERM "$web" "$worker" "$scheduler" 2>/dev/null || true
+        # Genau ein TERM an den Worker, sonst könnte das zweite seinen Job abbrechen
+        [ -n "$stopping" ] || kill -TERM "$worker" "$scheduler" 2>/dev/null || true
         wait "$web" "$worker" 2>/dev/null || true
         # 128+15: normal durch SIGTERM beendet
         [ "$code" -eq 143 ] && code=0

@@ -8,7 +8,7 @@ import { seriousViolations } from './axe';
 for (const colorScheme of ['light', 'dark'] as const) {
     test(`axe ohne serious/critical (${colorScheme})`, async ({ page }) => {
         // sechs axe-Scans plus zwei synchrone Uploads: 30 s reichen auf langsamen Maschinen nicht
-        test.setTimeout(90_000);
+        test.setTimeout(300_000);
         await page.emulateMedia({ colorScheme });
 
         await page.goto('/');

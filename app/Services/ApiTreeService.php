@@ -286,6 +286,15 @@ final class ApiTreeService
         return [$tree, $search];
     }
 
+    /**
+     * Entfernt den Index einer Version; er enthält Pfade und Feldnamen der Spezifikation.
+     */
+    public function forget(ApiVersion $version): void
+    {
+        $key = self::cacheKey($version);
+        $this->store()->deleteMultiple([$key.':tree', $key.':search']);
+    }
+
     private function store(): Repository
     {
         $name = config('contractlens.tree.cache_store');
