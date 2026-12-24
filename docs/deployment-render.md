@@ -4,7 +4,7 @@ Ein Container bei Render führt Webserver, Worker und Zeitplan aus, die Datenban
 
 ## Grenzen, die du kennen solltest
 
-- Nach 15 Minuten ohne Besuch schläft der Dienst. Der nächste Aufruf wartet, bis der Container gestartet ist. Für einen Beitrag auf LinkedIn hilft deshalb das Demo-Video neben dem Link.
+- Nach 15 Minuten ohne Besuch schläft der Dienst. Der nächste Aufruf wartet, bis der Container gestartet ist: lokal mit denselben Grenzen gemessen rund 45 s, dazu etwa 12 s für die erste Seite. Für einen Beitrag auf LinkedIn hilft deshalb das Demo-Video neben dem Link.
 - Render vergibt 750 Freistunden im Monat für **alle** kostenlosen Dienste eines Workspace zusammen.
 - Die Tarife können sich ändern: [Render Free](https://render.com/docs/free), [Neon](https://neon.com/docs/introduction/plans).
 

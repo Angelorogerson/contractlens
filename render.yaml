@@ -7,8 +7,8 @@ services:
       plan: free
       region: frankfurt
       dockerCommand: contractlens all
-      # /up prüft keine Datenbank, damit Neon zwischen Besuchen schlafen kann
-      healthCheckPath: /up
+      # Antwortet ohne PHP und Datenbank: kein Neustart bei Last, und Neon kann zwischen Besuchen schlafen
+      healthCheckPath: /livez
       # Neue Stände erst nach grüner CI ausrollen
       autoDeployTrigger: checksPass
       envVars:

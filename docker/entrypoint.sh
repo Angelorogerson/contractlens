@@ -69,7 +69,7 @@ schedule_loop() {
     sleep 20 &
     wait $!
     while true; do
-        php artisan schedule:run --quiet || true
+        php -d opcache.file_cache_only=1 artisan schedule:run --quiet || true
         sleep 60 &
         wait $!
     done
@@ -95,11 +95,15 @@ case "$role" in
         # Auf kleine Container ausgelegt (512 MB); per Umgebung überschreibbar
         export FRANKENPHP_CONFIG="${FRANKENPHP_CONFIG:-num_threads 4}"
         export GOMEMLIMIT="${GOMEMLIMIT:-64MiB}"
-        php artisan optimize
+        # Antwort direkt vom Webserver: Ein ausgelasteter PHP-Prozess darf keinen Neustart durch den Host auslösen
+        export CADDY_SERVER_EXTRA_DIRECTIVES="${CADDY_SERVER_EXTRA_DIRECTIVES:-respond /livez 200}"
+        # Kurze Prozesse lesen den Bytecode direkt aus dem Image, ohne erst Shared Memory zu füllen
+        cli="php -d opcache.file_cache_only=1"
+        $cli artisan optimize
         # Migrationen, dann nachholen, was während des Schlafs liegen geblieben ist
-        php artisan contractlens:boot
+        $cli artisan contractlens:boot
 
-        (supervise worker php artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600 --memory=160) &
+        (supervise worker $cli artisan queue:work --tries=1 --timeout=120 --sleep=3 --max-time=3600 --memory=160) &
         worker=$!
         (trap 'exit 0' TERM INT; schedule_loop) &
         scheduler=$!

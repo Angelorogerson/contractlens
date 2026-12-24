@@ -32,7 +32,7 @@ docker run -d --name "$name" --network "$network" "${publish[@]}" --memory=512m 
     -e CONTRACTLENS_REGISTRATION=false -e CONTRACTLENS_PASSWORD_RESET=false \
     "$image" all > /dev/null
 
-until curl -fsS -o /dev/null "$base/up" 2> /dev/null; do
+until curl -fsS -o /dev/null "$base/livez" 2> /dev/null; do
     [ $(($(date +%s) - start)) -lt 300 ] || { echo "FEHLER: nach 300 s nicht bereit" >&2; exit 1; }
     [ "$(docker inspect -f '{{.State.Running}}' "$name")" = true ] || { echo "FEHLER: Container beendet" >&2; exit 1; }
     sleep 1
