@@ -7,7 +7,10 @@ export function CodeBlock({ label, value }: { label: string; value: unknown }) {
             <figcaption className="text-xs font-medium text-muted-foreground">
                 {label}
             </figcaption>
-            <pre className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+            <pre
+                tabIndex={0}
+                className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed"
+            >
                 <code>
                     {value === null || value === undefined
                         ? t('common.none')

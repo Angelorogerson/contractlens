@@ -30,7 +30,9 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             { pattern: /Windows/, name: 'Windows' },
         ].find(({ pattern }) => pattern.test(ua))?.name;
 
-        return [browser, os].filter(Boolean).join(' on ') || '';
+        return browser && os
+            ? t('settings.passkeys.device', { browser, os })
+            : (browser ?? os ?? '');
     });
 
     const [showForm, setShowForm] = useState(false);

@@ -1,0 +1,16 @@
+{
+    "Invalid credential format.": "Ungültiges Format der Zugangsdaten.",
+    "Passkey not recognized. It may have been removed from your account.": "Passkey nicht erkannt. Er wurde möglicherweise aus deinem Konto entfernt.",
+    "Passkey registration session expired. Please try again.": "Die Registrierung des Passkeys ist abgelaufen. Bitte versuche es erneut.",
+    "Passkey verification session expired. Please try again.": "Die Prüfung des Passkeys ist abgelaufen. Bitte versuche es erneut.",
+    "Password updated.": "Passwort geändert.",
+    "Profile updated.": "Profil gespeichert.",
+    "The provided password was incorrect.": "Das Passwort ist falsch.",
+    "The provided two factor authentication code was invalid.": "Der Code der Zwei-Faktor-Authentifizierung ist ungültig.",
+    "The provided two factor recovery code was invalid.": "Der Wiederherstellungscode ist ungültig.",
+    "This passkey can no longer be used. Please remove it from your account and register a new one.": "Dieser Passkey kann nicht mehr verwendet werden. Entferne ihn aus deinem Konto und registriere einen neuen.",
+    "Unable to register passkey. Please try again.": "Der Passkey konnte nicht registriert werden. Bitte versuche es erneut.",
+    "Unable to register this passkey.": "Dieser Passkey kann nicht registriert werden.",
+    "Unable to sign in with this account.": "Die Anmeldung mit diesem Konto ist nicht möglich.",
+    "Unable to verify passkey. Please try again.": "Der Passkey konnte nicht geprüft werden. Bitte versuche es erneut."
+}

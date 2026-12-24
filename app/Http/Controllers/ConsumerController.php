@@ -7,6 +7,7 @@ use App\Http\Requests\StoreConsumerRequest;
 use App\Http\Requests\UpdateConsumerRequest;
 use App\Models\Api;
 use App\Models\Consumer;
+use App\Services\AccountQuota;
 use App\Services\ApiTreeService;
 use App\Services\ComparisonVerdictService;
 use App\Services\ConsumerUsageService;
@@ -18,8 +19,9 @@ use Inertia\Response;
 
 class ConsumerController extends Controller
 {
-    public function store(StoreConsumerRequest $request, Api $api, ComparisonVerdictService $verdicts): RedirectResponse
+    public function store(StoreConsumerRequest $request, Api $api, ComparisonVerdictService $verdicts, AccountQuota $quota): RedirectResponse
     {
+        $quota->assert($api->user, 'consumers', 'name');
         $consumer = $api->consumers()->create($request->validated());
 
         // Die Anzahl der Consumer fließt ins Urteil ein (E-30), deshalb neu bewerten (E-34).

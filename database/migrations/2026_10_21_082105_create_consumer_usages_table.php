@@ -14,8 +14,14 @@ return new class extends Migration
         Schema::create('consumer_usages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
-            // Locations sind case-sensitiv (Pfade), deshalb binäre Kollation für den Unique-Index
-            $table->string('location_prefix', 512)->collation('utf8mb4_bin');
+            // Locations sind case-sensitiv (Pfade): MariaDB braucht dafür eine binäre Kollation,
+            // Postgres und SQLite vergleichen Text ohnehin genau
+            $prefix = $table->string('location_prefix', 512);
+
+            if (in_array(Schema::getConnection()->getDriverName(), ['mariadb', 'mysql'], true)) {
+                $prefix->collation('utf8mb4_bin');
+            }
+
             $table->timestamps();
 
             $table->unique(['consumer_id', 'location_prefix']);

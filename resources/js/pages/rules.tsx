@@ -1,6 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { SiteLinks } from '@/components/site-links';
 import { SeverityBadge } from '@/components/contractlens/severity-badge';
 import { t } from '@/i18n';
 import { RULE_SEVERITIES } from '@/lib/rules';
@@ -22,15 +24,18 @@ export default function Rules() {
             <div className="min-h-screen bg-background text-foreground">
                 <header className="mx-auto flex max-w-[960px] items-center justify-between gap-4 px-6 py-6">
                     <AppLogo />
-                    <Link
-                        href={auth.user ? dashboard() : home()}
-                        className="inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                        <ArrowLeft aria-hidden="true" className="size-4" />
-                        {auth.user
-                            ? t('pages.rules.back_app')
-                            : t('pages.rules.back_home')}
-                    </Link>
+                    <div className="flex items-center gap-4">
+                        <Link
+                            href={auth.user ? dashboard() : home()}
+                            className="inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            <ArrowLeft aria-hidden="true" className="size-4" />
+                            {auth.user
+                                ? t('pages.rules.back_app')
+                                : t('pages.rules.back_home')}
+                        </Link>
+                        <LanguageSwitcher />
+                    </div>
                 </header>
 
                 <main className="mx-auto flex max-w-[960px] flex-col gap-10 px-6 pb-16">
@@ -157,6 +162,9 @@ export default function Rules() {
                         </p>
                     </section>
                 </main>
+                <footer className="border-t">
+                    <SiteLinks className="mx-auto max-w-[960px] px-6 py-8 text-sm text-muted-foreground" />
+                </footer>
             </div>
         </>
     );

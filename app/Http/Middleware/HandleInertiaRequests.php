@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'sourceUrl' => config('contractlens.source_url'),
             'auth' => [
                 'user' => $request->user(),
             ],

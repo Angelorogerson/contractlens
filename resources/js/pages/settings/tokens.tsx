@@ -11,7 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { t } from '@/i18n';
+import { formatDateTime, t } from '@/i18n';
 import { create as apiCreate } from '@/routes/apis';
 import { tokens as tokensIndex } from '@/routes/settings';
 import { destroy, rotate, store } from '@/routes/settings/tokens';
@@ -62,12 +62,7 @@ function TokenStatus({ token }: { token: Token }) {
 type Props = { tokens: Token[]; apis: { id: number; name: string }[] };
 
 const date = (iso: string | null) =>
-    iso === null
-        ? t('common.none')
-        : new Intl.DateTimeFormat('de-DE', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-          }).format(new Date(iso));
+    iso === null ? t('common.none') : formatDateTime(iso);
 
 /** CI-Tokens je API (O-01): Klartext nur einmal nach dem Erzeugen sichtbar. */
 export default function Tokens({ tokens, apis }: Props) {

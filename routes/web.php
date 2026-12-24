@@ -11,6 +11,7 @@ use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\ConsumerUsageListController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\MigrationNoteController;
 use App\Http\Controllers\SystemStatusController;
@@ -34,8 +35,17 @@ Route::get('/', fn () => Inertia::render('welcome', [
 // F11: Regeln, Urteilslogik und Begriffe – öffentlich, damit auch Gäste den Zweck verstehen
 Route::get('regeln', fn () => Inertia::render('rules'))->name('rules');
 
+// Anbieterkennzeichnung und Datenschutz; Angaben kommen aus CONTRACTLENS_LEGAL_*, nie aus dem Repository
+foreach (['impressum' => 'imprint', 'datenschutz' => 'privacy'] as $path => $page) {
+    Route::get($path, fn () => Inertia::render('legal', ['page' => $page, 'operator' => config('contractlens.legal')]))->name("legal.{$page}");
+}
+
+Route::get('health', HealthController::class)
+    ->withoutMiddleware('web')
+    ->name('health');
+
 Route::post('demo-login', DemoLoginController::class)
-    ->middleware(['guest', 'throttle:10,1'])
+    ->middleware(['guest', 'throttle:demo-login'])
     ->name('demo.login');
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -46,7 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // gescopte Bindings, damit Kind-Ressourcen nur über ihre API gefunden werden (9.1).
 Route::middleware('auth')->scopeBindings()->group(function () {
     Route::get('apis/create', [ApiController::class, 'create'])->name('apis.create');
-    Route::post('apis', [ApiController::class, 'store'])->name('apis.store');
+    Route::post('apis', [ApiController::class, 'store'])->name('apis.store')->middleware('throttle:writes');
     Route::get('apis/{api:slug}', [ApiController::class, 'show'])->name('apis.show')->middleware('can:view,api');
 
     Route::get('apis/{api:slug}/versions/create', [VersionController::class, 'create'])
@@ -57,32 +67,32 @@ Route::middleware('auth')->scopeBindings()->group(function () {
     Route::get('apis/{api:slug}/comparisons/{comparison}', [ComparisonController::class, 'show'])
         ->name('apis.comparisons.show')->middleware('can:view,api');
     Route::post('apis/{api:slug}/comparisons/{comparison}/retry', ComparisonRetryController::class)
-        ->name('apis.comparisons.retry')->middleware(['can:update,api', 'throttle:10,1']);
+        ->name('apis.comparisons.retry')->middleware(['can:update,api', 'throttle:10,1,comparison-retry']);
     Route::get('apis/{api:slug}/comparisons/{comparison}/impact', [ImpactController::class, 'show'])
         ->name('apis.comparisons.impact')->middleware('can:view,api');
     Route::get('apis/{api:slug}/comparisons/{comparison}/changelog', ChangelogController::class)
         ->name('apis.comparisons.changelog')->middleware(['feature:changelog', 'can:view,api']);
     Route::post('apis/{api:slug}/comparisons/{comparison}/changes/{change}/accept', [ChangeAcceptanceController::class, 'store'])
-        ->name('apis.changes.accept')->middleware(['feature:accept', 'can:update,api']);
+        ->name('apis.changes.accept')->middleware(['feature:accept', 'can:update,api', 'throttle:writes']);
     Route::delete('apis/{api:slug}/comparisons/{comparison}/changes/{change}/accept', [ChangeAcceptanceController::class, 'destroy'])
-        ->name('apis.changes.unaccept')->middleware(['feature:accept', 'can:update,api']);
+        ->name('apis.changes.unaccept')->middleware(['feature:accept', 'can:update,api', 'throttle:writes']);
 
     Route::post('apis/{api:slug}/comparisons/{comparison}/consumers/{consumer}/migration-note', [MigrationNoteController::class, 'store'])
         ->name('apis.migration-notes.store')->middleware(['feature:ai_notes', 'can:update,api', 'throttle:ai-notes']);
     Route::patch('apis/{api:slug}/ai-opt-in', [ApiController::class, 'updateAiOptIn'])
-        ->name('apis.ai-opt-in')->middleware(['feature:ai_notes', 'can:update,api']);
+        ->name('apis.ai-opt-in')->middleware(['feature:ai_notes', 'can:update,api', 'throttle:writes']);
 
     Route::post('apis/{api:slug}/consumers', [ConsumerController::class, 'store'])
-        ->name('apis.consumers.store')->middleware('can:update,api');
+        ->name('apis.consumers.store')->middleware(['can:update,api', 'throttle:writes']);
     Route::get('apis/{api:slug}/consumers/{consumer}/edit', [ConsumerController::class, 'edit'])
         ->name('apis.consumers.edit')->middleware('can:update,api');
     Route::put('apis/{api:slug}/consumers/{consumer}', [ConsumerController::class, 'update'])
-        ->name('apis.consumers.update')->middleware('can:update,api');
+        ->name('apis.consumers.update')->middleware(['can:update,api', 'throttle:writes']);
     Route::delete('apis/{api:slug}/consumers/{consumer}', [ConsumerController::class, 'destroy'])
-        ->name('apis.consumers.destroy')->middleware('can:update,api');
+        ->name('apis.consumers.destroy')->middleware(['can:update,api', 'throttle:writes']);
 
     Route::get('apis/{api:slug}/tree', ApiTreeController::class)
-        ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1']);
+        ->name('apis.tree')->middleware(['can:view,api', 'throttle:120,1,tree']);
 
     // F8/F9: Nutzung als Liste auflösen/exportieren und unverändert bestätigen (nur Besitzer, gescopt über die API)
     Route::post('apis/{api:slug}/consumers/{consumer}/usage/resolve', [ConsumerUsageListController::class, 'resolve'])
@@ -94,9 +104,9 @@ Route::middleware('auth')->scopeBindings()->group(function () {
     // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen (Opt-in je API, Modul `accept`).
     // {acceptance} ist über Api::acceptances() gescopt – fremde oder unbekannte IDs ergeben 404.
     Route::patch('apis/{api:slug}/carry-acceptances', [CarriedAcceptanceController::class, 'update'])
-        ->name('apis.carry-acceptances')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
+        ->name('apis.carry-acceptances')->middleware(['feature:accept', 'can:update,api', 'throttle:writes']);
     Route::delete('apis/{api:slug}/acceptances/{acceptance}', [CarriedAcceptanceController::class, 'destroy'])
-        ->name('apis.acceptances.destroy')->middleware(['feature:accept', 'can:update,api', 'throttle:30,1']);
+        ->name('apis.acceptances.destroy')->middleware(['feature:accept', 'can:update,api', 'throttle:writes']);
 });
 
 // Funktion 10: Systemstatus (Worker, Scheduler, Warteschlange) als Seite und als JSON-Healthcheck.
@@ -104,7 +114,7 @@ Route::middleware('auth')->scopeBindings()->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('status', [SystemStatusController::class, 'show'])->name('status');
     Route::get('status.json', [SystemStatusController::class, 'json'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:60,1,status')
         ->name('status.json');
 });
 

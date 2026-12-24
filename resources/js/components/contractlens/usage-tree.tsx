@@ -394,7 +394,7 @@ export function UsageTree({
                                     setOpen(node, !open);
                                 }
                             }}
-                            className="inline-flex size-5 shrink-0 items-center justify-center"
+                            className="inline-flex size-6 shrink-0 items-center justify-center"
                         >
                             {node.has_children && (
                                 <ChevronRight

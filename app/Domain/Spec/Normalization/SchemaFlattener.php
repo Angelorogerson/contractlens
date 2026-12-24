@@ -21,6 +21,9 @@ final class SchemaFlattener
     /** Restbudget an Fingerprints für Varianten-Prüfsummen (R18), je Spezifikation. */
     private ?int $variantBudget = null;
 
+    /** Verbrauchte Rechenschritte beim Auflösen von $ref und allOf, je Spezifikation. */
+    private int $work = 0;
+
     /** Feste Ausgabereihenfolge kanonischer Typen (8.4.4). */
     private const TYPE_ORDER = ['object', 'array', 'string', 'number', 'integer', 'boolean', 'null'];
 
@@ -138,6 +141,8 @@ final class SchemaFlattener
      */
     private function effective(array $schema, ResolutionContext $ctx): ?array
     {
+        $this->spend(1);
+
         if (isset($schema['$ref']) && is_string($schema['$ref'])) {
             $ref = $schema['$ref'];
             $target = $this->resolver->resolve($ref, $ctx);
@@ -211,6 +216,8 @@ final class SchemaFlattener
         $nullables = [];
 
         foreach ($parts as $part) {
+            $this->spend(1 + self::sizeOf($part['properties'] ?? null) + self::sizeOf($part['required'] ?? null));
+
             foreach ($part as $key => $value) {
                 switch ($key) {
                     case 'properties':
@@ -359,12 +366,14 @@ final class SchemaFlattener
         $signature = $this->canonicalType($schema);
 
         if (is_array($schema['properties'] ?? null)) {
+            $this->spend(count($schema['properties']));
             $names = array_map('strval', array_keys($schema['properties']));
             sort($names, SORT_STRING);
 
             return $signature.'{'.implode(',', $names).'}';
         }
 
+        $this->spend(self::sizeOf($schema['enum'] ?? null));
         $enum = self::enumOf($schema);
 
         if ($enum !== null) {
@@ -389,7 +398,7 @@ final class SchemaFlattener
             return '';
         }
 
-        $scratch = new FingerprintsBuilder($this->variantBudget);
+        $scratch = new FingerprintsBuilder($this->variantBudget, $this->limits->maxFingerprintBytes, $this->limits->maxLocationLength);
 
         try {
             $this->flatten($variant, $location, $side, true, $ctx, $scratch);
@@ -571,8 +580,26 @@ final class SchemaFlattener
         return (string) preg_replace_callback('/~([0-4])/', static fn (array $m): string => ['~', '.', '[', ']', '›'][(int) $m[1]], $name);
     }
 
+    /**
+     * Bricht ab, bevor eine kleine Datei mit verschachtelten allOf-Verweisen exponentiell viel Arbeit auslöst.
+     */
+    private function spend(int $units): void
+    {
+        $this->work += $units;
+
+        if ($this->work > $this->limits->maxSchemaWork) {
+            throw new SpecLimitException('spec.limit.schema_work');
+        }
+    }
+
+    private static function sizeOf(mixed $value): int
+    {
+        return is_array($value) ? count($value) : 0;
+    }
+
     private function add(FingerprintsBuilder $out, string $location, Fingerprint $fp): void
     {
+        $this->spend(intdiv($fp->size(), 256));
         $out->assertCapacity();
         $out->add($location, $fp);
     }

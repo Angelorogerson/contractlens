@@ -38,7 +38,7 @@ final class Normalizer
     {
         $this->resolver = new RefResolver($spec->doc, $this->limits);
         $this->flattener = new SchemaFlattener($this->resolver, $this->limits, $spec->is31);
-        $this->out = new FingerprintsBuilder($this->limits->maxFingerprints);
+        $this->out = new FingerprintsBuilder($this->limits->maxFingerprints, $this->limits->maxFingerprintBytes, $this->limits->maxLocationLength);
         $this->globalSecurity = $spec->doc['security'] ?? null;
 
         $paths = is_array($spec->doc['paths'] ?? null) ? $spec->doc['paths'] : [];

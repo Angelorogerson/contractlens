@@ -64,7 +64,7 @@ export function Tabs<T extends string>({
                             onClick={() => onChange(tab.value)}
                             onKeyDown={(e) => onKeyDown(e, index)}
                             className={cn(
-                                '-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                '-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
                                 selected
                                     ? 'border-primary font-medium'
                                     : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -80,7 +80,7 @@ export function Tabs<T extends string>({
                 id={`panel-${active}`}
                 aria-labelledby={`tab-${active}`}
                 tabIndex={0}
-                className="focus-visible:outline-none"
+                className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
                 {children}
             </div>

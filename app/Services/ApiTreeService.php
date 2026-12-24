@@ -33,9 +33,6 @@ final class ApiTreeService
     /** Erhöhen, wenn sich der Aufbau des Index ändert. */
     public const INDEX_REVISION = 1;
 
-    /** Spalten der Version ohne das große Fingerprint-JSON. */
-    private const HEAD_COLUMNS = ['id', 'api_id', 'label', 'spec_hash', 'status', 'operation_count', 'created_at', 'updated_at'];
-
     /** Trenner der Felder eines Knotens bzw. der Orte einer Kinderliste im Cache (kommen in Namen praktisch nicht vor). */
     private const FIELD = "\x1F";
 
@@ -60,7 +57,7 @@ final class ApiTreeService
      */
     public function latestParsedHead(Api $api): ?ApiVersion
     {
-        return $api->versions()->where('status', VersionStatus::Parsed)->orderByDesc('id')->first(self::HEAD_COLUMNS);
+        return $api->versions()->where('status', VersionStatus::Parsed)->orderByDesc('id')->first(ApiVersion::HEAD_COLUMNS);
     }
 
     /**
@@ -218,10 +215,11 @@ final class ApiTreeService
 
         foreach ($locations as $location) {
             [$label, $kind, $type, $required] = explode(self::FIELD, $tree['nodes'][$location]);
+            $label = self::translated($location, $label);
             $path = [];
 
             for ($parent = self::parentOf($location); $parent !== null; $parent = self::parentOf($parent)) {
-                array_unshift($path, isset($tree['nodes'][$parent]) ? (string) strstr($tree['nodes'][$parent], self::FIELD, true) : $parent);
+                array_unshift($path, isset($tree['nodes'][$parent]) ? self::translated($parent, (string) strstr($tree['nodes'][$parent], self::FIELD, true)) : $parent);
             }
 
             $nodes[] = [
@@ -288,6 +286,15 @@ final class ApiTreeService
         return [$tree, $search];
     }
 
+    /**
+     * Entfernt den Index einer Version; er enthält Pfade und Feldnamen der Spezifikation.
+     */
+    public function forget(ApiVersion $version): void
+    {
+        $key = self::cacheKey($version);
+        $this->store()->deleteMultiple([$key.':tree', $key.':search']);
+    }
+
     private function store(): Repository
     {
         $name = config('contractlens.tree.cache_store');
@@ -350,6 +357,20 @@ final class ApiTreeService
             ],
             $search,
         ];
+    }
+
+    /**
+     * Gruppen und Array-Elemente in der Sprache der Anfrage; der Index im Cache gilt für alle Sprachen.
+     */
+    private static function translated(string $location, string $label): string
+    {
+        $segments = Location::segments($location);
+
+        return match (true) {
+            count($segments) === 2 && in_array($segments[1], ['param', 'response'], true) => (string) __('contractlens.tree.'.$segments[1]),
+            end($segments) === '[]' => (string) __('contractlens.tree.items'),
+            default => $label,
+        };
     }
 
     /**

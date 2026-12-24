@@ -58,7 +58,14 @@ return [
             'ignore_exceptions' => false,
         ],
 
-        'spec' => ['driver' => 'daily', 'path' => storage_path('logs/spec.log'), 'level' => env('LOG_LEVEL', 'debug'), 'days' => 14],
+        // Kennzahlen aus SpecLog; eigenes Level, damit LOG_LEVEL=warning sie nicht verschluckt.
+        // In Containern ohne dauerhafte Platte (LOG_CHANNEL=stderr) gehen sie auf stderr.
+        'spec' => env('LOG_CHANNEL') === 'stderr' ? [
+            'driver' => 'monolog',
+            'level' => env('LOG_SPEC_LEVEL', 'info'),
+            'handler' => StreamHandler::class,
+            'handler_with' => ['stream' => 'php://stderr'],
+        ] : ['driver' => 'daily', 'path' => storage_path('logs/spec.log'), 'level' => env('LOG_SPEC_LEVEL', 'info'), 'days' => 14],
 
         'single' => [
             'driver' => 'single',

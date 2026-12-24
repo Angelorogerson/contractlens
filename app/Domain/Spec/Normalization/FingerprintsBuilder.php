@@ -16,7 +16,13 @@ final class FingerprintsBuilder
     /** @var array<string, Fingerprint> */
     private array $entries = [];
 
-    public function __construct(private readonly int $maxFingerprints) {}
+    private int $bytes = 0;
+
+    public function __construct(
+        private readonly int $maxFingerprints,
+        private readonly int $maxBytes = PHP_INT_MAX,
+        private readonly int $maxLocationLength = PHP_INT_MAX,
+    ) {}
 
     public function add(string $location, Fingerprint $fp): void
     {
@@ -26,6 +32,16 @@ final class FingerprintsBuilder
 
         if (count($this->entries) >= $this->maxFingerprints) {
             throw new \LogicException('fingerprint limit exceeded');
+        }
+
+        if (strlen($location) > $this->maxLocationLength) {
+            throw new SpecLimitException('spec.limit.location');
+        }
+
+        $this->bytes += strlen($location) + $fp->size();
+
+        if ($this->bytes > $this->maxBytes) {
+            throw new SpecLimitException('spec.limit.fingerprint_bytes');
         }
 
         $this->entries[$location] = $fp;

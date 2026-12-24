@@ -13,12 +13,12 @@ use App\Models\Comparison;
 use App\Services\ApiTreeService;
 use App\Services\SpecAnalysisService;
 use App\Services\SpecLog;
+use App\Services\SpecStore;
+use App\Support\StoredMessage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\Tries;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -32,7 +32,7 @@ class AnalyzeVersionJob implements ShouldQueue
 
     public function __construct(public ApiVersion $version) {}
 
-    public function handle(SpecAnalysisService $analysis): void
+    public function handle(SpecAnalysisService $analysis, SpecStore $files): void
     {
         $version = $this->version->refresh();
 
@@ -41,7 +41,7 @@ class AnalyzeVersionJob implements ShouldQueue
         }
 
         $start = hrtime(true);
-        $raw = Storage::disk('local')->get($version->storage_path);
+        $raw = $files->get($version->storage_path);
 
         if ($raw === null) {
             throw new \RuntimeException('spec.analysis.file_missing');
@@ -54,7 +54,7 @@ class AnalyzeVersionJob implements ShouldQueue
         } catch (SpecException $e) {
             $version->update([
                 'status' => VersionStatus::Failed,
-                'error_message' => Str::limit(implode("\n", SpecAnalysisService::messages($e)), 2000, ''),
+                'error_message' => SpecAnalysisService::storedMessage($e),
             ]);
             SpecLog::event('version.failed', [
                 'api_id' => $version->api_id,
@@ -88,6 +88,11 @@ class AnalyzeVersionJob implements ShouldQueue
         // OP-5: Baum-Index gleich vorwärmen, damit schon der erste Aufruf von consumers.edit schnell ist
         rescue(fn () => app(ApiTreeService::class)->warm($version));
 
+        $this->compareWithNeighbours($version);
+    }
+
+    private function compareWithNeighbours(ApiVersion $version): void
+    {
         // E-48: Basis ist die neueste vorherige geparste Version derselben API
         $base = ApiVersion::query()
             ->where('api_id', $version->api_id)
@@ -137,6 +142,14 @@ class AnalyzeVersionJob implements ShouldQueue
     {
         $version = $this->version->refresh();
 
+        // Die Analyse selbst war fertig, erst danach ging etwas schief: Ergebnis behalten und einen
+        // eventuell fehlenden Vergleich nachholen (firstOrCreate, also höchstens einmal).
+        if ($version->status === VersionStatus::Parsed) {
+            rescue(fn () => $this->compareWithNeighbours($version));
+
+            return;
+        }
+
         // Ein Fachfehler hat Status und Meldung bereits gesetzt (E-47); sonst allgemeine Meldung.
         if ($version->status === VersionStatus::Failed) {
             return;
@@ -144,7 +157,7 @@ class AnalyzeVersionJob implements ShouldQueue
 
         $version->update([
             'status' => VersionStatus::Failed,
-            'error_message' => __('spec.analysis.unexpected'),
+            'error_message' => StoredMessage::encode([['key' => 'spec.analysis.unexpected']]),
         ]);
         SpecLog::event('version.failed', [
             'api_id' => $version->api_id,

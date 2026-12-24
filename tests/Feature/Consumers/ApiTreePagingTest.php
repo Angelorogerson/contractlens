@@ -241,6 +241,6 @@ class ApiTreePagingTest extends TestCase
         $route = Route::getRoutes()->getByName('apis.tree');
 
         $this->assertNotNull($route);
-        $this->assertContains('throttle:120,1', $route->gatherMiddleware());
+        $this->assertContains('throttle:120,1,tree', $route->gatherMiddleware());
     }
 }

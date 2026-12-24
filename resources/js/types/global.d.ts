@@ -10,6 +10,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            sourceUrl: string | null;
             auth: Auth;
             sidebarOpen: boolean;
             sidebarApis: { name: string; slug: string }[];

@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useStatusPoll } from '@/hooks/use-status-poll';
-import { t } from '@/i18n';
+import { formatDateTime, t } from '@/i18n';
 import { aiOptIn as aiOptInRoute } from '@/routes/apis';
 import { show as comparisonShow, impact } from '@/routes/apis/comparisons';
 import {
@@ -58,12 +58,7 @@ type Props = {
 type Tab = 'versions' | 'consumers' | 'latest';
 
 const formatDate = (iso: string | null) =>
-    iso === null
-        ? ''
-        : new Intl.DateTimeFormat('de-DE', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-          }).format(new Date(iso));
+    iso === null ? '' : formatDateTime(iso);
 
 /** API-Detail: Zeitleiste, Stepper, Consumer und letzter Vergleich mit Live-Status (10.4.4). */
 export default function ApiShow({

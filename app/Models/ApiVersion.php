@@ -35,6 +35,9 @@ class ApiVersion extends Model
     /** @use HasFactory<ApiVersionFactory> */
     use HasFactory;
 
+    /** Alle Spalten außer dem großen Fingerprint-JSON: für Listen und Seiten, die es nicht brauchen. */
+    public const HEAD_COLUMNS = ['id', 'api_id', 'label', 'spec_hash', 'storage_path', 'openapi_version', 'status', 'error_message', 'operation_count', 'created_at', 'updated_at'];
+
     /**
      * @var array<string, mixed>
      */

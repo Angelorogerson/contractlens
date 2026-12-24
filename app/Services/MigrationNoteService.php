@@ -101,7 +101,7 @@ final class MigrationNoteService
             ];
         }
 
-        return new MigrationNoteInput(array_slice($rows, 0, (int) config('contractlens.ai.max_changes', 30)));
+        return new MigrationNoteInput(array_slice($rows, 0, (int) config('contractlens.ai.max_changes', 30)), app()->getLocale());
     }
 
     public function cached(Comparison $comparison, Consumer $consumer, MigrationNoteInput $input): ?AiNote

@@ -6,6 +6,7 @@ use App\Domain\Spec\Verdict\Verdict;
 use App\Enums\ComparisonStatus;
 use App\Jobs\CompareVersionsJob;
 use App\Models\Comparison;
+use App\Support\StoredMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Concerns\CreatesDemoData;
@@ -63,7 +64,7 @@ class CompareVersionsJobTest extends TestCase
 
         $comparison->refresh();
         $this->assertSame(ComparisonStatus::Failed, $comparison->status);
-        $this->assertSame('Der Vergleich ist unerwartet fehlgeschlagen. Starte ihn erneut oder lade die Version noch einmal hoch.', $comparison->error_message);
+        $this->assertSame('Der Vergleich ist unerwartet fehlgeschlagen. Starte ihn erneut oder lade die Version noch einmal hoch.', StoredMessage::render($comparison->error_message));
         $this->assertSame($v2->id, $comparison->target_version_id);
     }
 

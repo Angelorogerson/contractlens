@@ -39,8 +39,8 @@ export const de = {
         pass: 'Freigeben',
         none: 'Noch kein Urteil',
         banner: {
-            block: 'Blockieren – :breaking Breaking Changes betreffen :consumers Consumer',
-            review: 'Prüfen – :breaking Breaking Changes ohne registrierten Betroffenen, :potential potenzielle Änderungen',
+            block: 'Blockieren – :breaking {breaking|Breaking Change betrifft|Breaking Changes betreffen} :consumers Consumer',
+            review: 'Prüfen – :breaking {breaking|Breaking Change|Breaking Changes} ohne registrierten Betroffenen, :potential {potential|potenzielle Änderung|potenzielle Änderungen}',
             pass: 'Freigeben – keine offenen brechenden Änderungen für registrierte Consumer',
         },
         explain: {
@@ -219,7 +219,7 @@ export const de = {
                 uploaded: 'hochgeladen',
                 first_version: 'erste Version – kein Vergleich nötig',
                 change: 'Änderung',
-                more: '+ :count weitere Änderungen',
+                more: '+ :count weitere {count|Änderung|Änderungen}',
                 affected: ':severity für :name',
                 not_affected: 'betrifft :name nicht',
                 openapi_meta: 'OpenAPI 3.0.3 · 3 Operationen',
@@ -367,6 +367,9 @@ export const de = {
             optional: 'optional',
             cta: {
                 register: 'Konto anlegen',
+                demo_loading: 'Demo wird vorbereitet …',
+                demo_note:
+                    'Der Knopf legt ein eigenes Demo-Konto an, das nach 24 Stunden gelöscht wird. Keine Anmeldung, keine E-Mail-Adresse.',
                 demo: 'Demo ansehen',
                 rules: 'Regeln & Begriffe',
                 dashboard: 'Zum Dashboard',
@@ -415,7 +418,7 @@ export const de = {
             scheduler: {
                 title: 'Scheduler',
                 value: 'Zuletzt gesehen: :when',
-                ok: 'Der Scheduler läuft und räumt stündlich hängende Vergleiche auf.',
+                ok: 'Der Scheduler läuft und räumt regelmäßig hängende Vergleiche auf.',
                 warning:
                     'Kein Lebenszeichen seit über 2 Minuten. Hängende Vergleiche werden nicht automatisch aufgeräumt.',
                 action: 'Scheduler in einem eigenen Terminal starten:',
@@ -448,7 +451,8 @@ export const de = {
         dashboard: {
             title: 'Dashboard',
             heading: 'Deine APIs',
-            open_breaking: ':count offene Breaking Changes',
+            open_breaking:
+                ':count {count|offener Breaking Change|offene Breaking Changes}',
             affected_consumers:
                 ':count Consumer betroffen (breaking oder potenziell)',
             open_breaking_total: 'Offene Breaking Changes gesamt: :count',
@@ -482,9 +486,11 @@ export const de = {
             },
             timeline: 'Versionen, neueste zuerst',
             uploaded_at: 'hochgeladen am :date',
-            operations: ':count Operationen',
+            operations: ':count {count|Operation|Operationen}',
             openapi: 'OpenAPI :version',
             open_comparison_for: 'Vergleich zu :label öffnen',
+            worker_hint_demo:
+                'Die Analyse dauert gerade etwas länger als üblich. Du kannst die Seite offen lassen, sie aktualisiert sich von selbst.',
             worker_hint:
                 'Die Analyse wartet seit über 30 Sekunden. Läuft der Queue-Worker? (`php artisan queue:work`)',
             empty: {
@@ -583,7 +589,7 @@ export const de = {
             filtered_empty: 'Keine Änderungen für diesen Filter',
             affected: 'Betroffene Consumer',
             no_affected: 'kein registrierter Consumer',
-            count: ':count Änderungen',
+            count: ':count {count|Änderung|Änderungen}',
             open_impact: 'Impact-Matrix',
             download_changelog: 'Changelog herunterladen',
             accept: 'Akzeptieren',
@@ -627,7 +633,7 @@ export const de = {
                 copy: 'Kurzinfo',
                 copy_for: 'Kurzinfo für :name als Markdown kopieren',
                 heading: ':api · :base → :target – Änderungen für :name',
-                intro: ':count offene Änderungen betreffen :name:',
+                intro: ':count {count|offene Änderung betrifft|offene Änderungen betreffen} :name:',
                 none: 'Keine offenen Änderungen betreffen :name.',
                 source: 'Erstellt mit ContractLens – regelbasiert, ohne KI.',
             },
@@ -666,7 +672,7 @@ export const de = {
                 remove_for: ':prefix aus der Nutzung entfernen',
             },
             copy_from: 'Nutzung übernehmen von',
-            copy_option: ':name (:count Einträge)',
+            copy_option: ':name (:count {count|Eintrag|Einträge})',
             copy_apply: 'Übernehmen',
             copy_done:
                 'Nutzung von :name übernommen – mit „Speichern“ bestätigen.',
@@ -721,17 +727,17 @@ export const de = {
             confirm: {
                 button: 'Nutzung unverändert bestätigen',
                 never: 'Die Nutzung wurde noch nie bestätigt.',
-                at: 'Zuletzt bestätigt vor :days Tagen.',
+                at: 'Zuletzt bestätigt vor :days {days|Tag|Tagen}.',
                 today: 'Heute bestätigt.',
                 stale_hint:
                     'Prüfe mit dem Consumer-Team, ob die Nutzung noch stimmt, und bestätige sie oder passe sie an.',
             },
             stale: {
                 never: 'Nutzung nie bestätigt',
-                days: 'Nutzung seit :days Tagen nicht bestätigt',
+                days: 'Nutzung seit :days {days|Tag|Tagen} nicht bestätigt',
                 hint: 'Die Nutzung dieser Consumer wurde in den letzten :days Tagen nicht bestätigt. Das Urteil verlässt sich darauf – prüfe, ob sie noch stimmt:',
                 item_never: ':name (nie bestätigt)',
-                item_days: ':name (vor :days Tagen)',
+                item_days: ':name (vor :days {days|Tag|Tagen})',
             },
         },
         // K16 / Funktion 7: Akzeptanzen in Folgevergleiche und CI übernehmen
@@ -754,7 +760,7 @@ export const de = {
             actions: 'Aktionen',
             until: 'bis :date',
             never: 'ohne Ablauf',
-            carried_count: 'in :count Vergleichen',
+            carried_count: 'in :count {count|Vergleich|Vergleichen}',
             revoke: 'Widerrufen',
             revoke_label: '(Akzeptanz für :location)',
             revoke_title: 'Übernommene Akzeptanz widerrufen?',
@@ -776,13 +782,81 @@ export const de = {
         },
     },
     poll: {
+        stalled_demo:
+            'Das dauert ungewöhnlich lange. Die automatische Aktualisierung ist pausiert – prüfe den Stand in einer Minute noch einmal.',
         stalled:
             'Das dauert ungewöhnlich lange. Läuft der Queue-Worker (`php artisan queue:work`)? Die automatische Aktualisierung ist pausiert.',
         error: 'Der aktuelle Stand konnte nicht abgerufen werden. Die automatische Aktualisierung ist pausiert.',
         retry: 'Erneut prüfen',
     },
+    language: 'Sprache',
     errors: {
         generic: 'Etwas ist schiefgelaufen. Bitte lade die Seite neu.',
+        forbidden: 'Dafür fehlt dir die Berechtigung.',
+        not_found: 'Dieser Inhalt existiert nicht mehr.',
+        expired: 'Deine Sitzung ist abgelaufen. Bitte lade die Seite neu.',
+        rate_limited:
+            'Zu viele Anfragen. Bitte warte eine Minute und versuche es noch einmal.',
+        server: 'Der Server hat einen Fehler gemeldet. Bitte versuche es gleich noch einmal.',
+        offline:
+            'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.',
+    },
+    legal: {
+        source: 'Quellcode auf GitHub',
+        email: 'E-Mail',
+        phone: 'Telefon',
+        incomplete:
+            'Die Angaben zum Betreiber sind noch nicht vollständig eingetragen.',
+        placeholder: {
+            name: '[Name]',
+            street: '[Straße und Hausnummer]',
+            city: '[PLZ und Ort]',
+            email: '[E-Mail-Adresse]',
+        },
+        imprint: {
+            title: 'Impressum',
+            operator: 'Angaben zum Betreiber',
+            notice: {
+                title: 'Hinweis',
+                text: 'ContractLens ist ein nicht kommerzielles Referenzprojekt. Die Ergebnisse beruhen auf festen Regeln und den hochgeladenen Spezifikationen und ersetzen keine eigene Prüfung vor einem Release.',
+            },
+        },
+        privacy: {
+            title: 'Datenschutz',
+            operator: 'Verantwortlich',
+            summary: {
+                title: 'Kurz gesagt',
+                text: 'Diese Seite nutzt kein Tracking, keine Werbung und keine Inhalte von fremden Servern. Die Demo funktioniert ohne Angabe von Name oder E-Mail-Adresse.',
+            },
+            visit: {
+                title: 'Beim Besuch der Seite',
+                text: 'Beim Aufruf verarbeitet der Server technisch notwendige Daten: IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browserkennung. Die IP-Adresse dient außerdem dazu, die Zahl der Anfragen zu begrenzen, und steht mit der Browserkennung in der Sitzung, solange diese besteht. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
+            },
+            cookies: {
+                title: 'Cookies',
+                text: 'Es werden nur Cookies gesetzt, die für die Funktion nötig sind: Sitzung und Schutz vor gefälschten Anfragen, auf Wunsch „Angemeldet bleiben“ sowie deine Wahl von Sprache, Darstellung und Seitenleiste. Deshalb gibt es kein Einwilligungsfenster.',
+            },
+            demo: {
+                title: 'Demo-Konto',
+                text: 'Mit „Demo ansehen“ entsteht ein eigenes Konto mit Zufallsadresse und Beispieldaten. Es wird mit allem, was du darin anlegst, nach 24 Stunden gelöscht, spätestens sobald die Anwendung danach wieder läuft. Ist die Demo voll, kann ein unbenutztes Konto früher entfernt werden.',
+            },
+            account: {
+                title: 'Eigenes Konto',
+                text: 'Falls die Registrierung freigeschaltet ist, werden Name, E-Mail-Adresse und das gehashte Passwort gespeichert, bis du das Konto löschst (Art. 6 Abs. 1 lit. b DSGVO). In den Einstellungen kannst du deine Daten exportieren und das Konto selbst löschen.',
+            },
+            uploads: {
+                title: 'Hochgeladene Spezifikationen',
+                text: 'Spezifikationen werden gespeichert, um sie zu vergleichen, und sind nur im eigenen Konto sichtbar. Protokolle enthalten keine Inhalte daraus. Bitte lade in die öffentliche Demo keine vertraulichen Dateien und keine personenbezogenen Daten hoch.',
+            },
+            hosting: {
+                title: 'Hosting',
+                text: 'Anwendung und Datenbank laufen bei Hosting-Dienstleistern, die die Daten im Auftrag verarbeiten. Dabei kann ein Zugriff aus Ländern außerhalb der EU nicht ausgeschlossen werden.',
+            },
+            rights: {
+                title: 'Deine Rechte',
+                text: 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreib dazu an die oben genannte E-Mail-Adresse. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.',
+            },
+        },
     },
     demo: {
         banner_title: 'Demo-Konto',
@@ -809,6 +883,7 @@ export const de = {
             remember: 'Angemeldet bleiben',
             submit: 'Anmelden',
             no_account: 'Noch kein Konto?',
+            demo: 'Demo ohne Registrierung starten',
             signup: 'Registrieren',
         },
         register: {
@@ -981,6 +1056,10 @@ export const de = {
             close: 'Schließen',
             continue: 'Weiter',
             back: 'Zurück',
+            error_qr: 'Der QR-Code konnte nicht geladen werden.',
+            error_key: 'Der Einrichtungsschlüssel konnte nicht geladen werden.',
+            error_codes:
+                'Die Wiederherstellungscodes konnten nicht geladen werden.',
             confirm: 'Bestätigen',
         },
         recovery: {
@@ -1000,6 +1079,8 @@ export const de = {
             empty_title: 'Noch keine Passkeys',
             empty_text:
                 'Füge einen Passkey hinzu, um dich ohne Passwort anzumelden',
+            added: 'Hinzugefügt :time',
+            device: ':browser auf :os',
             last_used: 'Zuletzt benutzt :time',
             remove: 'Entfernen',
             remove_title: 'Passkey entfernen',
@@ -1021,3 +1102,10 @@ export const de = {
         dashboard: 'Dashboard',
     },
 } as const;
+
+/** Gleiche Struktur mit beliebigen Texten – für en.ts. */
+type Texts<T> = {
+    readonly [K in keyof T]: T[K] extends string ? string : Texts<T[K]>;
+};
+
+export type Messages = Texts<typeof de>;

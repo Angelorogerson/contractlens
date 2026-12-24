@@ -15,6 +15,18 @@ describe('t', () => {
         );
     });
 
+    it('uses the singular for exactly one', () => {
+        expect(t('verdict.banner.block', { breaking: 1, consumers: 1 })).toBe(
+            'Blockieren – 1 Breaking Change betrifft 1 Consumer',
+        );
+        expect(t('verdict.banner.review', { breaking: 1, potential: 1 })).toBe(
+            'Prüfen – 1 Breaking Change ohne registrierten Betroffenen, 1 potenzielle Änderung',
+        );
+        expect(t('verdict.banner.review', { breaking: 0, potential: 3 })).toBe(
+            'Prüfen – 0 Breaking Changes ohne registrierten Betroffenen, 3 potenzielle Änderungen',
+        );
+    });
+
     it('returns the key and warns for a missing key', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 

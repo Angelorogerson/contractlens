@@ -27,3 +27,8 @@ tests/Fixtures/generated
 *.txt
 !public/robots.txt
 docker-compose.yml
+docs
+e2e
+tests
+video
+database/*.sqlite

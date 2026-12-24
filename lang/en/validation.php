@@ -181,8 +181,9 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
+        'label' => [
+            'regex' => 'The label may only contain letters, digits, dots, underscores and hyphens.',
+            'unique' => 'This API already has a version with this label.',
         ],
     ],
 
@@ -197,6 +198,12 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'spec_file' => 'file',
+        'spec_text' => 'text',
+        'contact_note' => 'contact note',
+        'prefixes' => 'usage',
+        'api_id' => 'API',
+    ],
 
 ];

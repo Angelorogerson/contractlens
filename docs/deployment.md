@@ -10,7 +10,7 @@ Ein Docker-Image, vier Dienste (`docker-compose.prod.yml`):
 | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `web`       | FrankenPHP (PHP + Caddy): liefert die App aus, holt das HTTPS-Zertifikat automatisch, führt beim Start die Migrationen aus |
 | `worker`    | `queue:work` – analysiert hochgeladene Versionen und vergleicht sie                                                        |
-| `scheduler` | `schedule:work` – löscht stündlich abgelaufene Demo-Konten, löst hängende Vergleiche auf, Lebenszeichen für `/status`      |
+| `scheduler` | `schedule:work` – löscht regelmäßig abgelaufene Demo-Konten, löst hängende Vergleiche auf, Lebenszeichen für `/status`     |
 | `mariadb`   | Datenbank, nur im internen Docker-Netz erreichbar                                                                          |
 
 Alle Dienste haben `restart: unless-stopped` und starten nach einem Neustart des Servers von selbst. Dauerhafte Daten liegen in Volumes: Datenbank (`mariadb-data`), hochgeladene Spezifikationen und Logs (`storage`), Zertifikate (`caddy-data`).
@@ -24,7 +24,7 @@ Alle Dienste haben `restart: unless-stopped` und starten nach einem Neustart des
 ## Erstes Deployment
 
 ```bash
-git clone https://github.com/Angelorogerson/<repo>.git contractlens
+git clone https://github.com/Angelorogerson/contractlens.git contractlens
 cd contractlens
 cp .env.production.example .env
 ```
@@ -55,6 +55,7 @@ docker compose -f docker-compose.prod.yml up -d --wait
 - Nach dem Klick erscheint das Dashboard mit dem Order Service und dem Hinweis „Demo-Konto“.
 - Im Demo-Konto eine Version hochladen: Sie wird nach wenigen Sekunden analysiert (Worker läuft).
 - `/status` zeigt Worker und Scheduler als aktiv.
+- `docker compose -f docker-compose.prod.yml exec web php artisan contractlens:preflight` meldet „bestanden“.
 - `docker compose -f docker-compose.prod.yml ps` zeigt vier laufende Dienste, `web` und `mariadb` als „healthy“.
 
 ## Update
@@ -65,6 +66,15 @@ docker compose -f docker-compose.prod.yml up -d --build --wait
 ```
 
 Migrationen laufen beim Start von `web` automatisch.
+
+**Einmalig beim Wechsel von einem Stand vor dem 24.12.2026:** Das Image läuft nicht mehr als root. Bestehende Volumes gehören aber noch root, deshalb vor dem Start den Besitzer ändern:
+
+```bash
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml run --rm --no-deps --user root --entrypoint chown web -R www-data:www-data /app/storage /data /config
+```
+
+Für die lokale Demo gilt dasselbe mit `docker-compose.demo.yml` (dort nur `/app/storage`), oder die Volumes mit `down -v` neu anlegen.
 
 ## Backup
 
@@ -92,6 +102,10 @@ docker compose -f docker-compose.prod.yml exec web sh -c 'tail -n 50 storage/log
 | `CONTRACTLENS_DEMO_LIFETIME_HOURS=24` | Lebensdauer eines Demo-Kontos                                                                   |
 | `CONTRACTLENS_DEMO_MAX_VISITORS=200`  | höchstens so viele gleichzeitig offene Demo-Konten; danach eine Meldung                         |
 | `CONTRACTLENS_REGISTRATION=false`     | keine Selbstregistrierung                                                                       |
+| `CONTRACTLENS_DEMO_DAILY_PER_IP=20`   | neue Demo-Konten je Adresse und Tag                                                             |
+| `CONTRACTLENS_PASSWORD_RESET=false`   | „Passwort vergessen“ aus, solange keine Mails verschickt werden                                 |
+| `CONTRACTLENS_LEGAL_*`                | Angaben für Impressum und Datenschutz                                                           |
+| `CONTRACTLENS_SPEC_STORE`             | `disk` (Volume) oder `database` (Host ohne dauerhafte Platte)                                   |
 | `TRUSTED_PROXIES`                     | nur nötig, wenn vor dem Container noch ein weiterer Proxy oder Load-Balancer steht              |
 
 ## Nicht automatisch geprüft

@@ -33,7 +33,15 @@ return [
     ],
     'demo' => [
         'full' => 'Gerade sind sehr viele Demo-Konten offen. Bitte versuche es in einigen Minuten noch einmal.',
+        'expired' => 'Dein Demo-Konto ist abgelaufen und wurde mit allen Daten gelöscht. Du kannst jederzeit eine neue Demo starten.',
+        'api_description' => 'Bestellungen und Positionen',
         'locked' => 'Im Demo-Konto lassen sich Kontodaten, Passwort und Anmeldeverfahren nicht ändern.',
+    ],
+    'quota' => [
+        'apis' => 'Die Obergrenze von :max APIs je Konto ist erreicht.',
+        'versions' => 'Die Obergrenze von :max Versionen je Konto ist erreicht.',
+        'consumers' => 'Die Obergrenze von :max Consumern je Konto ist erreicht.',
+        'tokens' => 'Die Obergrenze von :max CI-Tokens je Konto ist erreicht.',
     ],
     'consumer' => [
         'created' => 'Consumer angelegt.',
@@ -44,6 +52,11 @@ return [
         'confirmed' => 'Nutzung als unverändert bestätigt.',
         'no_version' => 'Es gibt noch keine analysierte Version, gegen die die Liste aufgelöst werden kann.',
         'too_many_lines' => 'Die Liste darf höchstens :max Einträge enthalten.',
+    ],
+    'tree' => [
+        'param' => 'Parameter',
+        'response' => 'Responses',
+        'items' => '[] Elemente',
     ],
     'token' => [
         'created' => 'CI-Token erzeugt.',

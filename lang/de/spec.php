@@ -3,7 +3,9 @@
 return [
     'syntax' => [
         'yaml' => 'YAML-Syntaxfehler.',
+        'yaml_line' => 'Zeile :line: YAML-Syntaxfehler.',
         'json' => 'JSON-Syntaxfehler (:detail).',
+        'json_line' => 'Zeile :line: JSON-Syntaxfehler (:detail).',
     ],
     'limit' => [
         'size' => 'Die Datei ist größer als 2 MB.',
@@ -12,6 +14,10 @@ return [
         'yaml_aliases' => 'Zu viele YAML-Aliase.',
         'ref_depth' => '`$ref`-Kette zu tief (max. 50).',
         'fingerprints' => 'Die Spezifikation ist zu komplex (max. 20.000 Einträge).',
+        'schema_work' => 'Die Spezifikation verschachtelt `allOf` und `$ref` zu stark und lässt sich nicht in vertretbarer Zeit auswerten.',
+        'fingerprint_bytes' => 'Die Spezifikation ergibt zu viele Daten (max. 8 MB nach dem Auflösen aller Verweise).',
+        'location' => 'Ein Pfad oder Feldname ist zu lang (max. 1.024 Zeichen je Ort).',
+        'nul' => 'Die Spezifikation enthält ein NUL-Zeichen.',
     ],
     'validation' => [
         'invalid' => 'Die Spezifikation ist ungültig.',
@@ -33,11 +39,10 @@ return [
         'binary' => 'Die Datei ist keine Textdatei (UTF-8).',
         'file_extension' => 'Erlaubt sind .json, .yaml und .yml.',
         'too_large' => 'Die Datei ist größer als 2 MB.',
-        'line' => 'Zeile :line:',
-        'line_unknown' => 'unbekannt',
     ],
     'analysis' => [
         'unexpected' => 'Die Analyse ist unerwartet fehlgeschlagen. Bitte lade die Datei erneut hoch.',
+        'stale' => 'Die Analyse wurde nicht abgeschlossen, zum Beispiel wegen eines Neustarts. Bitte lade die Datei erneut hoch.',
     ],
     'location' => [
         'invalid' => 'Ungültiger Pfad. Beispiel: GET /orders/{id} > response.200.items[].price',

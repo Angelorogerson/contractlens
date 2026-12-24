@@ -10,6 +10,7 @@ use App\Models\Comparison;
 use App\Services\ComparisonService;
 use App\Services\ComparisonVerdictService;
 use App\Services\SpecLog;
+use App\Support\StoredMessage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Timeout;
@@ -72,7 +73,9 @@ class CompareVersionsJob implements ShouldQueue
 
         $comparison->update([
             'status' => ComparisonStatus::Failed,
-            'error_message' => $unavailable?->userMessage() ?? __('contractlens.comparison.unexpected'),
+            'error_message' => StoredMessage::encode([$unavailable === null
+                ? ['key' => 'contractlens.comparison.unexpected']
+                : ['key' => $unavailable->messageKey(), 'params' => ['label' => $unavailable->label]]]),
         ]);
 
         SpecLog::event('comparison.failed', [

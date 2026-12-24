@@ -67,7 +67,10 @@ export function CiSnippet({ url }: { url: string }) {
                         {t('components.ci_snippet.tokens_link')}
                     </Link>
                 </p>
-                <pre className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+                <pre
+                    tabIndex={0}
+                    className="overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed"
+                >
                     {command}
                 </pre>
                 <p className="text-muted-foreground">

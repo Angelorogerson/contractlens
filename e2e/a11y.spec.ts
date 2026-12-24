@@ -1,39 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { seriousViolations } from './axe';
 
 /**
  * axe für die sechs Seiten aus 12.6, im hellen und (O-07) im dunklen Modus.
  * Erwartet 0 Verstöße mit impact serious/critical.
  */
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-
-async function seriousViolations(page: Page) {
-    // Erst messen, wenn nichts mehr ein- oder ausblendet: Ein Toast mitten im Ein- oder Ausblenden ist
-    // halb durchsichtig, und axe meldet dann einen Kontrastfehler, den es im fertigen Zustand nicht
-    // gibt. Toasts schließen sich nach rund 4 s von selbst.
-    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, {
-        timeout: 15_000,
-    });
-    await page.waitForFunction(() =>
-        document.getAnimations().every((a) => a.playState !== 'running'),
-    );
-
-    const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-
-    return result.violations
-        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => ({
-            id: v.id,
-            impact: v.impact,
-            nodes: v.nodes.map((n) => n.target.join(' ')),
-        }));
-}
-
 for (const colorScheme of ['light', 'dark'] as const) {
     test(`axe ohne serious/critical (${colorScheme})`, async ({ page }) => {
         // sechs axe-Scans plus zwei synchrone Uploads: 30 s reichen auf langsamen Maschinen nicht
-        test.setTimeout(90_000);
+        test.setTimeout(300_000);
         await page.emulateMedia({ colorScheme });
 
         await page.goto('/');

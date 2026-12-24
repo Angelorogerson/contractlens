@@ -61,7 +61,10 @@ export function MigrationNotePanel({
                                     )}
                                     {step.action}
                                     {step.example && (
-                                        <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs">
+                                        <pre
+                                            tabIndex={0}
+                                            className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs"
+                                        >
                                             {step.example}
                                         </pre>
                                     )}

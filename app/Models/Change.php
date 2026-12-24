@@ -69,4 +69,19 @@ class Change extends Model
     {
         return $this->carried_acceptance_id !== null;
     }
+
+    /**
+     * Begründung für die Anzeige; übernommene Akzeptanzen sind gekennzeichnet. Ältere Zeilen enthalten
+     * die deutsche Kennzeichnung noch im gespeicherten Text.
+     */
+    public function displayReason(): ?string
+    {
+        if ($this->accepted_reason === null || ! $this->isCarried()) {
+            return $this->accepted_reason;
+        }
+
+        $reason = (string) preg_replace('/^\[übernommen\] /u', '', $this->accepted_reason);
+
+        return (string) __('contractlens.acceptance.carried_reason', ['reason' => $reason]);
+    }
 }
